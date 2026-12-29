@@ -1,0 +1,4148 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const pageTitle = "1976 $2 Bill Lookup & Serial Number Guide | NoteFolio";
+
+const description =
+  "Research a 1976 two-dollar bill's note features, serial patterns and cited references. Results do not estimate a banknote's market value.";
+
+const canonical = Astro.site
+  ? new URL("/1976-two-dollar-bill-value/", Astro.site).href
+  : undefined;
+
+const sources = {
+  currency: "https://www.uscurrency.gov/denominations/2/",
+  identification: "https://www.uscurrency.gov/sites/default/files/downloadable-materials/files/2_1976-present_features_0.pdf",
+  bep: "https://www.bep.gov/currency/circulating-currency/2-note/",
+  production: "https://www.uspapermoney.info/serials.pdf#page=68",
+  coinweek: "https://coinweek.com/bicentennial-2-bill-series-1976-federal-reserve-note",
+  auction: "https://currency.ha.com/itm/small-size/federal-reserve-notes/fr-1935-j-2-1976-federal-reserve-star-note-pcgs-banknote-superb-gem-unc-67-ppq/a/142547-83419.s"
+};
+
+const districts = [
+  { letter: "A", number: 1, city: "Boston" },
+  { letter: "B", number: 2, city: "New York" },
+  { letter: "C", number: 3, city: "Philadelphia" },
+  { letter: "D", number: 4, city: "Cleveland" },
+  { letter: "E", number: 5, city: "Richmond" },
+  { letter: "F", number: 6, city: "Atlanta" },
+  { letter: "G", number: 7, city: "Chicago" },
+  { letter: "H", number: 8, city: "St. Louis" },
+  { letter: "I", number: 9, city: "Minneapolis" },
+  { letter: "J", number: 10, city: "Kansas City" },
+  { letter: "K", number: 11, city: "Dallas" },
+  { letter: "L", number: 12, city: "San Francisco" }
+];
+
+const valueGuide = [
+  {
+    type: "Ordinary circulated note",
+    guidance: "Usually around $2",
+    detail: "Common serial number, visible circulation and no significant collectible features."
+  },
+  {
+    type: "Ordinary uncirculated note",
+    guidance: "Often $3–$4",
+    detail: "General published market guidance, not an individual appraisal."
+  },
+  {
+    type: "1976 star note",
+    guidance: "Varies",
+    detail: "Replacement-note district, production information and condition matter."
+  },
+  {
+    type: "Fancy serial number",
+    guidance: "Individual research",
+    detail: "Strong patterns and exceptionally low serial numbers may attract specialist collectors."
+  },
+  {
+    type: "First-day stamped note",
+    guidance: "Varies",
+    detail: "Postal cancellation, location, condition and collector demand determine interest."
+  },
+  {
+    type: "Genuine printing error",
+    guidance: "Specialist assessment",
+    detail: "The error must be distinguished from damage or intentional alteration."
+  }
+];
+
+const relatedTools = [
+  {
+    href: "/two-dollar-bill-lookup/",
+    title: "$2 Bill Lookup",
+    category: "Identification",
+    description: "Identify other two-dollar bill series, seals and serial numbers."
+  },
+  {
+    href: "/fancy-serial-number-checker/",
+    title: "Fancy Serial Number Checker",
+    category: "Serial analysis",
+    description: "Discover radars, ladders, solids, repeaters and other numerical patterns."
+  },
+  {
+    href: "/star-note-lookup/",
+    title: "Star Note Lookup",
+    category: "Replacement notes",
+    description: "Investigate replacement banknotes and available production records."
+  },
+  {
+    href: "/rare-dollar-bill-checker/",
+    title: "Rare Dollar Bill Checker",
+    category: "Research",
+    description: "Explore collectible features across different US denominations."
+  },
+  {
+    href: "/banknote-print-run-lookup/",
+    title: "Banknote Print Run Lookup",
+    category: "Production",
+    description: "Research supported historical banknote production records."
+  },
+  {
+    href: "/banknote-collection-manager/",
+    title: "Collection Manager",
+    category: "Collection",
+    description: "Organize your banknotes and maintain a personal collection inventory."
+  }
+];
+
+const faqs = [
+  {
+    question: "How much is a 1976 $2 bill worth today?",
+    answer: "An ordinary circulated Series 1976 two-dollar bill typically remains worth around its two-dollar face value. Common uncirculated examples may sell for a small premium. Star notes, exceptional serial numbers, recognized errors and unusually high grades require individual research."
+  },
+  {
+    question: "Are all 1976 two-dollar bills rare?",
+    answer: "No. Hundreds of millions were produced. Although the denomination may be encountered infrequently in everyday transactions, an ordinary Series 1976 note is not automatically a rare collectible."
+  },
+  {
+    question: "How can I tell if my 1976 $2 bill is a star note?",
+    answer: "Look at the final character of the serial number. A star appearing instead of the usual suffix letter identifies a replacement-note format. This feature alone does not establish authenticity or a particular collectible value."
+  },
+  {
+    question: "What makes a 1976 $2 bill valuable?",
+    answer: "Potential premiums arise from factors such as scarce replacement-note varieties, exceptional preservation, desirable serial numbers, documented production errors and specialized collector demand."
+  },
+  {
+    question: "Is a stamped April 13, 1976 two-dollar bill valuable?",
+    answer: "It may be collectible as a first-day postal souvenir. Many people had postage stamps attached and canceled on the release date. A particular cancellation location or unusual postal history can affect collector interest, but the date alone does not guarantee a large premium."
+  },
+  {
+    question: "Are 1976 two-dollar bills with red seals genuine?",
+    answer: "The standard Series 1976 Federal Reserve Note has a green Treasury seal. Earlier small-size two-dollar United States Notes include red-seal issues. If a note marked Series 1976 appears to have a red Treasury seal, verify the series and examine the note for alteration or an unusual feature."
+  },
+  {
+    question: "What does the first letter of a 1976 $2 bill serial number mean?",
+    answer: "The initial letter identifies one of the twelve Federal Reserve districts. A represents Boston, B represents New York, and the sequence continues through L for San Francisco."
+  },
+  {
+    question: "Can I spend a 1976 $2 bill?",
+    answer: "Genuine Series 1976 two-dollar Federal Reserve Notes remain legal tender. A collectible example may be worth retaining for further research before spending it."
+  },
+  {
+    question: "Does the serial number reveal the exact printing date?",
+    answer: "Not by itself. A serial number may be associated with historical production intervals when suitable records exist, but the series year is not necessarily the calendar year in which an individual note was printed."
+  },
+  {
+    question: "Can this checker authenticate my banknote?",
+    answer: "No. NoteFolio evaluates reported design features and serial-number patterns. Authentication, professional grading and confirmed error identification require examination of the physical banknote."
+  }
+];
+
+const totalNotes = 590720000;
+const regularNotes = 575360000;
+const replacementNotes = 15360000;
+
+const replacementShare = (
+  (replacementNotes / totalNotes) * 100
+).toFixed(2);
+
+const formatNumber = (number: number) =>
+  new Intl.NumberFormat("en-US").format(number);
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      name: pageTitle,
+      description,
+      ...(canonical ? { url: canonical } : {}),
+      inLanguage: "en-US",
+      isAccessibleForFree: true,
+      about: {
+        "@type": "Thing",
+        name: "Series 1976 United States two-dollar Federal Reserve Note"
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "NoteFolio"
+      },
+      mainEntity: {
+        "@type": "WebApplication",
+        name: "1976 $2 Bill Value Research Checker",
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        browserRequirements: "JavaScript enabled for interactive analysis",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "USD"
+        },
+        ...(canonical ? { url: canonical } : {})
+      }
+    },
+    ...(Astro.site
+      ? [{
+          "@type": "BreadcrumbList",
+          itemListElement: [
+            {
+              "@type": "ListItem",
+              position: 1,
+              name: "Home",
+              item: new URL("/", Astro.site).href
+            },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: "$2 Bill Lookup",
+              item: new URL("/two-dollar-bill-lookup/", Astro.site).href
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: "1976 $2 Bill Value",
+              item: canonical
+            }
+          ]
+        }]
+      : [])
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en-US">
+<head>
+    <SEOHead title={pageTitle.replace(" | NoteFolio", "")} description={description} lang="en-US" />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body class="bic-page">
+
+  <a class="bic-skip" href="#main-content">
+    Skip to content
+  </a>
+
+  <Header />
+
+  <main id="main-content">
+
+    <!-- Hero -->
+
+    <section class="bic-hero">
+      <div class="container">
+
+        <nav class="bic-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/two-dollar-bill-lookup/">$2 Bill Lookup</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Series 1976</span>
+        </nav>
+
+        <div class="bic-hero-grid">
+
+          <div class="bic-hero-content">
+
+            <div class="bic-eyebrow">
+              <span class="bic-dot"></span>
+              United States · Series 1976
+            </div>
+
+            <h1>
+              1976 $2 Bill Value
+              <em>& Serial Number Lookup.</em>
+            </h1>
+
+            <p class="bic-hero-description">
+              Found a two-dollar bill from 1976? Discover its
+              Federal Reserve district, replacement-note status,
+              serial number patterns and potential collectible features.
+            </p>
+
+            <div class="bic-actions">
+              <a href="#checker" class="bic-button bic-primary">
+                Check my 1976 bill
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#value-guide" class="bic-button bic-secondary">
+                Explore the value guide
+              </a>
+            </div>
+
+            <div class="bic-trust">
+              <span>✓ Free to use</span>
+              <span>✓ No registration</span>
+              <span>✓ Private analysis</span>
+            </div>
+
+          </div>
+
+          <aside class="bic-feature" aria-label="Series 1976 overview">
+
+            <div class="bic-feature-top">
+              <span>THE BICENTENNIAL SERIES</span>
+              <span>EST. 1976</span>
+            </div>
+
+            <div class="bic-feature-number" aria-hidden="true">
+              2<span>$</span>
+            </div>
+
+            <div class="bic-feature-copy">
+              <p>United States Federal Reserve Note</p>
+              <h2>Fifty years of history.</h2>
+              <p>
+                Introduced on April 13, 1976, with a redesigned
+                reverse inspired by the Declaration of Independence.
+              </p>
+            </div>
+
+            <a
+              class="bic-feature-link"
+              href={sources.identification}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              View official banknote images ↗
+            </a>
+
+          </aside>
+
+        </div>
+
+        <div class="bic-quick-answer">
+
+          <div>
+            <span class="bic-label">QUICK ANSWER</span>
+
+            <h2>
+              How much is a 1976 $2 bill worth?
+            </h2>
+
+            <p>
+              Most ordinary circulated examples are worth approximately
+              <strong>$2</strong>. Common uncirculated examples often
+              sell for around <strong>$3–$4</strong>, according to
+              CoinWeek's December 2026 market overview. Exceptional serial
+              numbers, replacement notes and genuine printing errors
+              can attract additional collector interest.
+            </p>
+
+            <a
+              href={sources.coinweek}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Published value guidance: CoinWeek ↗
+            </a>
+          </div>
+
+          <div class="bic-answer-value">
+            <span>FACE VALUE</span>
+            <strong>$2<span>.00</span></strong>
+            <small>United States dollars</small>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Navigation -->
+
+    <div class="container">
+      <nav class="bic-jump-nav" aria-label="Page contents">
+        <a href="#checker">Bill checker</a>
+        <a href="#value-guide">Value chart</a>
+        <a href="#identification">Identification</a>
+        <a href="#production">Production records</a>
+        <a href="#star-notes">Star notes</a>
+        <a href="#auction-results">Auction results</a>
+        <a href="#first-day">First-day stamps</a>
+        <a href="#faq">FAQs</a>
+      </nav>
+    </div>
+
+    <!-- Interactive Checker -->
+
+    <section class="bic-section" id="checker">
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">INTERACTIVE IDENTIFICATION</span>
+            <h2>Examine your banknote.</h2>
+            <p>
+              Enter the features visible on your two-dollar bill.
+              Leading zeros are preserved throughout the analysis.
+            </p>
+          </div>
+          <span class="bic-status">
+            <span class="bic-dot"></span>
+            Ready to analyze
+          </span>
+        </div>
+
+        <div class="bic-checker-grid">
+
+          <form id="bic-form" class="bic-panel">
+
+            <div class="bic-panel-header">
+              <h3>Banknote details</h3>
+              <button type="reset" class="bic-text-button">
+                Reset
+              </button>
+            </div>
+
+            <div class="bic-field">
+              <label for="bic-serial">
+                Serial number
+                <small>Optional</small>
+              </label>
+
+              <input
+                type="text"
+                id="bic-serial"
+                name="serial"
+                placeholder="B00001234A"
+                maxlength="24"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                aria-describedby="bic-serial-help"
+              />
+
+              <small id="bic-serial-help">
+                Enter the complete serial, such as B00001234A,
+                or B00001234* for a star note.
+              </small>
+
+              <div class="bic-examples">
+                <span>Try an example:</span>
+                <button type="button" data-bic-example="B12344321A">
+                  Radar
+                </button>
+                <button type="button" data-bic-example="J01234567*">
+                  Star note
+                </button>
+                <button type="button" data-bic-example="A00000025A">
+                  Low serial
+                </button>
+              </div>
+
+            </div>
+
+            <div class="bic-form-row">
+
+              <div class="bic-field">
+                <label for="bic-series">Printed series year</label>
+                <select id="bic-series" name="series">
+                  <option value="1976">Series 1976</option>
+                  <option value="other">Another series</option>
+                  <option value="unknown">Not sure</option>
+                </select>
+              </div>
+
+              <div class="bic-field">
+                <label for="bic-seal">Treasury seal color</label>
+                <select id="bic-seal" name="seal">
+                  <option value="unknown">Select seal color</option>
+                  <option value="green">Green</option>
+                  <option value="red">Red</option>
+                  <option value="other">Other / unclear</option>
+                </select>
+              </div>
+
+            </div>
+
+            <div class="bic-form-row">
+
+              <div class="bic-field">
+                <label for="bic-district">Federal Reserve district</label>
+
+                <select id="bic-district" name="district">
+                  <option value="">Auto-detect / unknown</option>
+
+                  {districts.map(district => (
+                    <option value={district.letter}>
+                      {district.letter} — {district.city}
+                    </option>
+                  ))}
+
+                </select>
+              </div>
+
+              <div class="bic-field">
+                <label for="bic-reverse">Reverse design</label>
+                <select id="bic-reverse" name="reverse">
+                  <option value="unknown">Not sure</option>
+                  <option value="declaration">Declaration of Independence</option>
+                  <option value="monticello">Monticello building</option>
+                  <option value="other">Other design</option>
+                </select>
+              </div>
+
+            </div>
+
+            <div class="bic-field">
+
+              <label for="bic-condition">Observed condition</label>
+
+              <select id="bic-condition" name="condition">
+                <option value="unknown">Not assessed</option>
+                <option value="worn">Heavily worn, stained or damaged</option>
+                <option value="circulated">Circulated — visible folds or wear</option>
+                <option value="light">Light wear — well preserved</option>
+                <option value="uncirculated">Appears uncirculated — no visible folds</option>
+              </select>
+
+              <small>
+                Your selection is a visual description, not a
+                certified professional grade.
+              </small>
+
+            </div>
+
+            <fieldset class="bic-fieldset">
+              <legend>Additional collectible features</legend>
+
+              <label class="bic-check-option">
+                <input type="checkbox" id="bic-stamp" name="stamp" />
+                <span>
+                  <strong>April 13, 1976 postal cancellation</strong>
+                  <small>
+                    A postage stamp with a visible first-day postmark.
+                  </small>
+                </span>
+              </label>
+
+              <label class="bic-check-option">
+                <input type="checkbox" id="bic-error" name="error" />
+                <span>
+                  <strong>Possible printing error</strong>
+                  <small>
+                    Unusual ink, missing elements or misaligned printing.
+                  </small>
+                </span>
+              </label>
+
+              <label class="bic-check-option">
+                <input
+                  type="checkbox"
+                  id="bic-mismatch"
+                  name="mismatch"
+                />
+                <span>
+                  <strong>Different printed serial numbers</strong>
+                  <small>
+                    The two serial numbers on the front do not match.
+                  </small>
+                </span>
+              </label>
+
+            </fieldset>
+
+            <p id="bic-error-message" class="bic-error-message" role="alert" hidden></p>
+
+            <button class="bic-button bic-primary bic-analyze" type="submit">
+              Analyze my banknote
+              <span aria-hidden="true">→</span>
+            </button>
+
+            <p class="bic-privacy">
+              Your banknote details are processed locally in your browser.
+              No serial number is uploaded by this checker.
+            </p>
+
+            <noscript>
+              <p>
+                Enable JavaScript to use this checker. The historical
+                information and value guide below remain available.
+              </p>
+            </noscript>
+
+          </form>
+
+          <div class="bic-result-panel" id="bic-results">
+
+            <div class="bic-result-top">
+              <span>NOTE ANALYSIS</span>
+              <span id="bic-result-status">Awaiting input</span>
+            </div>
+
+            <div id="bic-empty" class="bic-empty">
+
+              <div class="bic-empty-icon" aria-hidden="true">
+                <svg
+                  width="44"
+                  height="44"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.3"
+                  stroke-linecap="round"
+                >
+                  <rect x="2" y="5" width="20" height="14" rx="2"/>
+                  <circle cx="12" cy="12" r="3"/>
+                  <path d="M5 9h2M17 15h2M5 15h2M17 9h2"/>
+                </svg>
+              </div>
+
+              <h3>Your banknote report.</h3>
+
+              <p>
+                Complete the details to discover your note's
+                reported identity, serial characteristics and
+                recommended research steps.
+              </p>
+
+              <div class="bic-empty-features">
+                <span>District identification</span>
+                <span>Serial pattern recognition</span>
+                <span>Collectibility research</span>
+              </div>
+
+            </div>
+
+            <div id="bic-report" class="bic-report" hidden>
+
+              <div class="bic-report-intro" aria-live="polite">
+                <span class="bic-label">RESEARCH SUMMARY</span>
+                <h3 id="bic-result-title" tabindex="-1"></h3>
+                <p id="bic-result-summary"></p>
+              </div>
+
+              <div class="bic-serial-display">
+                <span>Entered serial number</span>
+                <strong id="bic-result-serial">—</strong>
+              </div>
+
+              <dl class="bic-result-grid">
+
+                <div>
+                  <dt>Federal Reserve district</dt>
+                  <dd id="bic-result-district">—</dd>
+                </div>
+
+                <div>
+                  <dt>Serial format</dt>
+                  <dd id="bic-result-type">—</dd>
+                </div>
+
+                <div>
+                  <dt>Reported condition</dt>
+                  <dd id="bic-result-condition">—</dd>
+                </div>
+
+                <div>
+                  <dt>Series compatibility</dt>
+                  <dd id="bic-result-identity">—</dd>
+                </div>
+
+              </dl>
+
+              <div class="bic-result-block">
+                <h4>Serial number patterns</h4>
+                <div class="bic-patterns" id="bic-result-patterns"></div>
+              </div>
+
+              <div class="bic-result-block">
+                <h4>Value research guidance</h4>
+                <p id="bic-result-value"></p>
+              </div>
+
+              <div class="bic-result-block">
+                <h4>Findings & next steps</h4>
+                <ul id="bic-result-findings"></ul>
+              </div>
+
+              <div class="bic-result-actions">
+
+                <button
+                  type="button"
+                  id="bic-copy"
+                  class="bic-button bic-light"
+                >
+                  Copy report
+                </button>
+
+                <button
+                  type="button"
+                  id="bic-download"
+                  class="bic-button bic-light"
+                >
+                  Save report
+                </button>
+
+              </div>
+
+              <p id="bic-copy-status" role="status"></p>
+
+            </div>
+
+            <div class="bic-result-footer">
+              Identification support only. No authentication,
+              professional grading or guaranteed appraisal.
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Value Chart -->
+
+    <section class="bic-section bic-tinted" id="value-guide">
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">COLLECTOR REFERENCE</span>
+            <h2>1976 two-dollar bill value chart.</h2>
+            <p>
+              Understand the factors that separate ordinary notes
+              from examples worth researching further.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-table-wrap">
+          <table class="bic-table">
+            <caption>
+              General value guidance for Series 1976 $2 Federal Reserve Notes.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Banknote variety</th>
+                <th scope="col">Value guidance</th>
+                <th scope="col">What to examine</th>
+              </tr>
+            </thead>
+            <tbody>
+
+              {valueGuide.map(row => (
+                <tr>
+                  <th scope="row">{row.type}</th>
+                  <td class="bic-table-value">{row.guidance}</td>
+                  <td>{row.detail}</td>
+                </tr>
+              ))}
+
+            </tbody>
+          </table>
+        </div>
+
+        <p class="bic-source-note">
+          Ordinary-note price guidance is based on
+          <a href={sources.coinweek} target="_blank" rel="noopener noreferrer">
+            CoinWeek's December 9, 2026 overview
+          </a>.
+          Prices are not live quotations. Dealer selling prices,
+          auction results and private purchase offers may differ.
+        </p>
+
+        <div class="bic-callout">
+          <div class="bic-callout-symbol" aria-hidden="true">i</div>
+          <div>
+            <h3>Age does not automatically create rarity.</h3>
+            <p>
+              A note can be fifty years old and still be relatively common.
+              Production quantity, surviving supply, condition and collector
+              demand are more informative than its age alone.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Identification -->
+
+    <section class="bic-section" id="identification">
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">VISUAL IDENTIFICATION</span>
+            <h2>How to identify a 1976 $2 bill.</h2>
+            <p>
+              Compare the visible characteristics of your banknote
+              against official United States currency references.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-identification-grid">
+
+          <article class="bic-reference-card">
+
+            <span class="bic-label">OBVERSE · FRONT</span>
+            <h3>Thomas Jefferson</h3>
+
+            <dl class="bic-specifications">
+              <div>
+                <dt>Portrait</dt>
+                <dd>Thomas Jefferson</dd>
+              </div>
+              <div>
+                <dt>Treasury seal</dt>
+                <dd>Green</dd>
+              </div>
+              <div>
+                <dt>Reserve Bank seal</dt>
+                <dd>Black</dd>
+              </div>
+              <div>
+                <dt>Series inscription</dt>
+                <dd>Series 1976</dd>
+              </div>
+              <div>
+                <dt>Treasurer</dt>
+                <dd>Francine Irving Neff</dd>
+              </div>
+              <div>
+                <dt>Treasury Secretary</dt>
+                <dd>William E. Simon</dd>
+              </div>
+            </dl>
+
+            <a
+              href={sources.identification}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bic-button bic-outline"
+            >
+              View official Series 1976 image ↗
+            </a>
+
+          </article>
+
+          <article class="bic-reference-card">
+
+            <span class="bic-label">REVERSE · BACK</span>
+            <h3>Declaration of Independence</h3>
+
+            <p>
+              The reverse features an engraved adaptation of John
+              Trumbull's painting depicting the presentation of
+              the Declaration of Independence.
+            </p>
+
+            <dl class="bic-specifications">
+              <div>
+                <dt>Artwork</dt>
+                <dd>Declaration of Independence</dd>
+              </div>
+              <div>
+                <dt>Original painter</dt>
+                <dd>John Trumbull</dd>
+              </div>
+              <div>
+                <dt>Reverse designer</dt>
+                <dd>Peter M. Cocci</dd>
+              </div>
+              <div>
+                <dt>Vignette engraver</dt>
+                <dd>Frederick Girsch</dd>
+              </div>
+              <div>
+                <dt>Issue introduced</dt>
+                <dd>April 13, 1976</dd>
+              </div>
+            </dl>
+
+            <a
+              href={sources.currency}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bic-button bic-outline"
+            >
+              Explore front and reverse images ↗
+            </a>
+
+          </article>
+
+        </div>
+
+        <p class="bic-source-note">
+          Design and engraving information:
+          <a href={sources.bep} target="_blank" rel="noopener noreferrer">
+            Bureau of Engraving and Printing historical reference
+          </a>.
+          Images are available directly from the official source.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Production Statistics -->
+
+    <section class="bic-section bic-dark-section" id="production">
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">HISTORICAL PRODUCTION</span>
+            <h2>How many 1976 $2 bills were printed?</h2>
+            <p>
+              Historical production figures provide context for
+              the overall availability of this series.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-production-grid">
+
+          <article class="bic-stat">
+            <span>Total reported production</span>
+            <strong>{formatNumber(totalNotes)}</strong>
+            <small>Regular and replacement notes combined</small>
+          </article>
+
+          <article class="bic-stat">
+            <span>Regular notes</span>
+            <strong>{formatNumber(regularNotes)}</strong>
+            <small>Standard serial-number issues</small>
+          </article>
+
+          <article class="bic-stat">
+            <span>Replacement notes</span>
+            <strong>{formatNumber(replacementNotes)}</strong>
+            <small>Star-note production</small>
+          </article>
+
+        </div>
+
+        <div class="bic-production-bar">
+
+          <div class="bic-production-bar-top">
+            <span>Reported production distribution</span>
+            <strong>{replacementShare}% replacement notes</strong>
+          </div>
+
+          <div
+            class="bic-bar-track"
+            role="img"
+            aria-label={`Regular notes account for approximately ${100 - Number(replacementShare)} percent of reported production; replacement notes account for ${replacementShare} percent.`}
+          >
+            <span
+              class="bic-bar-regular"
+              style={`width:${100 - Number(replacementShare)}%`}
+            ></span>
+
+            <span
+              class="bic-bar-star"
+              style={`width:${replacementShare}%`}
+            ></span>
+          </div>
+
+          <div class="bic-bar-legend">
+            <span><i></i> Regular notes</span>
+            <span><i></i> Star notes</span>
+          </div>
+
+        </div>
+
+        <p class="bic-production-note">
+          Source:
+          <a href={sources.production} target="_blank" rel="noopener noreferrer">
+            USPaperMoney.info historical serial-number compilation, Series 1976 $2.
+          </a>
+          Reported printing period: December 1975–September 1979.
+          These are historical compilation figures rather than a newly
+          audited set of primary production reports. They do not represent
+          surviving quantities, current availability or the probability
+          of finding a particular note in circulation.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Federal Reserve Districts -->
+
+    <section class="bic-section" id="districts">
+
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">FEDERAL RESERVE SYSTEM</span>
+            <h2>1976 $2 bill district lookup.</h2>
+            <p>
+              Select the letter appearing at the beginning of your
+              banknote's serial number.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-district-grid">
+
+          {districts.map(district => (
+            <button
+              type="button"
+              class="bic-district"
+              data-bic-district={district.letter}
+              data-bic-city={district.city}
+              aria-pressed="false"
+              aria-label={`District ${district.number}: ${district.city}`}
+            >
+              <span class="bic-district-letter">{district.letter}</span>
+              <span class="bic-district-name">{district.city}</span>
+              <span class="bic-district-number">
+                District {district.number}
+              </span>
+            </button>
+          ))}
+
+        </div>
+
+        <div class="bic-district-result" id="bic-district-result" aria-live="polite">
+          Choose a Federal Reserve district to see its identification.
+        </div>
+
+        <p class="bic-source-note">
+          The letter identifies the Federal Reserve district, not necessarily
+          the physical printing facility. District identification alone
+          does not establish a note's rarity or collectible value.
+        </p>
+
+      </div>
+    </section>
+
+    <!-- Star Notes -->
+
+    <section class="bic-section bic-tinted" id="star-notes">
+      <div class="container">
+
+        <div class="bic-editorial-grid">
+
+          <div>
+            <span class="bic-label">REPLACEMENT BANKNOTES</span>
+            <h2>Is your 1976 $2 bill a star note?</h2>
+
+            <p>
+              A replacement note can be recognized by the star
+              appearing at the end of its serial number.
+              Replacement notes were produced to substitute for
+              defective notes removed during manufacturing.
+            </p>
+
+            <p>
+              Collector interest varies by district, production
+              characteristics and condition. CoinWeek identifies
+              Kansas City replacement notes, cataloged as
+              Fr. 1935-J*, among the scarcer varieties of this series.
+            </p>
+
+            <p>
+              Minneapolis replacement notes are another variety
+              highlighted by that reference. However, a district
+              designation is not enough to establish an individual
+              banknote's market price.
+            </p>
+
+            <a href="/star-note-lookup/" class="bic-button bic-primary">
+              Open Star Note Lookup →
+            </a>
+
+            <p class="bic-source-note">
+              <a href={sources.coinweek} target="_blank" rel="noopener noreferrer">
+                Reference: CoinWeek, Series 1976 replacement-note discussion
+              </a>.
+            </p>
+          </div>
+
+          <div class="bic-serial-card">
+
+            <span class="bic-label">SERIAL FORMAT COMPARISON</span>
+
+            <div class="bic-serial-example">
+              <span>Regular note</span>
+              <strong>J 01234567 A</strong>
+            </div>
+
+            <div class="bic-serial-example">
+              <span>Replacement note</span>
+              <strong>J 01234567 <em>★</em></strong>
+            </div>
+
+            <p>
+              The final star replaces the normal suffix letter.
+              These are illustrative serial formats, not verified issued notes.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Auction Evidence -->
+
+    <section class="bic-section" id="auction-results">
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">DOCUMENTED MARKET EVIDENCE</span>
+            <h2>Actual 1976 $2 bill auction results.</h2>
+            <p>
+              A recorded sale is more useful than an unusually high
+              unsold asking price. Compare notes with matching characteristics.
+            </p>
+          </div>
+        </div>
+
+        <article class="bic-auction">
+
+          <div class="bic-auction-main">
+            <span class="bic-label">HERITAGE AUCTIONS · NOVEMBER 18, 2025</span>
+            <h3>Series 1976 Kansas City star note</h3>
+
+            <dl class="bic-specifications">
+              <div>
+                <dt>Catalog reference</dt>
+                <dd>Fr. 1935-J*</dd>
+              </div>
+              <div>
+                <dt>Certification</dt>
+                <dd>PCGS Banknote 67 PPQ</dd>
+              </div>
+              <div>
+                <dt>Condition description</dt>
+                <dd>Superb Gem Uncirculated</dd>
+              </div>
+              <div>
+                <dt>Auction lot</dt>
+                <dd>83419</dd>
+              </div>
+            </dl>
+
+            <a
+              href={sources.auction}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="bic-button bic-outline"
+            >
+              View actual note and auction record ↗
+            </a>
+          </div>
+
+          <div class="bic-auction-price">
+            <span>REPORTED SALE PRICE</span>
+            <strong>$159</strong>
+            <small>Documented historical result</small>
+          </div>
+
+        </article>
+
+        <div class="bic-callout">
+          <div class="bic-callout-symbol" aria-hidden="true">!</div>
+          <div>
+            <h3>Do not apply this price to an ordinary $2 bill.</h3>
+            <p>
+              This result concerns a specific certified Kansas City
+              replacement note in an exceptional professional grade.
+              A circulated note or a different district may sell for
+              considerably less. Auction fees and selling costs may also
+              affect the net amount received.
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Fancy Serial Numbers -->
+
+    <section class="bic-section bic-tinted" id="serial-patterns">
+
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">SERIAL NUMBER COLLECTING</span>
+            <h2>Which 1976 $2 bill serial numbers are collectible?</h2>
+            <p>
+              These examples illustrate numerical characteristics
+              that banknote collectors commonly investigate.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-pattern-grid">
+
+          {[
+            {
+              name: "Solid",
+              serial: "77777777",
+              description: "All eight digits are identical."
+            },
+            {
+              name: "Radar",
+              serial: "12344321",
+              description: "Reads identically from either direction."
+            },
+            {
+              name: "Repeater",
+              serial: "12341234",
+              description: "The first four digits repeat in the second half."
+            },
+            {
+              name: "Super repeater",
+              serial: "12121212",
+              description: "A two-digit sequence repeats four times."
+            },
+            {
+              name: "Ascending ladder",
+              serial: "01234567",
+              description: "Each successive digit increases by one."
+            },
+            {
+              name: "Descending ladder",
+              serial: "87654321",
+              description: "Each successive digit decreases by one."
+            },
+            {
+              name: "Binary",
+              serial: "10110010",
+              description: "Contains exactly two distinct digits."
+            },
+            {
+              name: "Low serial",
+              serial: "00000025",
+              description: "A small numeric serial with preserved leading zeros."
+            }
+          ].map(pattern => (
+            <article class="bic-pattern-card">
+              <h3>{pattern.name}</h3>
+              <strong>{pattern.serial}</strong>
+              <p>{pattern.description}</p>
+            </article>
+          ))}
+
+        </div>
+
+        <p class="bic-source-note">
+          Examples are mathematical illustrations, not records of
+          issued Series 1976 banknotes. Pattern recognition cannot
+          determine the market premium, historical survival rate
+          or authenticity of an individual note.
+        </p>
+
+        <a
+          href="/fancy-serial-number-checker/"
+          class="bic-button bic-primary"
+        >
+          Explore the complete serial number checker →
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- First-Day Postal Notes -->
+
+    <section class="bic-section" id="first-day">
+
+      <div class="container">
+
+        <div class="bic-editorial-grid">
+
+          <div>
+            <span class="bic-label">POSTAL HISTORY</span>
+            <h2>1976 $2 bills stamped April 13.</h2>
+
+            <p>
+              On the release date of the redesigned two-dollar bill,
+              collectors took newly issued notes to post offices and
+              obtained dated postal cancellations.
+            </p>
+
+            <p>
+              These souvenirs connect currency collecting with
+              philately, the collecting and study of postage stamps
+              and postal history.
+            </p>
+
+            <h3>What to examine on a stamped bill</h3>
+
+            <ul class="bic-checklist">
+              <li>A legible April 13, 1976 cancellation.</li>
+              <li>The post office name and location.</li>
+              <li>The type and condition of the postage stamp.</li>
+              <li>The physical condition of the banknote.</li>
+              <li>Evidence that the cancellation is contemporary.</li>
+            </ul>
+
+            <p>
+              A first-day postmark does not automatically make
+              a note scarce. Specialized postal locations and
+              unusual cancellations may interest particular collectors.
+            </p>
+
+            <a
+              href={sources.coinweek}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Read the historical collecting reference ↗
+            </a>
+          </div>
+
+          <aside class="bic-date-card">
+            <span>FIRST RELEASE</span>
+            <strong>APR</strong>
+            <div>13</div>
+            <strong>1976</strong>
+            <p>Thomas Jefferson's birthday</p>
+          </aside>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Condition -->
+
+    <section class="bic-section bic-tinted" id="condition">
+
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">PRESERVATION</span>
+            <h2>How condition affects collectible value.</h2>
+          </div>
+        </div>
+
+        <div class="bic-condition-grid">
+
+          <article class="bic-condition-card">
+            <span>01</span>
+            <h3>Heavily circulated</h3>
+            <p>
+              Strong folds, worn edges, stains, tears or missing paper.
+              Ordinary notes in this condition generally carry little
+              collector premium.
+            </p>
+          </article>
+
+          <article class="bic-condition-card">
+            <span>02</span>
+            <h3>Circulated</h3>
+            <p>
+              Visible handling and folds with most design features intact.
+              Unusual serial numbers or recognized varieties may still
+              justify further research.
+            </p>
+          </article>
+
+          <article class="bic-condition-card">
+            <span>03</span>
+            <h3>Lightly handled</h3>
+            <p>
+              Limited visible wear, relatively crisp paper and
+              well-preserved details. Accurate grading requires
+              careful physical examination.
+            </p>
+          </article>
+
+          <article class="bic-condition-card">
+            <span>04</span>
+            <h3>Appears uncirculated</h3>
+            <p>
+              No visible circulation folds. Centering, embossing,
+              originality, surface quality and hidden handling
+              affect professional grading.
+            </p>
+          </article>
+
+        </div>
+
+        <div class="bic-callout">
+          <div class="bic-callout-symbol" aria-hidden="true">!</div>
+          <div>
+            <h3>Do not clean or iron your banknote.</h3>
+            <p>
+              Cleaning, pressing, chemical treatment and repairs can
+              alter original paper characteristics and reduce collector
+              desirability. Preserve the note in an appropriate
+              archival currency holder instead.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Related Series -->
+
+    <section class="bic-section">
+
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">SERIES COMPARISON</span>
+            <h2>Is your two-dollar bill actually from 1976?</h2>
+            <p>
+              Check the printed series inscription rather than
+              identifying the note solely by its overall appearance.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-table-wrap">
+          <table class="bic-table">
+            <caption>
+              Selected small-size United States two-dollar bill series.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Series family</th>
+                <th scope="col">Treasury seal</th>
+                <th scope="col">Reverse design</th>
+                <th scope="col">Note type</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              <tr>
+                <th scope="row">1928 and variants</th>
+                <td><span class="bic-seal red"></span> Red</td>
+                <td>Monticello</td>
+                <td>United States Note</td>
+              </tr>
+
+              <tr>
+                <th scope="row">1953 and variants</th>
+                <td><span class="bic-seal red"></span> Red</td>
+                <td>Monticello</td>
+                <td>United States Note</td>
+              </tr>
+
+              <tr>
+                <th scope="row">1963 and 1963A</th>
+                <td><span class="bic-seal red"></span> Red</td>
+                <td>Monticello</td>
+                <td>United States Note</td>
+              </tr>
+
+              <tr class="bic-highlight-row">
+                <th scope="row">1976</th>
+                <td><span class="bic-seal green"></span> Green</td>
+                <td>Declaration of Independence</td>
+                <td>Federal Reserve Note</td>
+              </tr>
+
+              <tr>
+                <th scope="row">1995 and later issues</th>
+                <td><span class="bic-seal green"></span> Green</td>
+                <td>Declaration of Independence</td>
+                <td>Federal Reserve Note</td>
+              </tr>
+            </tbody>
+
+          </table>
+        </div>
+
+        <p class="bic-source-note">
+          This comparison covers selected small-size issues,
+          not every historical denomination or banknote variety.
+        </p>
+
+        <a class="bic-button bic-outline" href="/two-dollar-bill-lookup/">
+          Identify another $2 bill series →
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- FAQs -->
+
+    <section class="bic-section bic-tinted" id="faq">
+
+      <div class="container">
+
+        <div class="bic-faq-grid">
+
+          <div class="bic-faq-intro">
+            <span class="bic-label">COMMON QUESTIONS</span>
+            <h2>1976 $2 bill FAQs.</h2>
+            <p>
+              Answers to common questions about identifying,
+              collecting and researching Series 1976 banknotes.
+            </p>
+
+            <a href="#checker" class="bic-button bic-primary">
+              Check your banknote →
+            </a>
+          </div>
+
+          <div class="bic-faq-list">
+
+            {faqs.map(faq => (
+              <details class="bic-faq">
+                <summary>
+                  {faq.question}
+                  <span aria-hidden="true">+</span>
+                </summary>
+                <div class="bic-faq-answer">
+                  <p>{faq.answer}</p>
+                </div>
+              </details>
+            ))}
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Sources and Methodology -->
+
+    <section class="bic-section" id="sources">
+
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">TRANSPARENCY</span>
+            <h2>Sources & research methodology.</h2>
+            <p>
+              NoteFolio separates official identification information,
+              historical production compilations and recorded
+              market evidence.
+            </p>
+          </div>
+        </div>
+
+        <div class="bic-source-grid">
+
+          <article class="bic-source-card">
+            <span>OFFICIAL SOURCE</span>
+            <h3>US Currency Education Program</h3>
+            <p>
+              Design characteristics, visual identification,
+              Treasury seals and official banknote references.
+            </p>
+            <a href={sources.currency} target="_blank" rel="noopener noreferrer">
+              Visit official reference ↗
+            </a>
+          </article>
+
+          <article class="bic-source-card">
+            <span>OFFICIAL SOURCE</span>
+            <h3>Bureau of Engraving and Printing</h3>
+            <p>
+              Historical denomination information, engraving
+              details and the introduction of the Bicentennial design.
+            </p>
+            <a href={sources.bep} target="_blank" rel="noopener noreferrer">
+              Open historical reference ↗
+            </a>
+          </article>
+
+          <article class="bic-source-card">
+            <span>HISTORICAL COMPILATION</span>
+            <h3>USPaperMoney.info</h3>
+            <p>
+              Historical aggregate production figures and
+              serial-number research for Series 1976.
+            </p>
+            <a href={sources.production} target="_blank" rel="noopener noreferrer">
+              View production reference ↗
+            </a>
+          </article>
+
+          <article class="bic-source-card">
+            <span>NUMISMATIC PUBLICATION</span>
+            <h3>CoinWeek</h3>
+            <p>
+              Published collecting history, general market
+              guidance and replacement-note discussion.
+            </p>
+            <a href={sources.coinweek} target="_blank" rel="noopener noreferrer">
+              Read market reference ↗
+            </a>
+          </article>
+
+          <article class="bic-source-card">
+            <span>AUCTION EVIDENCE</span>
+            <h3>Heritage Auctions</h3>
+            <p>
+              A documented sale of a specific professionally
+              graded Series 1976 replacement note.
+            </p>
+            <a href={sources.auction} target="_blank" rel="noopener noreferrer">
+              View auction record ↗
+            </a>
+          </article>
+
+        </div>
+
+        <div class="bic-methodology">
+
+          <h3>How this checker works</h3>
+
+          <p>
+            JavaScript evaluates the characters you enter, compares
+            reported physical characteristics against known design
+            features, identifies recognized mathematical patterns and
+            provides conditional research guidance.
+          </p>
+
+          <p>
+            For the purposes of this checker, a low serial contains
+            a numeric value between 1 and 1,000 inclusive. This is a
+            research threshold, not a universal grading or rarity standard.
+          </p>
+
+          <p>
+            The checker does not contain a complete historical database
+            of individually issued 1976 notes. It does not determine
+            exact print-run membership, authenticate currency, assign
+            professional grades or calculate an individual monetary appraisal.
+          </p>
+
+          <small>
+            Reference review date:
+            <time datetime="2026-12-28">December 28, 2026</time>.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Related Tools -->
+
+    <section class="bic-section bic-tinted">
+
+      <div class="container">
+
+        <div class="bic-section-heading">
+          <div>
+            <span class="bic-label">CONTINUE YOUR RESEARCH</span>
+            <h2>Explore more banknote tools.</h2>
+          </div>
+          <a href="/#tools" class="bic-text-link">All NoteFolio tools →</a>
+        </div>
+
+        <div class="bic-related-grid">
+
+          {relatedTools.map(tool => (
+            <a class="bic-tool-card" href={tool.href}>
+              <span>{tool.category}</span>
+              <h3>{tool.title}</h3>
+              <p>{tool.description}</p>
+              <strong aria-hidden="true">↗</strong>
+            </a>
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script>
+
+    import "../animations.js";
+
+    const form = document.querySelector<HTMLFormElement>("#bic-form");
+
+    const get = (id: string): HTMLElement | null =>
+      document.getElementById(id);
+
+    const setText = (id: string, value: string) => {
+      const element = get(id);
+      if (element) element.textContent = value;
+    };
+
+    const fieldValue = (id: string): string => {
+      const element = get(id);
+
+      return element instanceof HTMLInputElement ||
+        element instanceof HTMLSelectElement
+        ? element.value
+        : "";
+    };
+
+    const isChecked = (id: string): boolean => {
+      const element = get(id);
+      return element instanceof HTMLInputElement && element.checked;
+    };
+
+    const districts: Record<string, string> = {
+      A: "Boston",
+      B: "New York",
+      C: "Philadelphia",
+      D: "Cleveland",
+      E: "Richmond",
+      F: "Atlanta",
+      G: "Chicago",
+      H: "St. Louis",
+      I: "Minneapolis",
+      J: "Kansas City",
+      K: "Dallas",
+      L: "San Francisco"
+    };
+
+    const conditionNames: Record<string, string> = {
+      unknown: "Not assessed",
+      worn: "Heavily worn",
+      circulated: "Circulated",
+      light: "Lightly handled",
+      uncirculated: "Appears uncirculated"
+    };
+
+    let currentReport = "";
+
+    function normalizeSerial(value: string): string {
+      return value
+        .toUpperCase()
+        .replace(/[★☆]/g, "*")
+        .replace(/\s+/g, "");
+    }
+
+    function analyzePatterns(digits: string): string[] {
+
+      if (!/^\d{8}$/.test(digits)) return [];
+
+      const patterns: string[] = [];
+      const values = digits.split("").map(Number);
+      const uniqueDigits = new Set(digits);
+      const numericValue = Number(digits);
+
+      if (uniqueDigits.size === 1) {
+        patterns.push("Solid");
+      }
+
+      if (digits === digits.split("").reverse().join("")) {
+        patterns.push("Radar");
+      }
+
+      if (
+        digits.slice(0, 2).repeat(4) === digits &&
+        uniqueDigits.size > 1
+      ) {
+        patterns.push("Super repeater");
+      }
+
+      if (
+        digits.slice(0, 4) === digits.slice(4) &&
+        uniqueDigits.size > 1
+      ) {
+        patterns.push("Repeater");
+      }
+
+      if (
+        values.every((value, index) =>
+          index === 0 || value === values[index - 1] + 1
+        )
+      ) {
+        patterns.push("Ascending ladder");
+      }
+
+      if (
+        values.every((value, index) =>
+          index === 0 || value === values[index - 1] - 1
+        )
+      ) {
+        patterns.push("Descending ladder");
+      }
+
+      if (uniqueDigits.size === 2) {
+        patterns.push("Binary");
+      }
+
+      if (
+        /^\d{8}$/.test(digits) &&
+        /^[01]+$/.test(digits) &&
+        uniqueDigits.size === 2
+      ) {
+        patterns.push("0–1 binary");
+      }
+
+      if (numericValue >= 1 && numericValue <= 1000) {
+        patterns.push("Low serial");
+      }
+
+      if (numericValue >= 1 && numericValue <= 100) {
+        patterns.push("Very low serial");
+      }
+
+      if (numericValue >= 99999900) {
+        patterns.push("High numeric serial — verify issuance");
+      }
+
+      return patterns;
+    }
+
+    function showError(message: string) {
+
+      const error = get("bic-error-message");
+      const serialInput = get("bic-serial");
+
+      if (error) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      serialInput?.setAttribute("aria-invalid", "true");
+
+      const report = get("bic-report");
+      const empty = get("bic-empty");
+
+      if (report) report.hidden = true;
+      if (empty) empty.hidden = false;
+
+      currentReport = "";
+      setText("bic-result-status", "Input needs review");
+    }
+
+    function clearError() {
+
+      const error = get("bic-error-message");
+
+      if (error) {
+        error.textContent = "";
+        error.hidden = true;
+      }
+
+      get("bic-serial")?.removeAttribute("aria-invalid");
+    }
+
+    function renderList(id: string, items: string[]) {
+
+      const list = get(id);
+      if (!list) return;
+
+      list.replaceChildren();
+
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+    }
+
+    function renderPatterns(patterns: string[]) {
+
+      const target = get("bic-result-patterns");
+      if (!target) return;
+
+      target.replaceChildren();
+
+      const labels = patterns.length
+        ? patterns
+        : ["No supported special pattern detected"];
+
+      labels.forEach(pattern => {
+        const span = document.createElement("span");
+        span.className = "bic-pattern-tag";
+        span.textContent = pattern;
+        target.appendChild(span);
+      });
+
+    }
+
+    form?.addEventListener("submit", event => {
+
+      event.preventDefault();
+      clearError();
+
+      const serialInput = fieldValue("bic-serial");
+      const serial = normalizeSerial(serialInput);
+
+      const series = fieldValue("bic-series");
+      const seal = fieldValue("bic-seal");
+      const reverse = fieldValue("bic-reverse");
+      const selectedDistrict = fieldValue("bic-district");
+      const condition = fieldValue("bic-condition");
+
+      const stamped = isChecked("bic-stamp");
+      const possibleError = isChecked("bic-error");
+      const mismatched = isChecked("bic-mismatch");
+
+      const findings: string[] = [];
+      const conflicts: string[] = [];
+      const warnings: string[] = [];
+
+      let prefix = "";
+      let digits = "";
+      let suffix = "";
+
+      if (serial) {
+
+        const fullMatch = serial.match(/^([A-L])(\d{8})([A-Z*])$/);
+
+        if (fullMatch) {
+
+          prefix = fullMatch[1];
+          digits = fullMatch[2];
+          suffix = fullMatch[3];
+
+        } else if (/^\d{8}$/.test(serial)) {
+
+          digits = serial;
+
+          warnings.push(
+            "Only the eight numeric digits were supplied. " +
+            "The prefix and suffix are needed for complete serial-format identification."
+          );
+
+        } else {
+
+          showError(
+            "Enter eight digits, or a complete Federal Reserve serial " +
+            "such as B00001234A or J00001234*. Preserve leading zeros."
+          );
+
+          get("bic-serial")?.focus();
+          return;
+        }
+
+      }
+
+      if (digits === "00000000") {
+
+        showError(
+          "An all-zero serial is not treated as an ordinary issued " +
+          "Series 1976 note by this checker. Recheck the printed digits."
+        );
+
+        get("bic-serial")?.focus();
+        return;
+
+      }
+
+      const star = suffix === "*";
+
+      const districtLetter = prefix || selectedDistrict;
+
+      const districtName = districtLetter
+        ? `${districtLetter} — ${districts[districtLetter] || "Unknown"}`
+        : "Not identified";
+
+      const serialType = !serial
+        ? "Not provided"
+        : !suffix
+          ? "Numeric digits only"
+          : star
+            ? "Star replacement format"
+            : "Regular serial format";
+
+      if (series !== "1976") {
+        warnings.push(
+          "Confirm the printed series year before applying 1976 value guidance."
+        );
+      }
+
+      if (series === "other") {
+        conflicts.push("A different series year was selected.");
+      }
+
+      if (seal === "red" || seal === "other") {
+        conflicts.push(
+          "The reported Treasury seal does not match the normal green seal."
+        );
+      }
+
+      if (reverse === "monticello" || reverse === "other") {
+        conflicts.push(
+          "The reported reverse does not match the expected Declaration of Independence design."
+        );
+      }
+
+      if (prefix && selectedDistrict && prefix !== selectedDistrict) {
+        conflicts.push(
+          "The entered serial prefix differs from the selected Reserve Bank district."
+        );
+      }
+
+      const patterns = analyzePatterns(digits);
+
+      const significantPattern = patterns.some(
+        pattern => pattern !== "High numeric serial — verify issuance"
+      );
+
+      if (star) {
+
+        findings.push(
+          "The reported serial suffix has replacement-note format. " +
+          "Research district-specific production and comparable sales."
+        );
+
+        if (prefix === "J" || prefix === "I") {
+          findings.push(
+            "Kansas City and Minneapolis replacement issues receive " +
+            "particular attention in published collector references."
+          );
+        }
+
+      }
+
+      if (patterns.length) {
+        findings.push(
+          "One or more mathematical serial patterns were identified. " +
+          "Pattern recognition does not establish historical production rarity."
+        );
+      }
+
+      if (digits && Number(digits) >= 99999900) {
+        warnings.push(
+          "The numeric serial is extremely high. Its issuance is not " +
+          "confirmed by the pattern checker; consult historical records."
+        );
+      }
+
+      if (stamped) {
+        findings.push(
+          "A reported April 13, 1976 postal cancellation may be " +
+          "of philatelic interest. Verify its date, location and originality."
+        );
+      }
+
+      if (possibleError) {
+        findings.push(
+          "A possible printing irregularity was reported. Specialist " +
+          "examination is required to distinguish an error from damage or alteration."
+        );
+      }
+
+      if (mismatched) {
+        findings.push(
+          "Reported unequal printed serials warrant examination. " +
+          "This checker cannot confirm a genuine production error."
+        );
+      }
+
+      let title = "Standard features reported";
+
+      let summary =
+        "No specific premium-producing feature has been established.";
+
+      let identity = "Insufficient physical details";
+
+      let valueGuidance = "";
+
+      const specialFeatures =
+        star || significantPattern || stamped || possibleError || mismatched;
+
+      if (conflicts.length) {
+
+        title = "Identification needs review";
+        summary =
+          "One or more reported features differ from the standard Series 1976 design.";
+
+        identity = "Reported features conflict";
+
+        valueGuidance =
+          "Do not apply a 1976-specific market estimate until the note's identity is clarified.";
+
+      } else {
+
+        if (
+          series === "1976" &&
+          seal === "green" &&
+          reverse === "declaration"
+        ) {
+          identity = "Reported features are consistent";
+        } else {
+          identity = "Partially identified";
+        }
+
+        if (specialFeatures) {
+
+          title = "Collector research recommended";
+
+          summary =
+            "Your reported banknote has one or more features worth investigating.";
+
+          valueGuidance =
+            "An individual value cannot be established from these features alone. " +
+            "Compare documented sales of the same series, district, variety and condition.";
+
+        } else if (condition === "uncirculated") {
+
+          valueGuidance =
+            "Published general guidance places ordinary uncirculated 1976 notes " +
+            "around $3–$4. Your note's condition and value are not verified.";
+
+        } else if (
+          condition === "circulated" ||
+          condition === "worn"
+        ) {
+
+          valueGuidance =
+            "Ordinary circulated Series 1976 notes generally trade near their " +
+            "$2 face value. Damage can reduce collector demand.";
+
+        } else {
+
+          valueGuidance =
+            "Ordinary examples commonly remain near face value. " +
+            "Examine the physical condition and complete serial before drawing conclusions.";
+
+        }
+
+        if (series === "unknown") {
+
+          title = "Confirm the series year";
+
+          valueGuidance =
+            "The Series 1976 value guide is conditional on correctly identifying the note.";
+
+        }
+
+      }
+
+      if (!serial) {
+        warnings.push(
+          "No serial number was supplied, so replacement-note status " +
+          "and numerical patterns could not be checked."
+        );
+      }
+
+      if (condition === "unknown") {
+        warnings.push(
+          "Condition has not been assessed. A reliable individual " +
+          "market comparison requires condition information."
+        );
+      }
+
+      if (!conflicts.length && !findings.length && !warnings.length) {
+        findings.push(
+          "Compare both printed serial numbers and the physical paper before further research."
+        );
+      }
+
+      const allFindings = [
+        ...conflicts,
+        ...findings,
+        ...warnings
+      ];
+
+      if (possibleError || mismatched) {
+        allFindings.push(
+          "Avoid cleaning, pressing or altering the banknote."
+        );
+      }
+
+      setText("bic-result-title", title);
+      setText("bic-result-summary", summary);
+      setText("bic-result-status", "Analysis complete");
+      setText("bic-result-serial", serial || "Not provided");
+      setText("bic-result-district", districtName);
+      setText("bic-result-type", serialType);
+      setText(
+        "bic-result-condition",
+        conditionNames[condition] || "Not assessed"
+      );
+      setText("bic-result-identity", identity);
+      setText("bic-result-value", valueGuidance);
+
+      renderPatterns(
+        digits ? patterns : ["Serial digits not provided"]
+      );
+
+      renderList("bic-result-findings", allFindings);
+
+      const report = get("bic-report");
+      const empty = get("bic-empty");
+
+      if (report) report.hidden = false;
+      if (empty) empty.hidden = true;
+
+      currentReport = [
+        "NOTEFOLIO — SERIES 1976 $2 BILL RESEARCH",
+        "",
+        `Serial: ${serial || "Not provided"}`,
+        `Reported series: ${series}`,
+        `District: ${districtName}`,
+        `Format: ${serialType}`,
+        `Condition: ${conditionNames[condition] || "Not assessed"}`,
+        `Identity: ${identity}`,
+        `Patterns: ${patterns.join(", ") || "None established"}`,
+        "",
+        title,
+        summary,
+        "",
+        "VALUE RESEARCH",
+        valueGuidance,
+        "",
+        "FINDINGS",
+        ...allFindings.map(finding => `- ${finding}`),
+        "",
+        "Educational research only. Not an authentication, grading certificate or appraisal.",
+        `Generated: ${new Date().toISOString()}`
+      ].join("\n");
+
+      const resultTitle = get("bic-result-title");
+
+      if (window.matchMedia("(max-width: 800px)").matches) {
+
+        get("bic-results")?.scrollIntoView({
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? "instant" : "smooth",
+          block: "start"
+        });
+
+      }
+
+      resultTitle?.focus({ preventScroll: true });
+
+    });
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-bic-example]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          const serial = get("bic-serial");
+
+          if (serial instanceof HTMLInputElement) {
+            serial.value = button.dataset.bicExample || "";
+            clearError();
+            serial.focus();
+          }
+
+        });
+
+      });
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-bic-district]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          document
+            .querySelectorAll("[data-bic-district]")
+            .forEach(item => {
+              item.setAttribute("aria-pressed", "false");
+            });
+
+          button.setAttribute("aria-pressed", "true");
+
+          const letter = button.dataset.bicDistrict || "";
+          const city = button.dataset.bicCity || "";
+
+          setText(
+            "bic-district-result",
+            `${letter} identifies the Federal Reserve Bank of ${city}. ` +
+            "This district has been selected in your banknote checker. " +
+            "Compare it against the serial prefix and black Reserve Bank seal."
+          );
+
+          const select = get("bic-district");
+
+          if (select instanceof HTMLSelectElement) {
+            select.value = letter;
+          }
+
+        });
+
+      });
+
+    form?.addEventListener("reset", () => {
+
+      clearError();
+      currentReport = "";
+
+      const empty = get("bic-empty");
+      const report = get("bic-report");
+
+      if (empty) empty.hidden = false;
+      if (report) report.hidden = true;
+
+      setText("bic-result-status", "Awaiting input");
+      setText("bic-copy-status", "");
+
+      document
+        .querySelectorAll("[data-bic-district]")
+        .forEach(item => item.setAttribute("aria-pressed", "false"));
+
+      setText(
+        "bic-district-result",
+        "Choose a Federal Reserve district to see its identification."
+      );
+
+    });
+
+    form?.addEventListener("input", () => {
+
+      clearError();
+
+      if (currentReport) {
+        setText("bic-result-status", "Inputs changed — analyze again");
+        currentReport = "";
+
+        const report = get("bic-report");
+        const empty = get("bic-empty");
+
+        if (report) report.hidden = true;
+        if (empty) empty.hidden = false;
+      }
+
+    });
+
+    get("bic-copy")?.addEventListener("click", async () => {
+
+      if (!currentReport) return;
+
+      try {
+        await navigator.clipboard.writeText(currentReport);
+        setText("bic-copy-status", "Report copied.");
+      } catch {
+        setText(
+          "bic-copy-status",
+          "Clipboard access is unavailable. Use Save report instead."
+        );
+      }
+
+    });
+
+    get("bic-download")?.addEventListener("click", () => {
+
+      if (!currentReport) return;
+
+      const file = new Blob([currentReport], {
+        type: "text/plain;charset=utf-8"
+      });
+
+      const url = URL.createObjectURL(file);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "notefolio-1976-two-dollar-bill-report.txt";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      setText("bic-copy-status", "Report exported.");
+
+    });
+
+  </script>
+
+  <style is:global>
+
+    .bic-page {
+      --bic-green: #102e26;
+      --bic-green-light: #21483c;
+      --bic-gold: #b39459;
+      --bic-ivory: #f7f5ef;
+      --bic-paper: #fdfcf9;
+      --bic-ink: #142d27;
+      --bic-muted: #69766e;
+      --bic-border: #dfe4dc;
+      background: var(--bic-paper);
+      color: var(--bic-ink);
+      font-family: "Manrope Variable", Manrope, sans-serif;
+    }
+
+    .bic-page [hidden] {
+      display: none !important;
+    }
+
+    .bic-page main section[id],
+    .bic-page #bic-results {
+      scroll-margin-top: 110px;
+    }
+
+    .bic-page main h1,
+    .bic-page main h2 {
+      font-family: "Newsreader Variable", Newsreader, Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.1;
+    }
+
+    .bic-page main h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      margin: 12px 0 16px;
+    }
+
+    .bic-page main h3 {
+      line-height: 1.45;
+      letter-spacing: -.025em;
+    }
+
+    .bic-page main p {
+      line-height: 1.8;
+    }
+
+    .bic-page main a:not(.bic-button):not(.bic-tool-card) {
+      text-underline-offset: 4px;
+    }
+
+    .bic-skip {
+      position: fixed;
+      top: -100px;
+      left: 12px;
+      z-index: 1000;
+      background: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+    }
+
+    .bic-skip:focus {
+      top: 12px;
+    }
+
+    .bic-mobile-menu {
+      display: none;
+    }
+
+    .bic-hero {
+      padding: 36px 0 30px;
+      background:
+        radial-gradient(ellipse at 95% 0%,
+          #e7e9dd 0%, transparent 45%),
+        var(--bic-ivory);
+    }
+
+    .bic-breadcrumb {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      color: var(--bic-muted);
+      font-size: .78rem;
+      margin-bottom: 44px;
+    }
+
+    .bic-breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .bic-hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      align-items: center;
+      gap: clamp(30px, 5vw, 78px);
+    }
+
+    .bic-eyebrow,
+    .bic-label {
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      color: #826c3f;
+      text-transform: uppercase;
+    }
+
+    .bic-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .bic-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #70a477;
+    }
+
+    .bic-hero h1 {
+      font-size: clamp(3rem, 6vw, 5.65rem);
+      margin: 24px 0;
+    }
+
+    .bic-hero h1 em {
+      display: block;
+      font-weight: 400;
+      color: #667d69;
+    }
+
+    .bic-hero-description {
+      max-width: 620px;
+      color: var(--bic-muted);
+      font-size: 1.04rem;
+    }
+
+    .bic-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 30px 0 20px;
+    }
+
+    .bic-button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 20px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: .84rem;
+      line-height: 1.5;
+      font-weight: 750;
+      font-family: inherit;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+    }
+
+    .bic-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .bic-primary {
+      color: white;
+      background: var(--bic-green);
+    }
+
+    .bic-primary:hover {
+      background: var(--bic-green-light);
+      box-shadow: 0 6px 20px #102e2620;
+    }
+
+    .bic-secondary,
+    .bic-outline {
+      color: var(--bic-green);
+      background: transparent;
+      border-color: var(--bic-border);
+    }
+
+    .bic-secondary:hover,
+    .bic-outline:hover {
+      background: white;
+      border-color: var(--bic-green);
+    }
+
+    .bic-light {
+      background: #ffffff0c;
+      border-color: #ffffff28;
+      color: white;
+    }
+
+    .bic-light:hover {
+      background: #ffffff1c;
+    }
+
+    .bic-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 17px;
+      color: var(--bic-muted);
+      font-size: .75rem;
+    }
+
+    .bic-feature {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 410px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(24px, 4vw, 38px);
+      border-radius: 20px;
+      background:
+        repeating-radial-gradient(
+          ellipse at 125% 5%,
+          transparent 0 12px,
+          #d2b87712 13px 14px
+        ),
+        linear-gradient(140deg, #315547, #102e26 75%);
+      color: #f9f7ed;
+      box-shadow: 0 24px 65px #102e2620;
+    }
+
+    .bic-feature-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #ddc89c;
+      font-size: .65rem;
+      letter-spacing: .12em;
+    }
+
+    .bic-feature-number {
+      align-self: center;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(8rem, 14vw, 13rem);
+      font-weight: 400;
+      line-height: .95;
+      color: #d7bf8c;
+      margin: 32px 0 10px;
+      opacity: .9;
+    }
+
+    .bic-feature-number span {
+      font-size: .28em;
+      vertical-align: top;
+    }
+
+    .bic-feature-copy h2 {
+      font-size: clamp(1.7rem, 3vw, 2.5rem) !important;
+      color: #f9f7ed;
+    }
+
+    .bic-feature-copy p {
+      font-size: .79rem;
+      color: #d2dfd5;
+      margin: 6px 0;
+    }
+
+    .bic-feature-link {
+      display: block;
+      margin-top: 20px;
+      color: #e1c99c;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    .bic-quick-answer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 28px;
+      background: #ffffffb8;
+      border: 1px solid var(--bic-border);
+      border-radius: 14px;
+      padding: 28px 32px;
+      margin-top: 42px;
+    }
+
+    .bic-quick-answer h2 {
+      font-size: clamp(1.55rem, 3vw, 2.35rem) !important;
+      margin: 10px 0 !important;
+    }
+
+    .bic-quick-answer p {
+      font-size: .9rem;
+      color: var(--bic-muted);
+      margin: 0 0 10px;
+    }
+
+    .bic-quick-answer a {
+      font-size: .73rem;
+      color: var(--bic-green);
+    }
+
+    .bic-answer-value {
+      padding-left: 30px;
+      border-left: 1px solid var(--bic-border);
+      text-align: center;
+    }
+
+    .bic-answer-value > span {
+      display: block;
+      color: var(--bic-muted);
+      font-size: .68rem;
+      letter-spacing: .1em;
+    }
+
+    .bic-answer-value strong {
+      display: block;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 4rem;
+      font-weight: 500;
+      color: var(--bic-green);
+      white-space: nowrap;
+    }
+
+    .bic-answer-value strong span {
+      font-size: .48em;
+    }
+
+    .bic-answer-value small {
+      color: var(--bic-muted);
+      font-size: .7rem;
+    }
+
+    .bic-jump-nav {
+      display: flex;
+      gap: 9px;
+      overflow-x: auto;
+      padding: 20px 0;
+      border-bottom: 1px solid var(--bic-border);
+      scrollbar-width: thin;
+    }
+
+    .bic-jump-nav a {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 6px;
+      background: var(--bic-ivory);
+      color: var(--bic-ink);
+      font-size: .74rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .bic-jump-nav a:hover {
+      background: #e5eadf;
+    }
+
+    .bic-section {
+      padding: clamp(48px, 6vw, 86px) 0;
+    }
+
+    .bic-section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .bic-section-heading p {
+      margin: 0;
+      max-width: 730px;
+      font-size: .94rem;
+      color: var(--bic-muted);
+    }
+
+    .bic-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding: 9px 14px;
+      border-radius: 30px;
+      border: 1px solid var(--bic-border);
+      font-size: .72rem;
+      color: var(--bic-muted);
+    }
+
+    .bic-checker-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .bic-panel {
+      padding: clamp(20px, 3vw, 32px);
+      background: white;
+      border: 1px solid var(--bic-border);
+      border-radius: 14px;
+      min-width: 0;
+    }
+
+    .bic-panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .bic-panel-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .bic-text-button {
+      border: none;
+      background: transparent;
+      color: var(--bic-muted);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .78rem;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .bic-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .bic-field label {
+      font-size: .78rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bic-field small {
+      font-size: .7rem;
+      line-height: 1.65;
+      color: var(--bic-muted);
+      font-weight: 500;
+    }
+
+    .bic-field input,
+    .bic-field select {
+      box-sizing: border-box;
+      width: 100%;
+      min-width: 0;
+      border: 1px solid #d9dfd5;
+      background: #fafbf8;
+      color: var(--bic-ink);
+      font-family: inherit;
+      font-size: .83rem;
+      padding: 12px;
+      border-radius: 8px;
+      min-height: 46px;
+    }
+
+    .bic-field input:focus,
+    .bic-field select:focus {
+      outline: 2px solid #72907c;
+      outline-offset: 2px;
+    }
+
+    .bic-field input[aria-invalid="true"] {
+      border-color: #ad4135;
+    }
+
+    #bic-serial {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 1.45rem;
+      letter-spacing: .08em;
+      padding: 17px;
+      text-transform: uppercase;
+    }
+
+    .bic-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .bic-examples {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: .68rem;
+      color: var(--bic-muted);
+    }
+
+    .bic-examples button {
+      border: 1px solid #dfe5da;
+      border-radius: 5px;
+      background: white;
+      color: var(--bic-green);
+      font-family: inherit;
+      font-size: .68rem;
+      padding: 5px 9px;
+      cursor: pointer;
+    }
+
+    .bic-examples button:hover {
+      background: #e9eee5;
+    }
+
+    .bic-fieldset {
+      margin: 4px 0 20px;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+
+    .bic-fieldset legend {
+      font-size: .78rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .bic-check-option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      margin-bottom: 8px;
+      border: 1px solid var(--bic-border);
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background .2s ease;
+    }
+
+    .bic-check-option:hover,
+    .bic-check-option:has(input:checked) {
+      background: #f1f5ed;
+    }
+
+    .bic-check-option input {
+      accent-color: var(--bic-green);
+      width: 16px;
+      height: 16px;
+      margin: 3px 0 0;
+      flex-shrink: 0;
+    }
+
+    .bic-check-option strong {
+      font-size: .76rem;
+      display: block;
+      line-height: 1.5;
+    }
+
+    .bic-check-option small {
+      display: block;
+      font-size: .69rem;
+      color: var(--bic-muted);
+      line-height: 1.5;
+      margin-top: 4px;
+    }
+
+    .bic-analyze {
+      width: 100%;
+      justify-content: space-between;
+      min-height: 52px;
+    }
+
+    .bic-privacy {
+      text-align: center;
+      color: var(--bic-muted);
+      font-size: .68rem;
+      margin: 12px 0 0;
+    }
+
+    .bic-error-message {
+      background: #fff0eb;
+      color: #8e3429;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: .8rem;
+    }
+
+    .bic-result-panel {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      padding: clamp(22px, 3vw, 34px);
+      border-radius: 14px;
+      color: #f5f7f1;
+      background:
+        radial-gradient(ellipse at 100% 0%, #355748, transparent 65%),
+        var(--bic-green);
+    }
+
+    .bic-result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #ffffff20;
+      padding-bottom: 18px;
+      font-size: .65rem;
+      color: #d3c298;
+      letter-spacing: .08em;
+    }
+
+    #bic-result-status {
+      text-transform: none;
+      letter-spacing: 0;
+      color: #b7cdbd;
+      text-align: right;
+    }
+
+    .bic-empty {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      text-align: center;
+      padding: 30px 0;
+    }
+
+    .bic-empty-icon {
+      width: 92px;
+      height: 92px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ffffff25;
+      border-radius: 24px;
+      background: #ffffff08;
+      color: #d7bf8c;
+      margin-bottom: 24px;
+    }
+
+    .bic-empty h3,
+    .bic-report h3 {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      color: #f5f7f1;
+      font-weight: 500;
+      margin: 0 0 10px;
+    }
+
+    .bic-empty p {
+      font-size: .86rem;
+      max-width: 340px;
+      color: #c4d3c8;
+    }
+
+    .bic-empty-features {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .bic-empty-features span {
+      border: 1px solid #ffffff20;
+      border-radius: 20px;
+      font-size: .65rem;
+      color: #bdd0c1;
+      padding: 7px 12px;
+    }
+
+    .bic-result-footer {
+      border-top: 1px solid #ffffff20;
+      padding-top: 16px;
+      margin-top: auto;
+      color: #aabeb0;
+      font-size: .67rem;
+      line-height: 1.65;
+    }
+
+    .bic-report {
+      padding: 24px 0 18px;
+    }
+
+    .bic-report .bic-label {
+      color: #d7bf8c;
+    }
+
+    .bic-report-intro h3 {
+      margin-top: 12px;
+    }
+
+    .bic-report p,
+    .bic-report li {
+      font-size: .8rem;
+      color: #d0ded3;
+      line-height: 1.75;
+    }
+
+    .bic-serial-display {
+      background: #ffffff09;
+      border: 1px solid #ffffff20;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 22px;
+    }
+
+    .bic-serial-display span {
+      display: block;
+      color: #b4c5b7;
+      font-size: .67rem;
+      margin-bottom: 8px;
+    }
+
+    .bic-serial-display strong {
+      font-family: ui-monospace, Consolas, monospace;
+      color: #ead5ab;
+      letter-spacing: .07em;
+      font-size: clamp(1.05rem, 2.5vw, 1.65rem);
+      overflow-wrap: anywhere;
+    }
+
+    .bic-result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: #ffffff18;
+      border: 1px solid #ffffff18;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .bic-result-grid > div {
+      padding: 14px;
+      background: #18382e;
+      min-width: 0;
+    }
+
+    .bic-result-grid dt {
+      color: #b0c6b4;
+      font-size: .68rem;
+    }
+
+    .bic-result-grid dd {
+      margin: 7px 0 0;
+      color: #f5f7f1;
+      font-size: .8rem;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .bic-result-block {
+      border-top: 1px solid #ffffff1a;
+      padding: 15px 0;
+    }
+
+    .bic-result-block h4 {
+      color: #f5f7f1;
+      font-size: .85rem;
+      margin: 0 0 10px;
+    }
+
+    .bic-result-block ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .bic-result-block li + li {
+      margin-top: 6px;
+    }
+
+    .bic-patterns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .bic-pattern-tag {
+      padding: 6px 10px;
+      background: #d1be8a13;
+      border: 1px solid #d1be8a36;
+      color: #ead7af;
+      border-radius: 5px;
+      font-size: .72rem;
+    }
+
+    .bic-result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .bic-tinted {
+      background: var(--bic-ivory);
+      border-top: 1px solid #e8e9df;
+      border-bottom: 1px solid #e8e9df;
+    }
+
+    .bic-table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--bic-border);
+      background: white;
+    }
+
+    .bic-table {
+      width: 100%;
+      min-width: 650px;
+      border-collapse: collapse;
+      font-size: .84rem;
+    }
+
+    .bic-table caption {
+      text-align: left;
+      padding: 15px 20px;
+      color: var(--bic-muted);
+      font-size: .75rem;
+      border-bottom: 1px solid var(--bic-border);
+    }
+
+    .bic-table th,
+    .bic-table td {
+      text-align: left;
+      padding: 18px 20px;
+      border-bottom: 1px solid #e6e9e2;
+      line-height: 1.65;
+    }
+
+    .bic-table thead th {
+      background: var(--bic-green);
+      color: white;
+      font-size: .75rem;
+    }
+
+    .bic-table tbody th {
+      font-weight: 750;
+      color: var(--bic-ink);
+    }
+
+    .bic-table td {
+      color: var(--bic-muted);
+    }
+
+    .bic-table tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    .bic-table tbody tr:hover {
+      background: #f8faf5;
+    }
+
+    .bic-table-value {
+      color: var(--bic-green) !important;
+      font-weight: 750;
+    }
+
+    .bic-source-note {
+      color: var(--bic-muted);
+      font-size: .75rem;
+      margin: 15px 0 22px;
+      overflow-wrap: anywhere;
+    }
+
+    .bic-source-note a {
+      color: var(--bic-green);
+    }
+
+    .bic-callout {
+      display: flex;
+      align-items: flex-start;
+      gap: 16px;
+      background: #edece1;
+      border: 1px solid #e4e1d2;
+      border-radius: 10px;
+      padding: 22px;
+      margin-top: 26px;
+    }
+
+    .bic-callout-symbol {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      border: 1px solid #a99562;
+      color: #826c3f;
+      flex-shrink: 0;
+      font-family: Georgia, serif;
+      font-weight: bold;
+    }
+
+    .bic-callout h3 {
+      font-size: .95rem;
+      margin: 0 0 6px;
+    }
+
+    .bic-callout p {
+      font-size: .83rem;
+      color: #60675b;
+      margin: 0;
+    }
+
+    .bic-identification-grid,
+    .bic-editorial-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .bic-reference-card {
+      padding: 28px;
+      border: 1px solid var(--bic-border);
+      border-radius: 12px;
+      background: white;
+    }
+
+    .bic-reference-card h3 {
+      margin: 14px 0 18px;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 1.9rem;
+      font-weight: 500;
+    }
+
+    .bic-reference-card p {
+      color: var(--bic-muted);
+      font-size: .85rem;
+    }
+
+    .bic-specifications {
+      margin: 18px 0 25px;
+    }
+
+    .bic-specifications > div {
+      display: flex;
+      gap: 16px;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--bic-border);
+    }
+
+    .bic-specifications dt {
+      font-size: .76rem;
+      color: var(--bic-muted);
+    }
+
+    .bic-specifications dd {
+      margin: 0;
+      font-size: .79rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .bic-dark-section {
+      background:
+        repeating-radial-gradient(
+          ellipse at 100% 0%,
+          transparent 0 20px,
+          #d1b77c09 21px 22px
+        ),
+        var(--bic-green);
+      color: #f1f5ed;
+    }
+
+    .bic-dark-section .bic-label {
+      color: #d7bf8c;
+    }
+
+    .bic-dark-section h2 {
+      color: #f1f5ed;
+    }
+
+    .bic-dark-section .bic-section-heading p {
+      color: #b8cdbd;
+    }
+
+    .bic-production-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .bic-stat {
+      min-width: 0;
+      background: #ffffff07;
+      border: 1px solid #ffffff20;
+      border-radius: 10px;
+      padding: clamp(18px, 3vw, 26px);
+    }
+
+    .bic-stat span {
+      display: block;
+      font-size: .72rem;
+      color: #c4d4c6;
+    }
+
+    .bic-stat strong {
+      display: block;
+      font-size: clamp(1.6rem, 3.3vw, 2.9rem);
+      font-weight: 500;
+      font-family: "Newsreader Variable", Georgia, serif;
+      color: #ead5a7;
+      letter-spacing: -.035em;
+      margin: 14px 0 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .bic-stat small {
+      font-size: .68rem;
+      color: #b6c8b9;
+    }
+
+    .bic-production-bar {
+      padding: 28px 0 12px;
+    }
+
+    .bic-production-bar-top {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      color: #dddfd3;
+      font-size: .8rem;
+      margin-bottom: 12px;
+    }
+
+    .bic-bar-track {
+      display: flex;
+      width: 100%;
+      height: 12px;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #ffffff1a;
+    }
+
+    .bic-bar-regular {
+      background: #769b7e;
+    }
+
+    .bic-bar-star {
+      background: #dac18b;
+    }
+
+    .bic-bar-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 13px;
+      font-size: .7rem;
+      color: #c4d4c6;
+    }
+
+    .bic-bar-legend i {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      background: #769b7e;
+      margin-right: 5px;
+    }
+
+    .bic-bar-legend span:last-child i {
+      background: #dac18b;
+    }
+
+    .bic-production-note {
+      font-size: .75rem;
+      color: #b8c9bc;
+    }
+
+    .bic-production-note a {
+      color: #e2cfa5;
+    }
+
+    .bic-district-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+    }
+
+    .bic-district {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      gap: 5px;
+      min-width: 0;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--bic-border);
+      background: white;
+      font-family: inherit;
+      color: var(--bic-ink);
+      cursor: pointer;
+      transition:
+        background .2s ease,
+        border-color .2s ease,
+        transform .2s ease;
+    }
+
+    .bic-district:hover {
+      border-color: #8eac92;
+      transform: translateY(-3px);
+    }
+
+    .bic-district[aria-pressed="true"] {
+      color: white;
+      background: var(--bic-green);
+      border-color: var(--bic-green);
+    }
+
+    .bic-district-letter {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .bic-district-name {
+      font-size: .77rem;
+      font-weight: 800;
+    }
+
+    .bic-district-number {
+      font-size: .65rem;
+      opacity: .75;
+    }
+
+    .bic-district-result {
+      background: #edf2e8;
+      border: 1px solid var(--bic-border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-top: 16px;
+      font-size: .84rem;
+      line-height: 1.7;
+    }
+
+    .bic-editorial-grid {
+      align-items: center;
+      gap: clamp(30px, 6vw, 80px);
+    }
+
+    .bic-editorial-grid p {
+      color: var(--bic-muted);
+      font-size: .9rem;
+    }
+
+    .bic-serial-card {
+      border: 1px solid var(--bic-border);
+      background: white;
+      border-radius: 12px;
+      padding: clamp(20px, 4vw, 36px);
+    }
+
+    .bic-serial-example {
+      border-bottom: 1px solid var(--bic-border);
+      padding: 24px 0;
+    }
+
+    .bic-serial-example span {
+      display: block;
+      font-size: .74rem;
+      color: var(--bic-muted);
+      margin-bottom: 12px;
+    }
+
+    .bic-serial-example strong {
+      display: block;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: clamp(1rem, 2.7vw, 1.8rem);
+      color: var(--bic-green);
+      letter-spacing: .04em;
+    }
+
+    .bic-serial-example em {
+      color: #957949;
+      font-style: normal;
+    }
+
+    .bic-serial-card > p {
+      font-size: .74rem;
+      margin-bottom: 0;
+    }
+
+    .bic-auction {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr;
+      overflow: hidden;
+      border: 1px solid var(--bic-border);
+      border-radius: 14px;
+      background: white;
+    }
+
+    .bic-auction-main {
+      padding: 30px;
+    }
+
+    .bic-auction-main h3 {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 500;
+      margin: 16px 0;
+    }
+
+    .bic-auction-price {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      background: var(--bic-green);
+      color: white;
+      padding: 30px;
+    }
+
+    .bic-auction-price strong {
+      display: block;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(4rem, 7vw, 6rem);
+      color: #dfc999;
+      font-weight: 400;
+    }
+
+    .bic-auction-price span,
+    .bic-auction-price small {
+      color: #c7d6c8;
+      font-size: .7rem;
+    }
+
+    .bic-pattern-grid,
+    .bic-condition-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .bic-pattern-card,
+    .bic-condition-card {
+      padding: 24px;
+      border: 1px solid var(--bic-border);
+      border-radius: 10px;
+      background: white;
+      transition: transform .2s ease, border-color .2s ease;
+    }
+
+    .bic-pattern-card:hover,
+    .bic-condition-card:hover {
+      transform: translateY(-3px);
+      border-color: #a5b6a1;
+    }
+
+    .bic-pattern-card h3,
+    .bic-condition-card h3 {
+      font-size: .96rem;
+      margin: 0 0 18px;
+    }
+
+    .bic-pattern-card strong {
+      display: block;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: clamp(.9rem, 1.55vw, 1.18rem);
+      color: var(--bic-green);
+      letter-spacing: .07em;
+    }
+
+    .bic-pattern-card p,
+    .bic-condition-card p {
+      font-size: .78rem;
+      color: var(--bic-muted);
+      margin: 12px 0 0;
+    }
+
+    .bic-condition-card > span {
+      display: inline-block;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 2rem;
+      color: #826c3f;
+      margin-bottom: 14px;
+    }
+
+    .bic-checklist {
+      margin: 14px 0 24px;
+      padding-left: 20px;
+      color: var(--bic-muted);
+      font-size: .85rem;
+      line-height: 1.9;
+    }
+
+    .bic-date-card {
+      background:
+        repeating-radial-gradient(
+          ellipse at 50% 50%,
+          transparent 0 15px,
+          #d8c3910b 16px 17px
+        ),
+        var(--bic-green);
+      text-align: center;
+      color: #dec99a;
+      padding: 45px 24px 36px;
+      border-radius: 14px;
+      outline-offset: -12px;
+      outline: 1px solid #d8c39140;
+    }
+
+    .bic-date-card span {
+      display: block;
+      font-size: .65rem;
+      letter-spacing: .16em;
+      margin-bottom: 20px;
+    }
+
+    .bic-date-card strong {
+      display: block;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-weight: 400;
+      font-size: 2.5rem;
+    }
+
+    .bic-date-card > div {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 9rem;
+      line-height: 1;
+    }
+
+    .bic-date-card p {
+      color: #cfdbcf;
+      font-size: .82rem;
+    }
+
+    .bic-seal {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .bic-seal.red {
+      background: #ac4f48;
+    }
+
+    .bic-seal.green {
+      background: #517d58;
+    }
+
+    .bic-highlight-row {
+      background: #edf3e8;
+    }
+
+    .bic-faq-grid {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: clamp(30px, 5vw, 72px);
+      align-items: start;
+    }
+
+    .bic-faq-intro p {
+      color: var(--bic-muted);
+      font-size: .9rem;
+      margin-bottom: 24px;
+    }
+
+    .bic-faq-list {
+      border-top: 1px solid var(--bic-border);
+    }
+
+    .bic-faq {
+      border-bottom: 1px solid var(--bic-border);
+    }
+
+    .bic-faq summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      padding: 20px 0;
+      font-size: .9rem;
+      font-weight: 750;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .bic-faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .bic-faq summary span {
+      flex-shrink: 0;
+      font-size: 1.35rem;
+      color: var(--bic-green);
+      transition: transform .2s ease;
+    }
+
+    .bic-faq[open] summary span {
+      transform: rotate(45deg);
+    }
+
+    .bic-faq-answer p {
+      font-size: .85rem;
+      color: var(--bic-muted);
+      padding-bottom: 20px;
+      margin: 0;
+    }
+
+    .bic-source-grid,
+    .bic-related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .bic-source-card,
+    .bic-tool-card {
+      padding: 26px;
+      border: 1px solid var(--bic-border);
+      background: white;
+      border-radius: 10px;
+      min-width: 0;
+    }
+
+    .bic-source-card > span,
+    .bic-tool-card > span {
+      font-size: .65rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: #826c3f;
+    }
+
+    .bic-source-card h3,
+    .bic-tool-card h3 {
+      font-size: 1.05rem;
+      margin: 13px 0 10px;
+      color: var(--bic-ink);
+    }
+
+    .bic-source-card p,
+    .bic-tool-card p {
+      font-size: .8rem;
+      color: var(--bic-muted);
+      margin: 0 0 15px;
+    }
+
+    .bic-source-card a {
+      font-size: .76rem;
+      font-weight: 750;
+      color: var(--bic-green);
+    }
+
+    .bic-methodology {
+      border-left: 3px solid var(--bic-gold);
+      background: var(--bic-ivory);
+      margin-top: 28px;
+      padding: 24px 28px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .bic-methodology h3 {
+      margin: 0 0 14px;
+    }
+
+    .bic-methodology p {
+      font-size: .85rem;
+      color: var(--bic-muted);
+    }
+
+    .bic-methodology small {
+      color: var(--bic-muted);
+      font-size: .72rem;
+    }
+
+    .bic-tool-card {
+      color: var(--bic-ink);
+      text-decoration: none;
+      position: relative;
+      transition:
+        background .2s ease,
+        transform .2s ease,
+        box-shadow .2s ease;
+    }
+
+    .bic-tool-card:hover {
+      background: #f9fcf6;
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px #102e2609;
+    }
+
+    .bic-tool-card > strong {
+      display: block;
+      font-size: 1.2rem;
+      color: #826c3f;
+    }
+
+    .bic-text-link {
+      flex-shrink: 0;
+      font-size: .8rem;
+      font-weight: 750;
+    }
+
+    .bic-page :focus-visible {
+      outline: 2px solid #a98c54;
+      outline-offset: 4px;
+    }
+
+    @media (max-width: 1050px) {
+
+      .bic-district-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .bic-pattern-grid,
+      .bic-condition-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .bic-source-grid,
+      .bic-related-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+    }
+
+    @media (max-width: 800px) {
+
+      .bic-page .desktop-nav,
+      .bic-page .nav-cta {
+        display: none !important;
+      }
+
+      .bic-mobile-menu {
+        display: block;
+        position: relative;
+        font-size: .8rem;
+      }
+
+      .bic-mobile-menu summary {
+        padding: 9px 14px;
+        border: 1px solid var(--bic-border);
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .bic-mobile-menu nav {
+        position: absolute;
+        right: 0;
+        top: calc(100% + 10px);
+        z-index: 100;
+        min-width: 210px;
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        border: 1px solid var(--bic-border);
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 8px 30px #102e261a;
+      }
+
+      .bic-mobile-menu nav a {
+        padding: 11px;
+        color: var(--bic-green);
+        text-decoration: none;
+      }
+
+      .bic-hero-grid,
+      .bic-checker-grid,
+      .bic-editorial-grid,
+      .bic-faq-grid,
+      .bic-identification-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bic-feature {
+        min-height: 340px;
+      }
+
+      .bic-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .bic-production-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bic-stat strong {
+        font-size: 2.5rem;
+      }
+
+      .bic-auction {
+        grid-template-columns: 1fr;
+      }
+
+      .bic-auction-price {
+        min-height: 170px;
+      }
+
+      .bic-breadcrumb {
+        margin-bottom: 26px;
+      }
+
+      .bic-empty {
+        min-height: 280px;
+      }
+
+    }
+
+    @media (max-width: 520px) {
+
+      .bic-hero {
+        padding-top: 20px;
+      }
+
+      .bic-hero h1 {
+        font-size: clamp(2.8rem, 12vw, 4rem);
+      }
+
+      .bic-quick-answer {
+        grid-template-columns: 1fr;
+        padding: 23px;
+      }
+
+      .bic-answer-value {
+        border-left: 0;
+        border-top: 1px solid var(--bic-border);
+        padding: 18px 0 0;
+      }
+
+      .bic-district-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .bic-district {
+        padding: 12px;
+      }
+
+      .bic-district-name {
+        font-size: .68rem;
+      }
+
+      .bic-district-letter {
+        font-size: 2rem;
+      }
+
+      .bic-form-row,
+      .bic-source-grid,
+      .bic-related-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bic-pattern-grid {
+        gap: 8px;
+      }
+
+      .bic-pattern-card {
+        padding: 16px;
+      }
+
+      .bic-condition-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bic-panel,
+      .bic-result-panel {
+        padding: 18px;
+      }
+
+      .bic-field input,
+      .bic-field select {
+        font-size: 16px;
+      }
+
+      .bic-actions > a {
+        width: 100%;
+      }
+
+      .bic-reference-card {
+        padding: 22px;
+      }
+
+      .bic-source-card,
+      .bic-tool-card {
+        padding: 22px;
+      }
+
+      .bic-specifications > div {
+        gap: 12px;
+      }
+
+      .bic-specifications dd {
+        max-width: 60%;
+        overflow-wrap: anywhere;
+      }
+
+      .bic-feature-number {
+        font-size: 9rem;
+      }
+
+      .bic-callout {
+        padding: 16px;
+      }
+
+      .bic-result-grid > div {
+        padding: 10px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .bic-page *,
+      .bic-page *::before,
+      .bic-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+      .bic-button:hover,
+      .bic-tool-card:hover,
+      .bic-district:hover,
+      .bic-pattern-card:hover,
+      .bic-condition-card:hover {
+        transform: none;
+      }
+
+    }
+
+    @media print {
+
+      .bic-page .site-header,
+      .bic-page .site-footer,
+      .bic-jump-nav,
+      .bic-actions,
+      .bic-result-actions,
+      .bic-mobile-menu {
+        display: none !important;
+      }
+
+      .bic-page,
+      .bic-result-panel {
+        background: white;
+        color: black;
+      }
+
+      .bic-result-panel *,
+      .bic-dark-section * {
+        color: black !important;
+      }
+
+      .bic-result-panel,
+      .bic-dark-section,
+      .bic-stat {
+        background: white !important;
+      }
+
+      .bic-result-grid > div {
+        background: white !important;
+      }
+
+      .bic-section {
+        padding: 20px 0;
+      }
+
+    }
+
+  </style>
+
+</body>
+</html>

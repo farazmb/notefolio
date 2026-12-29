@@ -1,0 +1,78 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const title = "About NoteFolio";
+const description =
+  "Learn how NoteFolio's banknote tools work, where their reference information comes from and what their results can and cannot tell you.";
+---
+
+<Layout title={title} description={description}>
+  <main id="main-content" class="info-page">
+    <div class="container">
+      <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "About" }]} />
+      <h1>About NoteFolio</h1>
+      <p class="info-lead">
+        NoteFolio is a set of browser-based tools and reference pages for exploring
+        banknote serial numbers, note identifiers and personal collections.
+      </p>
+
+      <h2>How the tools work</h2>
+      <p>
+        Serial pattern tools inspect the characters entered and compare numeric
+        portions with documented, visible rules such as repeated digits, palindromes,
+        ladders and date-shaped sequences. Currency identification pages apply
+        currency-specific formats where those rules are implemented. A pattern match
+        is an observation about the entered characters, not confirmation that a note
+        was issued or is genuine.
+      </p>
+
+      <h2>Sources and limits</h2>
+      <p>
+        Where available, reference pages link to issuing authorities such as the
+        Bureau of Engraving and Printing, the Bank of England and the Reserve Bank of
+        Australia. Coverage depends on the source, denomination and period. An
+        unlisted serial or missing production match does not establish that a note is
+        invalid, and an indexed range is not a census of notes printed, issued or
+        surviving.
+      </p>
+      <p>
+        Collector-interest labels describe patterns or features that some collectors
+        may investigate. They are not appraisals, market prices, rarity guarantees or
+        financial recommendations.
+      </p>
+
+      <h2>Information stored by the collection manager</h2>
+      <p>
+        The collection manager stores records in this browser using IndexedDB.
+        Records are tied to the current browser and device; they are not synchronized
+        to a NoteFolio account. Export a JSON backup before changing devices or
+        clearing site data.
+      </p>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .info-page {
+    min-height: 65vh;
+    padding: clamp(36px, 7vw, 88px) 0;
+  }
+
+  .info-page h1 {
+    margin: 32px 0 16px;
+  }
+
+  .info-page h2 {
+    margin-top: 40px;
+  }
+
+  .info-page p {
+    max-width: 76ch;
+    line-height: 1.75;
+  }
+
+  .info-lead {
+    font-size: clamp(18px, 2.4vw, 23px);
+  }
+</style>

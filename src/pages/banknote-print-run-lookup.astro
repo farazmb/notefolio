@@ -1,0 +1,2895 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+/* =========================================================
+   NOTEFOLIO — BANKNOTE PRINT RUN LOOKUP
+   ========================================================= */
+
+const title =
+  "Banknote Print Run & Serial Range Lookup";
+
+const description =
+  "Search available US, Australian and New Zealand banknote production references and compare supported serial ranges.";
+
+const canonical = Astro.site
+  ? new URL("/banknote-print-run-lookup/", Astro.site).href
+  : undefined;
+
+
+/* =========================================================
+   1. OFFICIAL SOURCES
+   ========================================================= */
+
+const sources = {
+  USD: "https://www.bep.gov/currency/production-figures/monthly-production-reports",
+
+  AUD: "https://www.banknotes.rba.gov.au/resources/for-collectors/serial-numbers/",
+
+  NZD6: "https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/banknotes-in-circulation/banknote-series-6-serial-numbers",
+
+  NZD7: "https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/banknotes-in-circulation/banknote-series-7-serial-numbers"
+};
+
+function bepDocument(filename: string) {
+
+  return "https://www.bep.gov/system/files/documents/" +
+    encodeURIComponent(filename);
+
+}
+
+function newerBepDocument(filename: string) {
+
+  return "https://www.bep.gov/sites/default/files/100/" +
+    encodeURIComponent(filename);
+
+}
+
+
+/* =========================================================
+   2. US REGULAR NOTE PRODUCTION RECORDS
+
+   Denomination | report series | printed prefix |
+   suffix | interval start | interval end |
+   reported note count | facility
+   ========================================================= */
+
+type ReportGroup = [string, string, string];
+
+const usReportGroups: ReportGroup[] = [
+
+  // May 2024
+  [
+    "2024-05",
+    bepDocument("508-5-May CY24 End of the Month Report 6-6-2024.pdf"),
+    `
+10|2021G|QD|A|1|25600000|25600000|DC
+10|2021G|QJ|A|1|44800000|44800000|DC
+    `
+  ],
+
+  // October 2024
+  [
+    "2024-10",
+    bepDocument("10-Oct CY24 End of the Month Report 11.6.24.pdf"),
+    `
+10|2021G|QF|A|25600001|64000000|38400000|DC
+    `
+  ],
+
+  // July 2025
+  [
+    "2025-07",
+    bepDocument("July 2025 Monthly Production Report.pdf"),
+    `
+1|2021S|B|G|6400001|51200000|44800000|DC
+1|2021S|F|H|64000001|96000000|32000000|DC
+1|2021S|F|I|1|25600000|25600000|DC
+100|2021G|QB|C|1|25600000|25600000|DC
+100|2021G|QG|B|3200001|22400000|19200000|DC
+100|2021G|QL|C|57600001|83200000|25600000|DC
+1|2021S|K|D|83200001|96000000|12800000|FW
+1|2021S|K|E|1|76800000|76800000|FW
+1|2021S|L|M|19200001|96000000|76800000|FW
+1|2021S|L|N|1|6400000|6400000|FW
+5|2021G|QF|D|70400001|96000000|25600000|FW
+5|2021G|QK|B|57600001|70400000|12800000|FW
+20|2021G|QK|A|1|44800000|44800000|FW
+    `
+  ],
+
+  // August 2025
+  [
+    "2025-08",
+    bepDocument("August 2025 Monthly Production Report.pdf"),
+    `
+1|2021S|D|G|38400001|83200000|44800000|DC
+1|2021S|F|I|25600001|89600000|64000000|DC
+100|2021G|QB|C|25600001|51200000|25600000|DC
+100|2021G|QG|B|22400001|48000000|25600000|DC
+100|2021G|QL|C|83200001|99200000|16000000|DC
+100|2021G|QL|D|1|9600000|9600000|DC
+1|2021S|L|N|6400001|96000000|89600000|FW
+2|2021S|J|A|1|38400000|38400000|FW
+2|2021S|L|A|1|25600000|25600000|FW
+5|2021G|QK|B|70400001|96000000|25600000|FW
+5|2021G|QK|C|1|6400000|6400000|FW
+5|2021G|QL|D|64000001|96000000|32000000|FW
+5|2021G|QL|E|1|6400000|6400000|FW
+20|2021G|QL|A|1|51200000|51200000|FW
+    `
+  ],
+
+  // September 2025
+  [
+    "2025-09",
+    bepDocument("September 2025 Monthly Production Report.pdf"),
+    `
+1|2021S|D|G|83200001|96000000|12800000|DC
+1|2021S|D|H|1|44800000|44800000|DC
+100|2021G|QB|C|51200001|76800000|25600000|DC
+100|2021G|QH|A|51200001|76800000|25600000|DC
+100|2021G|QL|D|9600001|35200000|25600000|DC
+2|2021S|F|A|1|38400000|38400000|FW
+2|2021S|L|A|25600001|76800000|51200000|FW
+    `
+  ],
+
+  // January 2026
+  [
+    "2026-01",
+    bepDocument("January 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|E|D|51200001|96000000|44800000|DC
+1|2021S|F|I|89600001|96000000|6400000|DC
+1|2021S|F|J|1|25600000|25600000|DC
+100|2021G|QA|A|86400001|99200000|12800000|DC
+100|2021G|QA|B|1|16000000|16000000|DC
+100|2021G|QB|D|38400001|70400000|32000000|DC
+100|2021G|QL|E|1|32000000|32000000|DC
+1|2021S|A|C|51200001|96000000|44800000|FW
+1|2021S|A|D|1|12800000|12800000|FW
+1|2021S|B|G|51200001|96000000|44800000|FW
+1|2021S|G|F|70400001|96000000|25600000|FW
+1|2021S|G|G|1|38400000|38400000|FW
+1|2021S|L|P|76800001|96000000|19200000|FW
+1|2021S|L|Q|1|12800000|12800000|FW
+5|2021G|QE|C|70400001|96000000|25600000|FW
+5|2021G|QE|D|1|6400000|6400000|FW
+5|2021G|QF|E|1|76800000|76800000|FW
+20|2021G|QB|A|1|51200000|51200000|FW
+20|2021G|QG|A|38400001|96000000|57600000|FW
+20|2021G|QG|B|1|6400000|6400000|FW
+50|2021G|QB|A|12800001|44800000|32000000|FW
+50|2021G|QD|A|9600001|28800000|19200000|FW
+50|2021G|QE|A|9600001|32000000|22400000|FW
+    `
+  ],
+
+  // April 2026
+  [
+    "2026-04",
+    bepDocument("April 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|E|E|83200001|96000000|12800000|DC
+1|2021S|E|F|1|6400000|6400000|DC
+1|2021S|F|J|25600001|44800000|19200000|DC
+20|2021G|QD|A|57600001|96000000|38400000|DC
+20|2021G|QD|B|1|6400000|6400000|DC
+100|2021G|QB|E|19200001|48000000|28800000|DC
+100|2021G|QD|B|3200001|32000000|28800000|DC
+100|2021G|QL|E|73600001|99200000|25600000|DC
+100|2021G|QL|F|1|3200000|3200000|DC
+1|2021S|C|D|44800001|76800000|32000000|FW
+1|2021S|H|D|6400001|44800000|38400000|FW
+1|2021S|L|R|25600001|64000000|38400000|FW
+20|2021G|QF|A|57600001|96000000|38400000|FW
+20|2021G|QF|B|1|25600000|25600000|FW
+20|2021G|QH|A|32000001|64000000|32000000|FW
+20|2021G|QI|A|32000001|51200000|19200000|FW
+50|2021G|QK|A|1|22400000|22400000|FW
+    `
+  ],
+
+  // May 2026
+  [
+    "2026-05",
+    bepDocument("May 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|F|J|44800001|83200000|38400000|DC
+20|2021G|QD|B|6400001|38400000|32000000|DC
+100|2021G|QB|E|48000001|60800000|12800000|DC
+100|2021G|QD|B|32000001|38400000|6400000|DC
+100|2021G|QE|B|35200001|51200000|16000000|DC
+100|2021G|QL|F|3200001|32000000|28800000|DC
+1|2021S|H|D|44800001|96000000|51200000|FW
+1|2021S|H|E|1|6400000|6400000|FW
+1|2021S|L|R|64000001|96000000|32000000|FW
+1|2021S|L|S|1|19200000|19200000|FW
+20|2021G|QF|B|25600001|89600000|64000000|FW
+20|2021G|QI|A|51200001|64000000|12800000|FW
+20|2021G|QJ|A|32000001|76800000|44800000|FW
+20|2021G|QK|A|44800001|96000000|51200000|FW
+20|2021G|QK|B|1|12800000|12800000|FW
+50|2021G|QL|A|3200001|41600000|38400000|FW
+    `
+  ],
+
+  // June 2026
+  [
+    "2026-06",
+    bepDocument("June 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|F|J|83200001|96000000|12800000|DC
+1|2021S|F|K|1|25600000|25600000|DC
+20|2021G|QD|B|38400001|83200000|44800000|DC
+100|2021G|QL|F|32000001|60800000|28800000|DC
+100|2025G|RB|A|1|44800000|44800000|DC
+100|2025G|RE|A|1|25600000|25600000|DC
+1|2021S|H|E|6400001|70400000|64000000|FW
+1|2021S|L|S|19200001|64000000|44800000|FW
+20|2021G|QF|B|89600001|96000000|6400000|FW
+20|2021G|QF|C|1|51200000|51200000|FW
+20|2021G|QJ|A|76800001|96000000|19200000|FW
+20|2021G|QJ|B|1|12800000|12800000|FW
+20|2025G|RK|A|1|64000000|64000000|FW
+    `
+  ],
+
+  // July 2026
+  [
+    "2026-07",
+    bepDocument("July 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|F|K|25600001|64000000|38400000|DC
+20|2025G|RD|A|1|51200000|51200000|DC
+100|2025G|RB|A|44800001|70400000|25600000|DC
+100|2025G|RE|A|25600001|54400000|28800000|DC
+100|2025G|RF|A|1|16000000|16000000|DC
+100|2025G|RL|A|1|12800000|12800000|DC
+1|2021S|I|C|83200001|96000000|12800000|FW
+1|2021S|I|D|1|19200000|19200000|FW
+1|2021S|L|S|64000001|96000000|32000000|FW
+1|2021S|L|T|1|19200000|19200000|FW
+5|2025G|RB|A|1|12800000|12800000|FW
+20|2025G|RK|A|64000001|89600000|25600000|FW
+20|2025G|RL|A|1|57600000|57600000|FW
+    `
+  ],
+
+  // August 2026
+  [
+    "2026-08",
+    bepDocument("August 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|F|K|64000001|96000000|32000000|DC
+1|2021S|F|L|1|32000000|32000000|DC
+20|2025G|RE|A|1|51200000|51200000|DC
+100|2025G|RB|A|70400001|99200000|28800000|DC
+100|2025G|RF|A|16000001|44800000|28800000|DC
+100|2025G|RK|A|1|28800000|28800000|DC
+1|2021S|I|D|19200001|57600000|38400000|FW
+1|2021S|J|E|6400001|12800000|6400000|FW
+5|2025G|RB|A|12800001|70400000|57600000|FW
+20|2025G|RL|A|57600001|96000000|38400000|FW
+20|2025G|RL|B|1|32000000|32000000|FW
+    `
+  ],
+
+  // September 2026
+  [
+    "2026-09",
+    newerBepDocument("September 2026 Monthly Production Report.pdf"),
+    `
+20|2025G|RE|A|51200001|96000000|44800000|DC
+20|2025G|RE|B|1|12800000|12800000|DC
+100|2025G|RF|A|44800001|73600000|28800000|DC
+100|2025G|RG|A|1|28800000|28800000|DC
+100|2025G|RK|A|28800001|57600000|28800000|DC
+1|2021S|K|G|38400001|83200000|44800000|FW
+5|2025G|RB|A|70400001|96000000|25600000|FW
+5|2025G|RB|B|1|12800000|12800000|FW
+5|2025G|RD|A|1|19200000|19200000|FW
+5|2025G|RK|A|1|51200000|51200000|FW
+20|2025G|RL|B|32000001|96000000|64000000|FW
+20|2025G|RL|C|1|6400000|6400000|FW
+    `
+  ],
+
+  // October 2026
+  [
+    "2026-10",
+    newerBepDocument("October 2026 Monthly Production Report.pdf"),
+    `
+20|2025G|RC|A|1|38400000|38400000|DC
+20|2025G|RE|B|12800001|70400000|57600000|DC
+100|2025G|RF|A|73600001|99200000|25600000|DC
+100|2025G|RG|A|28800001|48000000|19200000|DC
+100|2025G|RK|A|57600001|89600000|32000000|DC
+1|2021S|K|G|83200001|96000000|12800000|FW
+1|2021S|K|H|1|64000000|64000000|FW
+1|2025S|J|A|1|57600000|57600000|FW
+5|2025G|RD|A|19200001|44800000|25600000|FW
+5|2025G|RL|A|1|51200000|51200000|FW
+    `
+  ],
+
+  // November 2026
+  [
+    "2026-11",
+    newerBepDocument("November 2026 Monthly Production Report.pdf"),
+    `
+20|2025G|RC|A|38400001|44800000|6400000|DC
+20|2025G|RE|B|70400001|96000000|25600000|DC
+20|2025G|RE|C|1|12800000|12800000|DC
+100|2025G|RF|B|1|25600000|25600000|DC
+100|2025G|RH|A|1|25600000|25600000|DC
+100|2025G|RJ|A|1|25600000|25600000|DC
+1|2025S|K|A|1|51200000|51200000|FW
+5|2025G|RL|A|51200001|89600000|38400000|FW
+    `
+  ]
+
+];
+
+
+/* =========================================================
+   3. NEW ZEALAND SERIES 6 AND 7 REFERENCE DATA
+
+   Series | year | denomination | first prefix |
+   last prefix | printed interval start |
+   printed interval end | signature
+
+   Prefix groups are preserved as published.
+   ========================================================= */
+
+const nzRaw = `
+6|1999|5|AA|DA|430001|999999|Brash
+6|1999|10|AA|DA|444001|999999|Brash
+6|1999|20|AA|DA|050001|999999|Brash
+6|1999|20|DB|GB|104001|999999|Brash
+6|1999|50|AA|DA|571501|999999|Brash
+6|1999|100|AA|CB|456001|999999|Brash
+6|2002|10|AA|DA|000001|165000|Brash
+6|2002|20|AA|DA|000001|679000|Brash
+6|2003|5|AA|DA|000001|056500|Bollard
+6|2004|5|AA|DA|100001|376000|Bollard
+6|2004|10|AA|DA|102001|180000|Bollard
+6|2004|20|AA|DA|111001|520000|Bollard
+6|2004|50|AA|DA|105001|170000|Bollard
+6|2005|100|AA|CB|104501|190000|Bollard
+6|2005|50|AA|DA|100001|260000|Bollard
+6|2005|20|AA|DA|100001|522500|Bollard
+6|2005|10|AA|DA|121001|220000|Bollard
+6|2005|5|AA|DA|106501|320000|Bollard
+6|2006|100|AA|CB|108901|460000|Bollard
+6|2006|20|AA|DA|100001|999999|Bollard
+6|2006|20|DB|GB|110001|200000|Bollard
+6|2006|5|AA|DA|100001|484500|Bollard
+6|2006|10|AA|DA|100501|490000|Bollard
+6|2007|50|AA|DA|103001|475000|Bollard
+6|2007|10|AA|DA|118001|460000|Bollard
+6|2008|100|AA|DA|100001|340000|Bollard
+6|2008|20|AA|DA|123001|660000|Bollard
+6|2009|5|AA|DA|107501|390000|Bollard
+6|2012|50|AA|DA|106501|330000|Bollard
+6|2013|20|AA|DA|117001|400000|Wheeler
+6|2013|10|AA|DA|115501|400000|Wheeler
+6|2014|5|AA|DA|114001|400000|Wheeler
+6|2014|50|AA|DA|135501|700000|Wheeler
+6|2014|20|AA|DA|127501|400000|Wheeler
+7|2015|5|AA|AA|002001|999999|Graeme Wheeler
+7|2015|5|AB|BP|000001|750999|Graeme Wheeler
+7|2015|10|AA|AA|002001|999999|Graeme Wheeler
+7|2015|10|AB|BP|000001|669999|Graeme Wheeler
+7|2016|20|AA|AA|002001|999999|Graeme Wheeler
+7|2016|20|AC|DP|000001|466999|Graeme Wheeler
+7|2016|50|AA|AA|002001|999999|Graeme Wheeler
+7|2016|50|AC|CN|000001|044999|Graeme Wheeler
+7|2016|100|AA|AA|002001|999999|Graeme Wheeler
+7|2016|100|AF|BK|000001|663999|Graeme Wheeler
+7|2018|5|AA|AW|000001|890799|Adrian Orr
+7|2018|20|AA|BH|000001|782998|Grant Spencer
+7|2018|50|AA|BU|000001|008999|Adrian Orr
+7|2018|100|AA|AL|000001|479999|Adrian Orr
+7|2021|50|AA|BJ|000001|233999|Adrian Orr
+7|2022|50|AA|AY|000001|017999|Adrian Orr
+`;
+
+
+/* =========================================================
+   4. AUSTRALIAN PRODUCTION REFERENCE SAMPLE
+   ========================================================= */
+
+const auRaw = `
+2023|50|AA|EA|0000001|1433185|Lowe/Kennedy
+2023|50|AA|EA|1435000|2510872|Bullock/Kennedy
+2023|100|AA|EA|0000001|1447328|Lowe/Kennedy
+`;
+
+
+/* =========================================================
+   5. UNIFIED RECORD MODEL
+   ========================================================= */
+
+type ProductionRecord = {
+
+  currency: "USD" | "AUD" | "NZD";
+
+  denomination: number;
+
+  series: string;
+
+  reportSeries: string;
+
+  period: string;
+
+  prefixStart: string;
+
+  prefixEnd: string;
+
+  suffix: string;
+
+  start: string;
+
+  end: string;
+
+  quantity: number | null;
+
+  facility: string;
+
+  signature: string;
+
+  grouped: boolean;
+
+  source: string;
+
+};
+
+
+const usRecords: ProductionRecord[] =
+
+  usReportGroups.flatMap(([period, source, raw]) =>
+
+    raw.trim().split(/\r?\n/)
+
+      .map(line => line.trim())
+
+      .filter(Boolean)
+
+      .map(line => {
+
+        const [
+
+          denomination,
+
+          reportSeries,
+
+          prefix,
+
+          suffix,
+
+          start,
+
+          end,
+
+          quantity,
+
+          facility
+
+        ] = line.split("|");
+
+        return {
+
+          currency: "USD",
+
+          denomination: Number(denomination),
+
+          series: reportSeries.replace(/[GS]/g, ""),
+
+          reportSeries,
+
+          period,
+
+          prefixStart: prefix,
+
+          prefixEnd: prefix,
+
+          suffix,
+
+          start: start.padStart(8, "0"),
+
+          end: end.padStart(8, "0"),
+
+          quantity: Number(quantity),
+
+          facility: facility === "DC"
+            ? "Washington DC"
+            : "Western Currency Facility",
+
+          signature: "",
+
+          grouped: false,
+
+          source
+
+        };
+
+      })
+
+  );
+
+
+const nzRecords: ProductionRecord[] =
+
+  nzRaw.trim().split(/\r?\n/).map(line => {
+
+    const [
+
+      series,
+
+      year,
+
+      denomination,
+
+      first,
+
+      last,
+
+      start,
+
+      end,
+
+      signature
+
+    ] = line.split("|");
+
+    return {
+
+      currency: "NZD",
+
+      denomination: Number(denomination),
+
+      series: `Series ${series}`,
+
+      reportSeries: `Series ${series}`,
+
+      period: year,
+
+      prefixStart: first,
+
+      prefixEnd: last,
+
+      suffix: "",
+
+      start,
+
+      end,
+
+      quantity: null,
+
+      facility: "",
+
+      signature,
+
+      grouped: first !== last,
+
+      source: series === "6"
+        ? sources.NZD6
+        : sources.NZD7
+
+    };
+
+  });
+
+
+const auRecords: ProductionRecord[] =
+
+  auRaw.trim().split(/\r?\n/).map(line => {
+
+    const [
+
+      year,
+
+      denomination,
+
+      first,
+
+      last,
+
+      start,
+
+      end,
+
+      signature
+
+    ] = line.split("|");
+
+    return {
+
+      currency: "AUD",
+
+      denomination: Number(denomination),
+
+      series: "",
+
+      reportSeries: "",
+
+      period: year,
+
+      prefixStart: first,
+
+      prefixEnd: last,
+
+      suffix: "",
+
+      start,
+
+      end,
+
+      quantity: null,
+
+      facility: "",
+
+      signature,
+
+      grouped: first !== last,
+
+      source: sources.AUD
+
+    };
+
+  });
+
+
+const records = [
+
+  ...usRecords,
+
+  ...nzRecords,
+
+  ...auRecords
+
+];
+
+
+/* =========================================================
+   6. BUILD-TIME DATA VALIDATION
+   ========================================================= */
+
+for (const record of records) {
+
+  if (
+
+    !Number.isInteger(record.denomination) ||
+
+    record.denomination <= 0 ||
+
+    !/^\d+$/.test(record.start) ||
+
+    !/^\d+$/.test(record.end) ||
+
+    record.start.length !== record.end.length ||
+
+    Number(record.start) > Number(record.end) ||
+
+    Number(record.start) < 1 ||
+
+    record.prefixStart > record.prefixEnd
+
+  ) {
+
+    throw new Error(
+
+      `Invalid production record: ${JSON.stringify(record)}`
+
+    );
+
+  }
+
+  if (record.currency === "USD") {
+
+    if (
+
+      record.quantity !==
+
+      Number(record.end) - Number(record.start) + 1
+
+    ) {
+
+      throw new Error(
+
+        `BEP quantity mismatch: ${record.period} ${record.prefixStart}`
+
+      );
+
+    }
+
+  }
+
+}
+
+
+/* =========================================================
+   7. PAGE CONTENT
+   ========================================================= */
+
+const manualCurrencies = [
+
+  ["USD", "US Dollar"],
+
+  ["GBP", "British Pound"],
+
+  ["EUR", "Euro"],
+
+  ["CAD", "Canadian Dollar"],
+
+  ["AUD", "Australian Dollar"],
+
+  ["NZD", "New Zealand Dollar"],
+
+  ["INR", "Indian Rupee"],
+
+  ["JPY", "Japanese Yen"],
+
+  ["SGD", "Singapore Dollar"]
+
+];
+
+const relatedTools = [
+
+  {
+    name: "Star Note Lookup",
+    description: "Research replacement banknote production records.",
+    href: "/star-note-lookup/",
+    icon: "☆"
+  },
+
+  {
+    name: "Money Serial Number Lookup",
+    description: "Decode nine international currencies.",
+    href: "/money-serial-number-lookup/",
+    icon: "#"
+  },
+
+  {
+    name: "Fancy Serial Number Checker",
+    description: "Analyze unusual mathematical digit patterns.",
+    href: "/fancy-serial-number-checker/",
+    icon: "✳"
+  },
+
+  {
+    name: "Banknote Collection Tracker",
+    description: "Record your banknote production research.",
+    href: "/banknote-collection-manager/",
+    icon: "▱"
+  },
+
+  {
+    name: "Bulk Serial Number Checker",
+    description: "Analyze multiple banknotes in one session.",
+    href: "/bulk-serial-number-checker/",
+    icon: "▤"
+  },
+
+  {
+    name: "1976 $2 Bill Value Checker",
+    description: "Research a Series 1976 note against serial and production references.",
+    href: "/1976-two-dollar-bill-value/",
+    icon: "$"
+  }
+
+];
+
+const faqs = [
+
+  {
+    question: "What is a banknote print run?",
+    answer:
+      "A print run describes a production batch or interval of banknotes. Its meaning depends on how the issuing authority publishes its production records."
+  },
+
+  {
+    question: "Is a serial number range the same as the quantity printed?",
+    answer:
+      "Not necessarily. A numeric interval describes possible serial positions. Production quantities may exclude rejected notes, refer to sheets or cover grouped prefixes."
+  },
+
+  {
+    question: "Which currencies have automatic production lookups?",
+    answer:
+      "The current indexed lookup includes selected US regular-note records, New Zealand Series 6 and 7 references, and a limited Australian production sample."
+  },
+
+  {
+    question: "Why did my banknote return no production record?",
+    answer:
+      "Historical production records are not fully indexed. A missing match does not establish that a banknote is invalid, rare or counterfeit."
+  },
+
+  {
+    question: "Can a small print run make a banknote valuable?",
+    answer:
+      "Production quantity is one possible consideration. Condition, surviving population, demand and historical significance also influence collector interest."
+  },
+
+  {
+    question: "Can I calculate a range manually?",
+    answer:
+      "Yes. Enter the numeric start and end of a documented serial interval together with the numeric portion of the note you want to check."
+  }
+
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Banknote Print Run Lookup",
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  isAccessibleForFree: true,
+  ...(canonical ? { url: canonical } : {}),
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD"
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <Breadcrumbs
+      items={[{ name: "Home", href: "/" }, { name: title }]}
+      showNavigation={false}
+    />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to content
+  </a>
+
+
+  <!-- Navigation -->
+
+  <Header />
+
+
+  <main id="main-content">
+
+
+    <!-- ===================================================
+         AUTOMATIC PRODUCTION LOOKUP
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+
+          <a href="/">Home</a>
+
+          <span aria-hidden="true">/</span>
+
+          <a href="/#tools">Tools</a>
+
+          <span aria-hidden="true">/</span>
+
+          <span aria-current="page">Print Run Lookup</span>
+
+        </nav>
+
+        <div class="page-heading">
+
+          <h1>Banknote Print Run Lookup</h1>
+
+          <p>
+            Research published banknote production records,
+            compare serial ranges and discover information
+            about manufacturing periods, facilities and
+            reported production quantities.
+          </p>
+
+        </div>
+
+        <div class="tool-layout">
+
+          <section class="panel">
+
+            <h2>Search Production Records</h2>
+
+            <form
+              id="production-form"
+              data-records={JSON.stringify(records)}
+            >
+
+              <div class="form-row">
+
+                <div class="form-group">
+
+                  <label for="currency">
+                    Currency
+                  </label>
+
+                  <select id="currency">
+
+                    <option value="USD">
+                      USD — US Dollar
+                    </option>
+
+                    <option value="AUD">
+                      AUD — Australian Dollar
+                    </option>
+
+                    <option value="NZD">
+                      NZD — New Zealand Dollar
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="denomination">
+                    Denomination
+                  </label>
+
+                  <select id="denomination" required>
+
+                    <option value="">
+                      Select denomination
+                    </option>
+
+                    {
+                      [1, 2, 5, 10, 20, 50, 100].map(value => (
+                        <option value={value}>${value}</option>
+                      ))
+                    }
+
+                  </select>
+
+                </div>
+
+              </div>
+
+              <div class="form-group" id="series-group">
+
+                <label for="series">
+                  Printed banknote series
+                </label>
+
+                <input
+                  type="text"
+                  id="series"
+                  placeholder="e.g. 2021"
+                  maxlength="5"
+                  autocomplete="off"
+                  required
+                />
+
+              </div>
+
+              <div class="form-group">
+
+                <label for="serial">
+                  Complete serial number
+                </label>
+
+                <input
+                  type="text"
+                  id="serial"
+                  class="serial-input"
+                  placeholder="QB25600001C"
+                  maxlength="24"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  required
+                />
+
+                <span class="form-hint" id="serial-hint">
+
+                  Enter the full printed US regular-note serial.
+
+                </span>
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Lookup Production Records →
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Clear
+                </button>
+
+              </div>
+
+            </form>
+
+            <noscript>
+
+              <p class="notice">
+
+                Enable JavaScript to search the production records.
+
+              </p>
+
+            </noscript>
+
+            <div
+              id="production-result"
+              class="result-panel"
+              aria-live="polite"
+              hidden
+            >
+
+              <h2 id="production-title"></h2>
+
+              <p id="production-summary"></p>
+
+              <ul
+                id="production-fields"
+                class="source-links"
+              ></ul>
+
+              <div
+                id="production-table"
+                class="table-wrapper"
+                hidden
+              ></div>
+
+              <p
+                id="production-note"
+                class="form-hint"
+              ></p>
+
+            </div>
+
+          </section>
+
+
+          <!-- Coverage panel -->
+
+          <aside class="panel">
+
+            <h2>Current Data Coverage</h2>
+
+            <ul class="source-links">
+
+              <li>
+
+                <strong>United States:</strong>
+
+                {usRecords.length} regular-note production rows.
+
+              </li>
+
+              <li>
+
+                <strong>New Zealand:</strong>
+
+                {nzRecords.length} Series 6 and 7 references.
+
+              </li>
+
+              <li>
+
+                <strong>Australia:</strong>
+
+                {auRecords.length} production reference rows.
+
+              </li>
+
+              <li>
+
+                <strong>Total:</strong>
+
+                {records.length} indexed production records.
+
+              </li>
+
+            </ul>
+
+            <div class="notice">
+
+              US replacement-star serials use our separate
+              star note production database.
+
+            </div>
+
+            <ul class="source-links">
+
+              <li>
+
+                <a href="/star-note-lookup/">
+
+                  Open Star Note Lookup →
+
+                </a>
+
+              </li>
+
+              <li>
+
+                <a href="#manual-calculator">
+
+                  Check a range manually →
+
+                </a>
+
+              </li>
+
+            </ul>
+
+          </aside>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         MANUAL RANGE CALCULATOR
+         =================================================== -->
+
+    <section
+      class="section section-alternate"
+      id="manual-calculator"
+    >
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Manual Serial Number Range Calculator</h2>
+
+          <p>
+            Compare a banknote's numeric serial against
+            a known production interval from any supported
+            currency.
+          </p>
+
+        </div>
+
+        <div class="tool-layout">
+
+          <section class="panel">
+
+            <form id="manual-form">
+
+              <div class="form-group">
+
+                <label for="manual-currency">
+                  Currency
+                </label>
+
+                <select id="manual-currency">
+
+                  {
+                    manualCurrencies.map(([code, name]) => (
+
+                      <option value={code}>
+
+                        {code} — {name}
+
+                      </option>
+
+                    ))
+                  }
+
+                </select>
+
+              </div>
+
+              <div class="form-group">
+
+                <label for="manual-serial">
+                  Numeric banknote serial
+                </label>
+
+                <input
+                  type="text"
+                  id="manual-serial"
+                  class="serial-input"
+                  inputmode="numeric"
+                  placeholder="03250000"
+                  maxlength="12"
+                  required
+                />
+
+              </div>
+
+              <div class="form-row">
+
+                <div class="form-group">
+
+                  <label for="range-start">
+                    Range start
+                  </label>
+
+                  <input
+                    type="text"
+                    id="range-start"
+                    inputmode="numeric"
+                    placeholder="03200001"
+                    maxlength="12"
+                    required
+                  />
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="range-end">
+                    Range end
+                  </label>
+
+                  <input
+                    type="text"
+                    id="range-end"
+                    inputmode="numeric"
+                    placeholder="06400000"
+                    maxlength="12"
+                    required
+                  />
+
+                </div>
+
+              </div>
+
+              <div class="form-group">
+
+                <label>
+
+                  <input
+                    type="checkbox"
+                    id="same-block"
+                    required
+                  />
+
+                  I have verified that the range and note
+                  refer to the same currency, denomination,
+                  series and serial block.
+
+                </label>
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Check Serial Range →
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Clear
+                </button>
+
+              </div>
+
+            </form>
+
+            <div
+              id="manual-result"
+              class="result-panel"
+              aria-live="polite"
+              hidden
+            >
+
+              <h2 id="manual-title"></h2>
+
+              <ul
+                id="manual-fields"
+                class="source-links"
+              ></ul>
+
+              <p id="manual-note" class="form-hint"></p>
+
+            </div>
+
+          </section>
+
+          <aside class="panel">
+
+            <h2>How Range Calculation Works</h2>
+
+            <div class="pattern-card">
+
+              <span class="pattern-name">
+
+                Inclusive interval formula
+
+              </span>
+
+              <strong class="pattern-serial">
+
+                End − Start + 1
+
+              </strong>
+
+            </div>
+
+            <ul class="source-links">
+
+              <li>
+
+                Start: 00000001
+
+              </li>
+
+              <li>
+
+                End: 00320000
+
+              </li>
+
+              <li>
+
+                Numeric positions: 320,000
+
+              </li>
+
+            </ul>
+
+            <div class="notice">
+
+              An inclusive numeric interval is not necessarily
+              a count of surviving, issued or circulating notes.
+
+            </div>
+
+          </aside>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         PRODUCTION REFERENCE DATABASE COVERAGE
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>International Production Data Coverage</h2>
+
+          <p>
+
+            Explore the reference datasets currently
+            available within this tool.
+
+          </p>
+
+        </div>
+
+        <div class="table-wrapper">
+
+          <table class="data-table">
+
+            <thead>
+
+              <tr>
+
+                <th scope="col">Currency</th>
+
+                <th scope="col">Coverage</th>
+
+                <th scope="col">Records</th>
+
+                <th scope="col">Original source</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              <tr>
+
+                <td>USD</td>
+
+                <td>Selected reports, 2024–2026</td>
+
+                <td>{usRecords.length}</td>
+
+                <td>
+
+                  <a
+                    href={sources.USD}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-link"
+                  >
+                    BEP ↗
+                  </a>
+
+                </td>
+
+              </tr>
+
+              <tr>
+
+                <td>NZD</td>
+
+                <td>Series 6 and Series 7 reference tables</td>
+
+                <td>{nzRecords.length}</td>
+
+                <td>
+
+                  <a
+                    href={sources.NZD7}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-link"
+                  >
+                    RBNZ ↗
+                  </a>
+
+                </td>
+
+              </tr>
+
+              <tr>
+
+                <td>AUD</td>
+
+                <td>2023 production sample</td>
+
+                <td>{auRecords.length}</td>
+
+                <td>
+
+                  <a
+                    href={sources.AUD}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-link"
+                  >
+                    RBA ↗
+                  </a>
+
+                </td>
+
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="section-action">
+
+          <p class="notice">
+
+            For GBP, EUR, CAD, INR, JPY and SGD,
+            use the manual numeric range calculator.
+            Their historical production intervals are not
+            yet indexed in this tool.
+
+          </p>
+
+        </div>
+
+
+        <!-- US report directory -->
+
+        <section class="related-tools">
+
+          <h2>Indexed US Production Reports</h2>
+
+          <details class="faq-item">
+
+            <summary>
+
+              View {usReportGroups.length} source reports
+
+            </summary>
+
+            <ul class="source-links">
+
+              {
+                [...usReportGroups].reverse().map(
+                  ([period, source]) => (
+                    <li>
+
+                      <a
+                        href={source}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+
+                        {period} — BEP Production Report ↗
+
+                      </a>
+
+                    </li>
+                  )
+                )
+              }
+
+            </ul>
+
+          </details>
+
+        </section>
+
+      </div>
+
+    </section>
+
+
+    <!-- Education -->
+
+    <section class="section section-alternate">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <h2>Understanding Banknote Production Runs</h2>
+
+          <p>
+
+            Currency production authorities may publish
+            information about the banknotes they manufacture,
+            including denominations, serial ranges, production
+            periods, facilities and reported quantities.
+
+          </p>
+
+          <h3>Regular US Banknote Production</h3>
+
+          <p>
+
+            US production records organize notes by denomination,
+            series, Federal Reserve district, suffix and numeric
+            intervals. All relevant identifiers must match
+            before a serial can be associated with an indexed
+            production report row.
+
+          </p>
+
+          <h3>Australian and New Zealand Production</h3>
+
+          <p>
+
+            Australian and New Zealand reference tables can
+            contain year-dated prefixes, groups of prefixes,
+            serial boundaries and signatures.
+
+          </p>
+
+          <p>
+
+            A grouped reference row should not automatically
+            be expanded into every theoretically possible
+            banknote identifier.
+
+          </p>
+
+          <h3>Production Quantity vs. Collectible Rarity</h3>
+
+          <p>
+
+            Production quantities do not establish the number
+            of banknotes surviving today. Collectible scarcity
+            may also depend on circulation history, condition,
+            demand and other factors.
+
+          </p>
+
+        </article>
+
+        <aside class="information-card">
+
+          <h3>Official Production Sources</h3>
+
+          <ul class="source-links">
+
+            <li>
+
+              <a
+                href={sources.USD}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+
+                BEP Monthly Production Reports ↗
+
+              </a>
+
+            </li>
+
+            <li>
+
+              <a
+                href={sources.AUD}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+
+                Reserve Bank of Australia Serial Records ↗
+
+              </a>
+
+            </li>
+
+            <li>
+
+              <a
+                href={sources.NZD6}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+
+                New Zealand Series 6 Records ↗
+
+              </a>
+
+            </li>
+
+            <li>
+
+              <a
+                href={sources.NZD7}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+
+                New Zealand Series 7 Records ↗
+
+              </a>
+
+            </li>
+
+          </ul>
+
+          <div class="notice">
+
+            This lookup is an independent reference tool,
+            not an official currency authenticity or
+            appraisal service.
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- Related tools -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Related Banknote Tools</h2>
+
+        </div>
+
+        <div class="tools-grid">
+
+          {
+            relatedTools.map(tool => (
+
+              <a href={tool.href} class="tool-card">
+
+                <div class="tool-card-top">
+
+                  <span class="tool-icon" aria-hidden="true">
+
+                    {tool.icon}
+
+                  </span>
+
+                </div>
+
+                <h3>{tool.name}</h3>
+
+                <p>{tool.description}</p>
+
+                <span class="tool-link">
+
+                  Open Tool →
+
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- FAQ -->
+
+    <section class="section section-alternate">
+
+      <div class="container faq-container">
+
+        <div class="section-heading">
+
+          <h2>Frequently Asked Questions</h2>
+
+        </div>
+
+        <div class="faq-list">
+
+          {
+            faqs.map(faq => (
+
+              <details class="faq-item">
+
+                <summary>{faq.question}</summary>
+
+                <p>{faq.answer}</p>
+
+              </details>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+
+  <Footer />
+
+
+  <!-- =====================================================
+       CLIENT-SIDE PRODUCTION LOOKUP ENGINE
+       ===================================================== -->
+
+  <script>
+
+    type ProductionRecord = {
+
+      currency: string;
+
+      denomination: number;
+
+      series: string;
+
+      reportSeries: string;
+
+      period: string;
+
+      prefixStart: string;
+
+      prefixEnd: string;
+
+      suffix: string;
+
+      start: string;
+
+      end: string;
+
+      quantity: number | null;
+
+      facility: string;
+
+      signature: string;
+
+      grouped: boolean;
+
+      source: string;
+
+    };
+
+    type Field = {
+
+      label: string;
+
+      value: string;
+
+    };
+
+
+    /* =====================================================
+       DOM ELEMENTS
+       ===================================================== */
+
+    const form = document.querySelector<HTMLFormElement>(
+      "#production-form"
+    )!;
+
+    const currencyInput = document.querySelector<HTMLSelectElement>(
+      "#currency"
+    )!;
+
+    const denominationInput = document.querySelector<HTMLSelectElement>(
+      "#denomination"
+    )!;
+
+    const seriesInput = document.querySelector<HTMLInputElement>(
+      "#series"
+    )!;
+
+    const serialInput = document.querySelector<HTMLInputElement>(
+      "#serial"
+    )!;
+
+    const seriesGroup = document.querySelector<HTMLElement>(
+      "#series-group"
+    )!;
+
+    const resultPanel = document.querySelector<HTMLElement>(
+      "#production-result"
+    )!;
+
+    const resultFields = document.querySelector<HTMLElement>(
+      "#production-fields"
+    )!;
+
+    const resultTable = document.querySelector<HTMLElement>(
+      "#production-table"
+    )!;
+
+    const manualForm = document.querySelector<HTMLFormElement>(
+      "#manual-form"
+    )!;
+
+    const manualResult = document.querySelector<HTMLElement>(
+      "#manual-result"
+    )!;
+
+    const manualFields = document.querySelector<HTMLElement>(
+      "#manual-fields"
+    )!;
+
+    const records: ProductionRecord[] = JSON.parse(
+
+      form.dataset.records || "[]"
+
+    );
+
+
+    /* =====================================================
+       HELPERS
+       ===================================================== */
+
+    function setText(
+      id: string,
+      value: string
+    ): void {
+
+      const element = document.getElementById(id);
+
+      if (element) {
+        element.textContent = value;
+      }
+
+    }
+
+    function formattedNumber(value: number): string {
+
+      return value.toLocaleString("en-US");
+
+    }
+
+    function normalizeSerial(value: string): string {
+
+      const serial = value
+
+        .trim()
+
+        .toUpperCase()
+
+        .replace(/\s+/g, "")
+
+        .replace(/[★☆]/g, "*");
+
+      if (
+
+        !serial ||
+
+        !/^[A-Z0-9*]+$/.test(serial)
+
+      ) {
+
+        throw new Error("Invalid serial characters.");
+
+      }
+
+      return serial;
+
+    }
+
+    function addField(
+
+      parent: HTMLElement,
+
+      label: string,
+
+      value: string
+
+    ): void {
+
+      const item = document.createElement("li");
+
+      const strong = document.createElement("strong");
+
+      strong.textContent = `${label}: `;
+
+      item.append(
+
+        strong,
+
+        document.createTextNode(value)
+
+      );
+
+      parent.appendChild(item);
+
+    }
+
+
+    /* =====================================================
+       US REGULAR-NOTE LOOKUP
+       ===================================================== */
+
+    function lookupUSD(
+
+      serial: string,
+
+      denomination: number,
+
+      series: string
+
+    ) {
+
+      if (serial.endsWith("*")) {
+
+        throw new Error(
+
+          "This is a star-format serial. Use the dedicated Star Note Lookup to research replacement production records."
+
+        );
+
+      }
+
+      const match = serial.match(
+
+        /^([A-Z]{1,2})(\d{8})([A-NP-Y])$/
+
+      );
+
+      if (!match) {
+
+        throw new Error(
+
+          "Enter a complete US regular-note serial."
+
+        );
+
+      }
+
+      const prefix = match[1];
+
+      const digits = match[2];
+
+      const suffix = match[3];
+
+      if (!/^[A-L]$/.test(prefix.slice(-1))) {
+
+        throw new Error(
+
+          "Invalid Federal Reserve district letter."
+
+        );
+
+      }
+
+      if (denomination <= 2 && prefix.length !== 1) {
+
+        throw new Error(
+
+          "US $1 and $2 notes use a single district prefix."
+
+        );
+
+      }
+
+      if (!/^\d{4}[A-Z]?$/.test(series)) {
+
+        throw new Error(
+
+          "Enter the series exactly as printed on the note."
+
+        );
+
+      }
+
+      const matches = records.filter(record =>
+
+        record.currency === "USD" &&
+
+        record.denomination === denomination &&
+
+        record.series === series &&
+
+        record.prefixStart === prefix &&
+
+        record.suffix === suffix &&
+
+        Number(digits) >= Number(record.start) &&
+
+        Number(digits) <= Number(record.end)
+
+      );
+
+      return {
+
+        fields: [
+
+          { label: "Serial", value: serial },
+
+          { label: "Currency", value: "US Dollar" },
+
+          { label: "Denomination", value: `$${denomination}` },
+
+          { label: "Series", value: series },
+
+          { label: "Prefix", value: prefix },
+
+          { label: "Suffix", value: suffix }
+
+        ],
+
+        digits,
+
+        matches,
+
+        note:
+
+          "Matches refer to specific published regular-note report intervals. Report quantities do not establish the number of notes still surviving or circulating."
+
+      };
+
+    }
+
+
+    /* =====================================================
+       AUSTRALIA AND NEW ZEALAND LOOKUP
+       ===================================================== */
+
+    function lookupYearDated(
+
+      serial: string,
+
+      denomination: number,
+
+      currency: string
+
+    ) {
+
+      const expression = currency === "AUD"
+
+        ? /^([A-Z]{2})(\d{2})(\d{6,7})$/
+
+        : /^([A-Z]{2})(\d{2})(\d{6})$/;
+
+      const match = serial.match(expression);
+
+      if (!match) {
+
+        throw new Error(
+
+          `Enter a supported ${currency} year-dated serial.`
+
+        );
+
+      }
+
+      const prefix = match[1];
+
+      const yearCode = match[2];
+
+      const digits = match[3];
+
+      const eligibleYears = [
+
+        1900 + Number(yearCode),
+
+        2000 + Number(yearCode)
+
+      ].filter(year =>
+
+        year >= (currency === "AUD" ? 1993 : 1999) &&
+
+        year <= new Date().getFullYear()
+
+      );
+
+      const year = eligibleYears[0];
+
+      if (!year) {
+
+        throw new Error(
+
+          "Unsupported year code."
+
+        );
+
+      }
+
+      // Grouped published ranges are returned as references.
+      // Do not infer that every prefix inside a group was issued.
+
+      const matches = records.filter(record =>
+
+        record.currency === currency &&
+
+        record.denomination === denomination &&
+
+        record.period === String(year) &&
+
+        prefix >= record.prefixStart &&
+
+        prefix <= record.prefixEnd
+
+      );
+
+      return {
+
+        fields: [
+
+          { label: "Serial", value: serial },
+
+          { label: "Currency", value: currency },
+
+          { label: "Denomination", value: `$${denomination}` },
+
+          { label: "Year reference", value: String(year) },
+
+          { label: "Prefix", value: prefix },
+
+          { label: "Numeric portion", value: digits }
+
+        ],
+
+        digits,
+
+        matches,
+
+        note:
+
+          "Published prefix-group references are selected by year, denomination and alphabetical boundaries. The numeric comparison does not confirm individual issuance or an exact print-run quantity."
+
+      };
+
+    }
+
+
+    /* =====================================================
+       RENDER PRODUCTION TABLE
+       ===================================================== */
+
+    function renderRecords(
+
+      matches: ProductionRecord[],
+
+      digits: string
+
+    ): void {
+
+      resultTable.replaceChildren();
+
+      resultTable.hidden = matches.length === 0;
+
+      if (!matches.length) {
+
+        return;
+
+      }
+
+      const table = document.createElement("table");
+
+      table.className = "data-table";
+
+      const header = table.createTHead().insertRow();
+
+      [
+
+        "Period",
+
+        "Series",
+
+        "Prefix",
+
+        "Published interval",
+
+        "Numeric comparison",
+
+        "Reported notes",
+
+        "Facility / Signature",
+
+        "Source"
+
+      ].forEach(label => {
+
+        const th = document.createElement("th");
+
+        th.scope = "col";
+
+        th.textContent = label;
+
+        header.appendChild(th);
+
+      });
+
+      const body = table.createTBody();
+
+      matches.forEach(record => {
+
+        const row = body.insertRow();
+
+        const prefix =
+
+          record.prefixStart === record.prefixEnd
+
+            ? record.prefixStart
+
+            : `${record.prefixStart} – ${record.prefixEnd}`;
+
+        const numericWithin =
+
+          digits.length === record.start.length &&
+
+          Number(digits) >= Number(record.start) &&
+
+          Number(digits) <= Number(record.end);
+
+        const comparison =
+
+          record.grouped
+
+            ? numericWithin
+
+              ? "Within displayed numeric bounds"
+
+              : "Outside displayed numeric bounds"
+
+            : numericWithin
+
+              ? "Inside numeric interval"
+
+              : "Outside numeric interval";
+
+        [
+
+          record.period,
+
+          record.reportSeries || "Not specified",
+
+          prefix + (record.suffix ? ` / ${record.suffix}` : ""),
+
+          `${record.start} – ${record.end}`,
+
+          comparison,
+
+          record.quantity === null
+
+            ? "Not indexed"
+
+            : formattedNumber(record.quantity),
+
+          record.facility || record.signature || "Not specified"
+
+        ].forEach(value => {
+
+          row.insertCell().textContent = value;
+
+        });
+
+        const link = document.createElement("a");
+
+        link.href = record.source;
+
+        link.textContent = "Source ↗";
+
+        link.target = "_blank";
+
+        link.rel = "noopener noreferrer";
+
+        row.insertCell().appendChild(link);
+
+      });
+
+      resultTable.appendChild(table);
+
+    }
+
+
+    /* =====================================================
+       AUTOMATIC LOOKUP EXECUTION
+       ===================================================== */
+
+    form.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      resultPanel.hidden = false;
+
+      resultPanel.className = "result-panel";
+
+      resultFields.replaceChildren();
+
+      resultTable.replaceChildren();
+
+      resultTable.hidden = true;
+
+      try {
+
+        const currency = currencyInput.value;
+
+        const denomination = Number(denominationInput.value);
+
+        if (!denomination) {
+
+          throw new Error(
+
+            "Select a banknote denomination."
+
+          );
+
+        }
+
+        const serial = normalizeSerial(serialInput.value);
+
+        const series = seriesInput.value.trim().toUpperCase();
+
+        const result = currency === "USD"
+
+          ? lookupUSD(serial, denomination, series)
+
+          : lookupYearDated(serial, denomination, currency);
+
+        setText(
+
+          "production-title",
+
+          result.matches.length
+
+            ? currency === "USD"
+
+              ? "Production Interval Match"
+
+              : "Production Reference Rows"
+
+            : "No Indexed Record Found"
+
+        );
+
+        setText(
+
+          "production-summary",
+
+          result.matches.length
+
+            ? `${result.matches.length} report row${result.matches.length === 1 ? "" : "s"} found.`
+
+            : "No corresponding record was found in the currently indexed dataset."
+
+        );
+
+        result.fields.forEach(field => {
+
+          addField(
+
+            resultFields,
+
+            field.label,
+
+            field.value
+
+          );
+
+        });
+
+        renderRecords(
+
+          result.matches,
+
+          result.digits
+
+        );
+
+        setText(
+
+          "production-note",
+
+          result.matches.length
+
+            ? result.note
+
+            : "Missing production records do not establish banknote rarity, invalidity or authenticity."
+
+        );
+
+      } catch (error) {
+
+        resultPanel.className =
+
+          "result-panel result-error";
+
+        setText(
+
+          "production-title",
+
+          "Check Your Input"
+
+        );
+
+        setText(
+
+          "production-summary",
+
+          error instanceof Error
+
+            ? error.message
+
+            : "Lookup failed."
+
+        );
+
+        setText("production-note", "");
+
+      }
+
+    });
+
+
+    /* =====================================================
+       CURRENCY SELECTION
+       ===================================================== */
+
+    function updateCurrency(): void {
+
+      const isUSD = currencyInput.value === "USD";
+
+      seriesGroup.hidden = !isUSD;
+
+      seriesInput.required = isUSD;
+
+      seriesInput.disabled = !isUSD;
+
+      const denominations = isUSD
+
+        ? [1, 2, 5, 10, 20, 50, 100]
+
+        : [5, 10, 20, 50, 100];
+
+      denominationInput.replaceChildren();
+
+      const emptyOption = document.createElement("option");
+
+      emptyOption.value = "";
+
+      emptyOption.textContent = "Select denomination";
+
+      denominationInput.appendChild(emptyOption);
+
+      denominations.forEach(value => {
+
+        const option = document.createElement("option");
+
+        option.value = String(value);
+
+        option.textContent = `$${value}`;
+
+        denominationInput.appendChild(option);
+
+      });
+
+      switch (currencyInput.value) {
+
+        case "AUD":
+
+          serialInput.placeholder = "AA230123456";
+
+          break;
+
+        case "NZD":
+
+          serialInput.placeholder = "AA18123456";
+
+          break;
+
+        default:
+
+          serialInput.placeholder = "QB25600001C";
+
+      }
+
+      setText(
+
+        "serial-hint",
+
+        isUSD
+
+          ? "Enter the complete regular-note identifier. Use Star Note Lookup for replacement stars."
+
+          : "Enter the complete year-dated banknote serial."
+
+      );
+
+      resultPanel.hidden = true;
+
+    }
+
+    currencyInput.addEventListener("change", () => {
+
+      serialInput.value = "";
+
+      seriesInput.value = "";
+
+      updateCurrency();
+
+    });
+
+    form.addEventListener("reset", () => {
+
+      resultPanel.hidden = true;
+
+      setTimeout(updateCurrency, 0);
+
+    });
+
+
+    /* =====================================================
+       MANUAL NUMERIC RANGE CALCULATION
+       ===================================================== */
+
+    manualForm.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      manualResult.hidden = false;
+
+      manualResult.className = "result-panel";
+
+      manualFields.replaceChildren();
+
+      try {
+
+        const currency = (
+
+          document.getElementById("manual-currency") as HTMLSelectElement
+
+        ).value;
+
+        const serial = (
+
+          document.getElementById("manual-serial") as HTMLInputElement
+
+        ).value.trim();
+
+        const start = (
+
+          document.getElementById("range-start") as HTMLInputElement
+
+        ).value.trim();
+
+        const end = (
+
+          document.getElementById("range-end") as HTMLInputElement
+
+        ).value.trim();
+
+        const confirmed = (
+
+          document.getElementById("same-block") as HTMLInputElement
+
+        ).checked;
+
+        if (!confirmed) {
+
+          throw new Error(
+
+            "Confirm that the serial and range refer to the same block."
+
+          );
+
+        }
+
+        if (
+
+          !/^\d{4,12}$/.test(serial) ||
+
+          !/^\d{4,12}$/.test(start) ||
+
+          !/^\d{4,12}$/.test(end)
+
+        ) {
+
+          throw new Error(
+
+            "Enter numeric sequences containing 4–12 digits."
+
+          );
+
+        }
+
+        if (
+
+          serial.length !== start.length ||
+
+          start.length !== end.length
+
+        ) {
+
+          throw new Error(
+
+            "Serial and interval endpoints must have the same digit length."
+
+          );
+
+        }
+
+        const numericSerial = Number(serial);
+
+        const numericStart = Number(start);
+
+        const numericEnd = Number(end);
+
+        if (numericStart > numericEnd) {
+
+          throw new Error(
+
+            "The start of the interval cannot exceed its end."
+
+          );
+
+        }
+
+        const positions =
+
+          numericEnd - numericStart + 1;
+
+        const inside =
+
+          numericSerial >= numericStart &&
+
+          numericSerial <= numericEnd;
+
+        setText(
+
+          "manual-title",
+
+          inside
+
+            ? "Serial Inside Numeric Range"
+
+            : "Serial Outside Numeric Range"
+
+        );
+
+        const fields: Field[] = [
+
+          { label: "Currency", value: currency },
+
+          { label: "Serial", value: serial },
+
+          { label: "Range start", value: start },
+
+          { label: "Range end", value: end },
+
+          {
+
+            label: "Inclusive numeric positions",
+
+            value: formattedNumber(positions)
+
+          }
+
+        ];
+
+        if (inside) {
+
+          fields.push({
+
+            label: "Position within interval",
+
+            value: formattedNumber(
+
+              numericSerial - numericStart + 1
+
+            )
+
+          });
+
+        }
+
+        fields.forEach(field => {
+
+          addField(
+
+            manualFields,
+
+            field.label,
+
+            field.value
+
+          );
+
+        });
+
+        setText(
+
+          "manual-note",
+
+          "This is a calculation of user-supplied numeric boundaries, not an independently verified print-run quantity."
+
+        );
+
+      } catch (error) {
+
+        manualResult.className =
+
+          "result-panel result-error";
+
+        setText(
+
+          "manual-title",
+
+          "Invalid Serial Range"
+
+        );
+
+        setText(
+
+          "manual-note",
+
+          error instanceof Error
+
+            ? error.message
+
+            : "Unable to calculate the range."
+
+        );
+
+      }
+
+    });
+
+    manualForm.addEventListener("reset", () => {
+
+      manualResult.hidden = true;
+
+      manualFields.replaceChildren();
+
+    });
+
+
+    /* =====================================================
+       QUERY PARAMETER SUPPORT
+       ===================================================== */
+
+    const parameters = new URLSearchParams(
+
+      window.location.search
+
+    );
+
+    const requestedCurrency = parameters
+
+      .get("currency")
+
+      ?.toUpperCase();
+
+    if (
+
+      requestedCurrency &&
+
+      ["USD", "AUD", "NZD"].includes(requestedCurrency)
+
+    ) {
+
+      currencyInput.value = requestedCurrency;
+
+    }
+
+    updateCurrency();
+
+    denominationInput.value =
+
+      parameters.get("denomination") || "";
+
+    seriesInput.value =
+
+      (parameters.get("series") || "").slice(0, 5);
+
+    serialInput.value =
+
+      (parameters.get("serial") || "").slice(0, 24);
+
+    if (
+
+      serialInput.value &&
+
+      denominationInput.value &&
+
+      (
+
+        currencyInput.value !== "USD" ||
+
+        seriesInput.value
+
+      )
+
+    ) {
+
+      form.requestSubmit();
+
+    }
+
+  </script>
+
+<script>
+  import "../animations.js";
+</script>
+</body>
+
+</html>

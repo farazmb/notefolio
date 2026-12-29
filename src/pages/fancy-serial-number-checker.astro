@@ -1,0 +1,1185 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const title = "Fancy Serial Number Checker";
+const description =
+  "Check banknote serials for radars, repeaters, ladders, low numbers, binary patterns and date-shaped sequences.";
+
+const canonical = Astro.site
+  ? new URL("/fancy-serial-number-checker/", Astro.site).href
+  : undefined;
+
+const examples = [
+  { name: "Solid", serial: "77777777" },
+  { name: "Radar", serial: "12344321" },
+  { name: "Ladder", serial: "12345678" },
+  { name: "Repeater", serial: "12341234" },
+  { name: "Super Repeater", serial: "12121212" },
+  { name: "Low Serial", serial: "00000007" },
+  { name: "Binary", serial: "10101010" },
+  { name: "Birthday", serial: "01012000" }
+];
+
+const relatedTools = [
+  {
+    name: "Star Note Lookup",
+    description: "Identify replacement banknotes and research production records.",
+    href: "/star-note-lookup/",
+    icon: "☆"
+  },
+  {
+    name: "Bulk Serial Number Checker",
+    description: "Analyze multiple banknote serial numbers at once.",
+    href: "/bulk-serial-number-checker/",
+    icon: "▤"
+  },
+  {
+    name: "Birthday Serial Number Checker",
+    description: "Discover valid calendar dates within serial numbers.",
+    href: "/birthday-serial-number-checker/",
+    icon: "◷"
+  },
+  {
+    name: "Money Serial Number Lookup",
+    description: "Understand prefixes, suffixes and US Federal Reserve districts.",
+    href: "/money-serial-number-lookup/",
+    icon: "#"
+  },
+  {
+    name: "Banknote Collection Tracker",
+    description: "Save interesting banknotes in your personal collection.",
+    href: "/banknote-collection-manager/",
+    icon: "▱"
+  },
+  {
+    name: "1976 $2 Bill Value Checker",
+    description: "Research a 1976 note after spotting a potentially collectible serial pattern.",
+    href: "/1976-two-dollar-bill-value/",
+    icon: "$"
+  }
+];
+
+const faqs = [
+  {
+    question: "What is a fancy serial number?",
+    answer: "A fancy serial number contains a distinctive arrangement of digits, such as identical numbers, repeating sequences, palindromes or consecutive digits."
+  },
+  {
+    question: "What is the rarest fancy serial number?",
+    answer: "Solid numbers, very low serial numbers and certain ladder patterns can be mathematically uncommon. However, actual collecting rarity depends on production records, currency, denomination and surviving notes."
+  },
+  {
+    question: "Is a radar serial number valuable?",
+    answer: "Radar serial numbers may attract collector interest because they read identically in both directions. Their actual value depends on the note's condition, series and market demand."
+  },
+  {
+    question: "What does a binary serial number mean?",
+    answer: "Strict binary serial numbers contain only zeros and ones. Collectors also use broader terminology for serials containing exactly two distinct digits."
+  },
+  {
+    question: "Does the checker support international banknotes?",
+    answer: "Yes. Numeric mode supports four to twelve digits extracted from international banknote serial numbers. It does not verify country-specific issuance formats."
+  },
+  {
+    question: "Can a banknote have multiple fancy patterns?",
+    answer: "Yes. A single serial number may satisfy multiple pattern definitions. For example, 10011001 is both a repeater and a binary digit pattern."
+  },
+  {
+    question: "Can this tool tell me how much my banknote is worth?",
+    answer: "No. It identifies observable numerical patterns. Monetary value requires additional research into condition, production history and comparable sales."
+  }
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Fancy Serial Number Checker",
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  browserRequirements: "JavaScript enabled",
+  isAccessibleForFree: true,
+  ...(canonical ? { url: canonical } : {}),
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD"
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <SEOHead title={title} description={description} lang="en" />
+    <Breadcrumbs
+      items={[{ name: "Home", href: "/" }, { name: title }]}
+      showNavigation={false}
+    />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
+  </head>
+
+  <body>
+
+    <a href="#main-content" class="skip-link">
+      Skip to content
+    </a>
+
+    <!-- Navigation -->
+
+    <Header />
+
+    <main id="main-content">
+
+      <!-- Main utility -->
+
+      <section class="section">
+        <div class="container">
+
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="/">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="/#tools">Tools</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Fancy Serial Number Checker</span>
+          </nav>
+
+          <div class="page-heading">
+
+            <h1>Fancy Serial Number Checker</h1>
+
+            <p>
+              Discover whether your banknote contains an unusual or
+              collectible serial number pattern. Check for radars,
+              repeaters, ladders, solid digits, binary numbers and more.
+            </p>
+
+          </div>
+
+          <div class="tool-layout">
+
+            <!-- Input panel -->
+
+            <section class="panel">
+
+              <h2>Analyze Your Serial Number</h2>
+
+              <form id="serial-checker-form">
+
+                <div class="form-group">
+                  <label for="serial-format">
+                    Banknote serial format
+                  </label>
+
+                  <select id="serial-format" name="format">
+                    <option value="usd">
+                      US Dollar – 8 Digits
+                    </option>
+
+                    <option value="numeric">
+                      International – Numeric Portion
+                    </option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+
+                  <label for="serial-number">
+                    Serial number
+                  </label>
+
+                  <input
+                    type="text"
+                    id="serial-number"
+                    name="serial"
+                    class="serial-input"
+                    placeholder="B12344321A"
+                    maxlength="24"
+                    autocomplete="off"
+                    spellcheck="false"
+                    autocapitalize="characters"
+                    aria-describedby="serial-hint"
+                    required
+                  />
+
+                  <span id="serial-hint" class="form-hint">
+                    Enter eight digits or the complete US serial,
+                    including prefix, suffix and any star symbol.
+                  </span>
+
+                </div>
+
+                <div class="form-actions">
+
+                  <button
+                    type="submit"
+                    class="button button-primary"
+                  >
+                    Analyze Serial Number →
+                  </button>
+
+                  <button
+                    type="reset"
+                    class="button button-outline"
+                  >
+                    Clear
+                  </button>
+
+                </div>
+
+              </form>
+
+              <noscript>
+                <div class="notice">
+                  Please enable JavaScript to analyze serial numbers.
+                  The analysis runs entirely in your browser.
+                </div>
+              </noscript>
+
+              <div
+                id="analysis-result"
+                class="result-panel"
+                aria-live="polite"
+                aria-atomic="true"
+                hidden
+              >
+                <h2 id="result-title"></h2>
+
+                <p id="result-summary"></p>
+
+                <div
+                  id="result-patterns"
+                  class="source-links"
+                ></div>
+
+                <p class="form-hint">
+                  Pattern matches do not establish market value,
+                  authenticity or actual production rarity.
+                </p>
+              </div>
+
+            </section>
+
+            <!-- Example panel -->
+
+            <aside class="panel">
+
+              <h2>Try Example Serials</h2>
+
+              <p>
+                Select any example to instantly test a recognized
+                or interesting serial number pattern.
+              </p>
+
+              <ul class="source-links">
+
+                {
+                  examples.map((example) => (
+                    <li>
+                      <a
+                        href={`?serial=${example.serial}`}
+                        data-example={example.serial}
+                        class="example-trigger"
+                      >
+                        <strong>{example.serial}</strong>
+                        {" — "}
+                        {example.name}
+                      </a>
+                    </li>
+                  ))
+                }
+
+              </ul>
+
+              <div class="notice">
+                Serial numbers are analyzed locally in your browser.
+                No registration or banknote upload is required.
+              </div>
+
+            </aside>
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Pattern guide -->
+
+      <section class="section section-alternate">
+        <div class="container">
+
+          <div class="section-heading">
+
+            <h2>Types of Fancy Serial Numbers</h2>
+
+            <p>
+              Learn the characteristics of popular collectible
+              serial number patterns.
+            </p>
+
+          </div>
+
+          <div class="patterns-grid">
+
+            {
+              examples.map((example) => (
+                <a
+                  href={`?serial=${example.serial}`}
+                  class="pattern-card example-trigger"
+                  data-example={example.serial}
+                >
+                  <span class="pattern-name">
+                    {example.name}
+                  </span>
+
+                  <strong class="pattern-serial">
+                    {example.serial}
+                  </strong>
+
+                  <span class="pattern-link">
+                    Analyze Example →
+                  </span>
+                </a>
+              ))
+            }
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Educational content -->
+
+      <section class="section">
+        <div class="container information-grid">
+
+          <article class="information-content">
+
+            <h2>What Makes a Serial Number Fancy?</h2>
+
+            <p>
+              Fancy serial numbers are banknote identifiers containing
+              distinctive numerical arrangements. Currency collectors
+              often look for patterns that are mathematically unusual
+              or have personal significance.
+            </p>
+
+            <h3>Solid Serial Numbers</h3>
+
+            <p>
+              A solid serial contains the same digit in every position.
+              For an eight-digit serial, 77777777 is an example.
+            </p>
+
+            <h3>Radar Serial Numbers</h3>
+
+            <p>
+              A radar is a palindrome. Its digits appear in the same
+              order when read from either direction, such as 12344321.
+            </p>
+
+            <h3>Repeater Serial Numbers</h3>
+
+            <p>
+              A repeater consists of a digit sequence that repeats
+              exactly across the numeric serial. Examples include
+              12341234 and 12121212.
+            </p>
+
+            <h3>Ladder Serial Numbers</h3>
+
+            <p>
+              Ladder serial numbers contain consecutive ascending
+              or descending digits, such as 12345678 or 87654321.
+            </p>
+
+            <h3>Birthday Serial Numbers</h3>
+
+            <p>
+              Birthday serials contain digits that can represent
+              a valid calendar date. They may appeal to collectors
+              looking for personally meaningful dates.
+            </p>
+
+            <a
+              href="/birthday-serial-number-checker/"
+              class="text-link"
+            >
+              Check birthday serial numbers →
+            </a>
+
+          </article>
+
+          <aside class="information-card">
+
+            <h3>Pattern Analysis Rules</h3>
+
+            <ul class="source-links">
+              <li>
+                Solid numbers contain identical digits.
+              </li>
+
+              <li>
+                Radars are non-solid palindromes.
+              </li>
+
+              <li>
+                Repeaters contain exact repeating blocks.
+              </li>
+
+              <li>
+                Low serials use a threshold of 100 or below.
+              </li>
+
+              <li>
+                High numeric serials use the final 100 positions
+                of the theoretical numeric range.
+              </li>
+
+              <li>
+                Birthday matches require valid calendar dates
+                between 1800 and 2099.
+              </li>
+            </ul>
+
+            <div class="notice">
+              Low and high thresholds are descriptive conventions
+              used by this website, not formal grading guarantees.
+            </div>
+
+          </aside>
+
+        </div>
+      </section>
+
+      <!-- Value and sources -->
+
+      <section class="section section-alternate">
+        <div class="container information-grid">
+
+          <article class="information-content">
+
+            <h2>Are Fancy Serial Numbers Worth More?</h2>
+
+            <p>
+              An interesting serial number can increase collector
+              interest, but it does not automatically make a
+              banknote valuable.
+            </p>
+
+            <p>
+              Condition, denomination, series, historical significance,
+              actual production rarity and collector demand can all
+              influence a banknote's market value.
+            </p>
+
+            <p>
+              A mathematical pattern should be treated as a starting
+              point for further research rather than an appraisal.
+            </p>
+
+          </article>
+
+          <aside class="information-card">
+
+            <h3>References & Further Reading</h3>
+
+            <ul class="source-links">
+
+              <li>
+                <a
+                  href="https://www.pmgnotes.com/news/article/5901/Fancy-Serial-Numbers-On-Currency/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  PMG – Fancy Serial Numbers on Currency ↗
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="https://www.bep.gov/currency/serial-numbers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  BEP – Serial Number Information ↗
+                </a>
+              </li>
+
+              <li>
+                <a
+                  href="https://www.uscurrency.gov/denominations/bank-note-identifiers"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  US Currency Education Program ↗
+                </a>
+              </li>
+
+            </ul>
+
+            <p>
+              NoteFolio uses independent mathematical rules and does
+              not assign official collector grading labels.
+            </p>
+
+          </aside>
+
+        </div>
+      </section>
+
+      <!-- Related tools -->
+
+      <section class="section">
+        <div class="container">
+
+          <div class="section-heading">
+
+            <h2>Explore More Banknote Tools</h2>
+
+            <p>
+              Continue researching your banknotes with other
+              NoteFolio utilities.
+            </p>
+
+          </div>
+
+          <div class="tools-grid">
+
+            {
+              relatedTools.map((tool) => (
+                <a href={tool.href} class="tool-card">
+
+                  <div class="tool-card-top">
+                    <span class="tool-icon" aria-hidden="true">
+                      {tool.icon}
+                    </span>
+                  </div>
+
+                  <h3>{tool.name}</h3>
+                  <p>{tool.description}</p>
+
+                  <span class="tool-link">
+                    Open Tool <span aria-hidden="true">→</span>
+                  </span>
+
+                </a>
+              ))
+            }
+
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Frequently asked questions -->
+
+      <section class="section section-alternate">
+        <div class="container faq-container">
+
+          <div class="section-heading">
+            <h2>Frequently Asked Questions</h2>
+          </div>
+
+          <div class="faq-list">
+
+            {
+              faqs.map((faq) => (
+                <details class="faq-item">
+                  <summary>{faq.question}</summary>
+                  <p>{faq.answer}</p>
+                </details>
+              ))
+            }
+
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+
+    <Footer />
+
+    <!-- Serial number analysis engine -->
+
+    <script>
+      import { analyzeSerialPatterns } from "../lib/serial-patterns";
+
+      type PatternMatch = {
+        name: string;
+        description: string;
+      };
+
+      type ParsedSerial = {
+        digits: string;
+        prefix: string;
+        suffix: string;
+        normalized: string;
+        isStar: boolean;
+      };
+
+      type SerialAnalysis = {
+        serial: ParsedSerial;
+        patterns: PatternMatch[];
+        uniqueDigits: number;
+      };
+
+      type SerialFormat = "usd" | "numeric";
+
+
+      // DOM elements
+
+      const form = document.querySelector<HTMLFormElement>(
+        "#serial-checker-form"
+      )!;
+
+      const serialInput = document.querySelector<HTMLInputElement>(
+        "#serial-number"
+      )!;
+
+      const formatInput = document.querySelector<HTMLSelectElement>(
+        "#serial-format"
+      )!;
+
+      const serialHint = document.querySelector<HTMLElement>(
+        "#serial-hint"
+      )!;
+
+      const resultPanel = document.querySelector<HTMLElement>(
+        "#analysis-result"
+      )!;
+
+      const resultTitle = document.querySelector<HTMLElement>(
+        "#result-title"
+      )!;
+
+      const resultSummary = document.querySelector<HTMLElement>(
+        "#result-summary"
+      )!;
+
+      const resultPatterns = document.querySelector<HTMLElement>(
+        "#result-patterns"
+      )!;
+
+
+      // Normalize and validate serial number
+
+      function parseSerial(
+        input: string,
+        format: SerialFormat
+      ): ParsedSerial {
+
+        const normalized = input
+          .trim()
+          .toUpperCase()
+          .replace(/\s+/g, "")
+          .replace(/[★☆]/g, "*");
+
+        if (format === "numeric") {
+
+          if (!/^\d{4,12}$/.test(normalized)) {
+            throw new Error(
+              "Enter a numeric serial containing 4 to 12 digits."
+            );
+          }
+
+          if (/^0+$/.test(normalized)) {
+            throw new Error(
+              "An all-zero serial is not supported."
+            );
+          }
+
+          return {
+            digits: normalized,
+            prefix: "",
+            suffix: "",
+            normalized,
+            isStar: false
+          };
+        }
+
+        const fullMatch = normalized.match(
+          /^([A-Z]{1,2})(\d{8})([A-Z*])$/
+        );
+
+        const digitsOnly = /^\d{8}$/.test(normalized);
+
+        if (!fullMatch && !digitsOnly) {
+
+          throw new Error(
+            "Enter exactly eight digits, or a full US-style serial such as B12344321A."
+          );
+        }
+
+        const digits = fullMatch
+          ? fullMatch[2]
+          : normalized;
+
+        if (/^0+$/.test(digits)) {
+          throw new Error(
+            "An all-zero serial is not supported."
+          );
+        }
+
+        return {
+          digits,
+          prefix: fullMatch ? fullMatch[1] : "",
+          suffix: fullMatch ? fullMatch[3] : "",
+          normalized,
+          isStar: normalized.endsWith("*")
+        };
+      }
+
+
+      // Calendar date validation
+
+      function isValidDate(
+        year: number,
+        month: number,
+        day: number
+      ): boolean {
+
+        if (
+          year < 1800 ||
+          year > 2099 ||
+          month < 1 ||
+          month > 12 ||
+          day < 1 ||
+          day > 31
+        ) {
+          return false;
+        }
+
+        const date = new Date(
+          Date.UTC(year, month - 1, day)
+        );
+
+        return (
+          date.getUTCFullYear() === year &&
+          date.getUTCMonth() === month - 1 &&
+          date.getUTCDate() === day
+        );
+      }
+
+
+      // Birthday patterns
+
+      function findBirthdayPatterns(
+        serial: string
+      ): string[] {
+
+        if (serial.length !== 8) {
+          return [];
+        }
+
+        const matches: string[] = [];
+
+        const candidates = [
+          {
+            format: "MMDDYYYY",
+            month: Number(serial.slice(0, 2)),
+            day: Number(serial.slice(2, 4)),
+            year: Number(serial.slice(4, 8))
+          },
+          {
+            format: "DDMMYYYY",
+            day: Number(serial.slice(0, 2)),
+            month: Number(serial.slice(2, 4)),
+            year: Number(serial.slice(4, 8))
+          },
+          {
+            format: "YYYYMMDD",
+            year: Number(serial.slice(0, 4)),
+            month: Number(serial.slice(4, 6)),
+            day: Number(serial.slice(6, 8))
+          }
+        ];
+
+        candidates.forEach((candidate) => {
+
+          if (
+            isValidDate(
+              candidate.year,
+              candidate.month,
+              candidate.day
+            )
+          ) {
+
+            const date = [
+              candidate.year,
+              String(candidate.month).padStart(2, "0"),
+              String(candidate.day).padStart(2, "0")
+            ].join("-");
+
+            matches.push(
+              `${date} (${candidate.format})`
+            );
+
+          }
+
+        });
+
+        return matches;
+      }
+
+
+      // Rotator pattern
+
+      function isRotator(serial: string): boolean {
+
+        const rotationMap: Record<string, string> = {
+          "0": "0",
+          "1": "1",
+          "6": "9",
+          "8": "8",
+          "9": "6"
+        };
+
+        if (!/^[01689]+$/.test(serial)) {
+          return false;
+        }
+
+        const rotated = [...serial]
+          .reverse()
+          .map((digit) => rotationMap[digit])
+          .join("");
+
+        return rotated === serial;
+      }
+
+
+      // Main analysis engine
+
+      function analyzeSerial(
+        input: string,
+        format: SerialFormat
+      ): SerialAnalysis {
+
+        const serial = parseSerial(input, format);
+
+        const digits = serial.digits;
+
+        const uniqueDigits = new Set(digits).size;
+
+        const numericValue = Number(digits);
+
+        const patterns: PatternMatch[] = [];
+
+        function addPattern(
+          name: string,
+          description: string
+        ) {
+          patterns.push({ name, description });
+        }
+
+
+        const patternCopy: Record<string, [string, string]> = {
+          solid: ["Solid Serial Number", "Every digit in the serial is identical."],
+          radar: ["Radar Serial Number", "The digits read identically forwards and backwards."],
+          repeater: ["Repeater Serial Number", "A shorter digit sequence repeats throughout the serial."],
+          "super-repeater": ["Super Repeater (Two-Digit)", "A two-digit sequence repeats throughout the serial."],
+          ascending: ["Ascending Ladder", "The serial contains consecutive ascending digits."],
+          descending: ["Descending Ladder", "The serial contains consecutive descending digits."],
+          binary: ["Binary Digit Pattern", "The serial contains only zeros and ones."],
+          "two-digit": ["Two-Digit Pattern", "Exactly two distinct digits appear throughout the serial."],
+          low: ["Low Serial Number", `The numeric serial value is ${numericValue}, within the website's 1–100 threshold.`],
+          high: ["High Numeric Serial", "The serial is within the final 100 theoretical numeric positions. Actual currency production limits may differ."],
+        };
+
+        for (const id of analyzeSerialPatterns(digits)) {
+          if (id === "birthday") continue;
+          const copy = patternCopy[id];
+          if (copy) addPattern(copy[0], copy[1]);
+        }
+
+
+        // Million serial
+
+        if (
+          digits.length === 8 &&
+          numericValue >= 1000000 &&
+          numericValue % 1000000 === 0
+        ) {
+
+          addPattern(
+            "Million Serial Number",
+            "The numeric serial is an exact multiple of one million."
+          );
+
+        }
+
+
+        // Rotator
+
+        if (
+          uniqueDigits > 1 &&
+          isRotator(digits)
+        ) {
+
+          addPattern(
+            "Rotator Candidate",
+            "The digits may read identically after a 180-degree rotation, depending on their printed font."
+          );
+
+        }
+
+
+        // Birthday check
+
+        const birthdays = findBirthdayPatterns(digits);
+
+        if (birthdays.length > 0) {
+
+          addPattern(
+            "Birthday Serial Candidate",
+            `Possible calendar dates: ${birthdays.join("; ")}.`
+          );
+
+        }
+
+        return {
+          serial,
+          patterns,
+          uniqueDigits
+        };
+
+      }
+
+
+      // Render analysis without injecting user-controlled HTML
+
+      function displayResults(analysis: SerialAnalysis) {
+
+        resultPanel.hidden = false;
+
+        resultPanel.className = "result-panel";
+
+        resultPatterns.replaceChildren();
+
+        const count = analysis.patterns.length;
+
+        resultTitle.textContent = count > 0
+          ? `${count} Pattern${count === 1 ? "" : "s"} Detected`
+          : "No Supported Fancy Pattern Detected";
+
+        let summary =
+          `Serial: ${analysis.serial.digits} · ` +
+          `${analysis.uniqueDigits} unique digit(s).`;
+
+        if (analysis.serial.isStar) {
+          summary += " A star suffix was also detected.";
+        }
+
+        resultSummary.textContent = summary;
+
+        if (count > 0) {
+
+          const list = document.createElement("ul");
+
+          list.className = "source-links";
+
+          for (const pattern of analysis.patterns) {
+
+            const item = document.createElement("li");
+
+            const heading = document.createElement("strong");
+
+            heading.textContent = `${pattern.name}: `;
+
+            item.append(
+              heading,
+              document.createTextNode(pattern.description)
+            );
+
+            list.appendChild(item);
+
+          }
+
+          resultPatterns.appendChild(list);
+
+        } else {
+
+          const message = document.createElement("p");
+
+          message.textContent =
+            "This does not mean the banknote has no collectible interest.";
+
+          resultPatterns.appendChild(message);
+
+        }
+
+      }
+
+
+      // Error handling
+
+      function displayError(message: string) {
+
+        resultPanel.hidden = false;
+
+        resultPanel.className =
+          "result-panel result-error";
+
+        resultTitle.textContent = "Invalid Serial Number";
+
+        resultSummary.textContent = message;
+
+        resultPatterns.replaceChildren();
+
+      }
+
+
+      // Run analysis
+
+      function runAnalysis() {
+
+        try {
+
+          const result = analyzeSerial(
+            serialInput.value,
+            formatInput.value as SerialFormat
+          );
+
+          displayResults(result);
+
+        } catch (error) {
+
+          displayError(
+            error instanceof Error
+              ? error.message
+              : "Unable to analyze the serial number."
+          );
+
+        }
+      }
+
+
+      // Main form submission
+
+      form.addEventListener("submit", (event) => {
+
+        event.preventDefault();
+
+        runAnalysis();
+
+      });
+
+
+      // Reset functionality
+
+      form.addEventListener("reset", () => {
+
+        resultPanel.hidden = true;
+
+        resultPatterns.replaceChildren();
+
+        resultTitle.textContent = "";
+
+        resultSummary.textContent = "";
+
+        setTimeout(updateFormatHint, 0);
+
+      });
+
+
+      // Update input instructions
+
+      function updateFormatHint() {
+
+        if (formatInput.value === "numeric") {
+
+          serialInput.placeholder = "001234567";
+
+          serialInput.maxLength = 12;
+
+          serialHint.textContent =
+            "Enter 4 to 12 numeric digits, preserving leading zeros.";
+
+        } else {
+
+          serialInput.placeholder = "B12344321A";
+
+          serialInput.maxLength = 24;
+
+          serialHint.textContent =
+            "Enter eight digits or the complete US serial, including prefix, suffix and any star symbol.";
+
+        }
+
+      }
+
+      formatInput.addEventListener(
+        "change",
+        updateFormatHint
+      );
+
+
+      // Interactive examples
+
+      document
+        .querySelectorAll<HTMLAnchorElement>(
+          ".example-trigger"
+        )
+        .forEach((example) => {
+
+          example.addEventListener("click", (event) => {
+
+            event.preventDefault();
+
+            serialInput.value =
+              example.dataset.example || "";
+
+            formatInput.value = "usd";
+
+            updateFormatHint();
+
+            runAnalysis();
+
+            form.scrollIntoView({
+              behavior: window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+              ).matches ? "auto" : "smooth",
+              block: "center"
+            });
+
+          });
+
+        });
+
+
+      // Read serial number passed from the homepage
+
+      const parameters = new URLSearchParams(
+        window.location.search
+      );
+
+      const initialSerial = parameters.get("serial");
+
+      if (initialSerial) {
+
+        serialInput.value = initialSerial.slice(0, 24);
+
+        runAnalysis();
+
+      }
+
+    </script>
+
+  <script>
+    import "../animations.js";
+  </script>
+  </body>
+</html>

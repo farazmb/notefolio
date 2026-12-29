@@ -1,0 +1,2359 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+/* =========================================================
+   NOTEFOLIO — INTERNATIONAL BANKNOTE SERIAL LOOKUP
+   ========================================================= */
+
+const title =
+  "International Banknote Serial Number Lookup";
+
+const description =
+  "Review serial formats and identifiers for nine currencies, including US dollars, British pounds, euros and Australian dollars.";
+
+const canonical = Astro.site
+  ? new URL("/money-serial-number-lookup/", Astro.site).href
+  : undefined;
+
+
+/* =========================================================
+   1. OFFICIAL DATA SOURCES
+   ========================================================= */
+
+const sources = {
+  USD: "https://www.bep.gov/currency/serial-numbers",
+
+  GBP: "https://www.bankofengland.co.uk/explainers/how-much-is-a-banknote-worth",
+
+  EUR: "https://www.ecb.europa.eu/euro/banknotes/current/design/html/index.en.html",
+
+  CAD: "https://www.bankofcanada.ca/banknotes/",
+
+  AUD: "https://www.banknotes.rba.gov.au/resources/for-collectors/serial-numbers/",
+
+  NZD: "https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/banknotes-in-circulation/banknote-series-7-serial-numbers",
+
+  NZD6: "https://www.rbnz.govt.nz/money-and-cash/banknotes-and-coins/banknotes-in-circulation/banknote-series-6-serial-numbers",
+
+  INR: "https://rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3158",
+
+  JPY: "https://www.npb.go.jp/en/products/intro/faq.html",
+
+  SGD: "https://www.mas.gov.sg/currency/circulation-currency/circulation-currency-notes"
+};
+
+
+/* =========================================================
+   2. SUPPORTED INTERNATIONAL CURRENCIES
+   ========================================================= */
+
+const currencies = [
+  {
+    code: "USD",
+    name: "US Dollar",
+    region: "United States",
+    issuer: "Federal Reserve",
+    symbol: "$",
+    denominations: [1, 2, 5, 10, 20, 50, 100],
+    example: "MB12345678A",
+    format: "1–2 letters + 8 digits + letter or star",
+    source: sources.USD,
+    scope: "Federal Reserve notes",
+    capabilities: "District, series prefix, block suffix and star status"
+  },
+  {
+    code: "GBP",
+    name: "British Pound",
+    region: "United Kingdom",
+    issuer: "Bank of England",
+    symbol: "£",
+    denominations: [5, 10, 20, 50],
+    example: "AA01123456",
+    format: "2 letters + 2 cypher digits + 6 digits",
+    source: sources.GBP,
+    scope: "Common Bank of England note format",
+    capabilities: "Cypher and sheet-related serial number"
+  },
+  {
+    code: "EUR",
+    name: "Euro",
+    region: "Euro Area",
+    issuer: "Eurosystem",
+    symbol: "€",
+    denominations: [5, 10, 20, 50, 100, 200, 500],
+    example: "U12345678901",
+    format: "1 letter + 11 digits or 2 letters + 10 digits",
+    source: sources.EUR,
+    scope: "First series and Europa series",
+    capabilities: "Series format, commissioning country or printing facility"
+  },
+  {
+    code: "CAD",
+    name: "Canadian Dollar",
+    region: "Canada",
+    issuer: "Bank of Canada",
+    symbol: "$",
+    denominations: [5, 10, 20, 50, 100],
+    example: "ABC1234567",
+    format: "Common modern format: 3 letters + 7 digits",
+    source: sources.CAD,
+    scope: "Common modern Canadian format",
+    capabilities: "Prefix and numeric serial extraction"
+  },
+  {
+    code: "AUD",
+    name: "Australian Dollar",
+    region: "Australia",
+    issuer: "Reserve Bank of Australia",
+    symbol: "$",
+    denominations: [5, 10, 20, 50, 100],
+    example: "AA230123456",
+    format: "2 letters + 2 year digits + 6–7 digits",
+    source: sources.AUD,
+    scope: "Year-dated numbering system from 1993",
+    capabilities: "Manufacturing year and available range references"
+  },
+  {
+    code: "NZD",
+    name: "New Zealand Dollar",
+    region: "New Zealand",
+    issuer: "Reserve Bank of New Zealand",
+    symbol: "$",
+    denominations: [5, 10, 20, 50, 100],
+    example: "AA18123456",
+    format: "2 letters + 2 year digits + 6 digits",
+    source: sources.NZD,
+    scope: "Series 6 and Series 7",
+    capabilities: "Year, prefix, production range references and signature"
+  },
+  {
+    code: "INR",
+    name: "Indian Rupee",
+    region: "India",
+    issuer: "Reserve Bank of India",
+    symbol: "₹",
+    denominations: [10, 20, 50, 100, 200, 500, 2000],
+    example: "1AB*123456",
+    format: "3-character prefix + optional star + 6 digits",
+    source: sources.INR,
+    scope: "Common Indian banknote numbering format",
+    capabilities: "Prefix, serial and replacement star identification"
+  },
+  {
+    code: "JPY",
+    name: "Japanese Yen",
+    region: "Japan",
+    issuer: "Bank of Japan",
+    symbol: "¥",
+    denominations: [1000, 2000, 5000, 10000],
+    example: "AB123456CD",
+    format: "Letter prefix + 6 digits + letter suffix",
+    source: sources.JPY,
+    scope: "Supported modern and earlier alphanumeric formats",
+    capabilities: "Prefix, suffix and numeric range analysis"
+  },
+  {
+    code: "SGD",
+    name: "Singapore Dollar",
+    region: "Singapore",
+    issuer: "Monetary Authority of Singapore",
+    symbol: "$",
+    denominations: [2, 5, 10, 50, 100, 1000, 10000],
+    example: "1AB123456",
+    format: "Printed alphanumeric identifier",
+    source: sources.SGD,
+    scope: "General identifier extraction",
+    capabilities: "Numeric extraction and documented special-prefix references"
+  }
+];
+
+
+/* =========================================================
+   3. US FEDERAL RESERVE DISTRICTS
+   ========================================================= */
+
+const federalReserveBanks = {
+  A: { number: 1, name: "Boston" },
+  B: { number: 2, name: "New York" },
+  C: { number: 3, name: "Philadelphia" },
+  D: { number: 4, name: "Cleveland" },
+  E: { number: 5, name: "Richmond" },
+  F: { number: 6, name: "Atlanta" },
+  G: { number: 7, name: "Chicago" },
+  H: { number: 8, name: "St. Louis" },
+  I: { number: 9, name: "Minneapolis" },
+  J: { number: 10, name: "Kansas City" },
+  K: { number: 11, name: "Dallas" },
+  L: { number: 12, name: "San Francisco" }
+};
+
+const usSeriesCodes = {
+  A: "1996",
+  B: "1999",
+  C: "2001",
+  D: "2003",
+  E: "2004",
+  F: "2003A",
+  G: "2004A",
+  H: "2006",
+  I: "2006",
+  J: "2009",
+  K: "2006A",
+  L: "2009A",
+  M: "2013",
+  N: "2017",
+  P: "2017A",
+  Q: "2021",
+  R: "2025"
+};
+
+const usSeriesDenominations = {
+  A: [20, 50, 100],
+  B: [5, 10, 20, 100],
+  C: [5, 10, 20, 50, 100],
+  D: [10, 100],
+  E: [20, 50],
+  F: [5, 100],
+  G: [10, 20, 50],
+  H: [5, 100],
+  I: [5, 10, 20, 50],
+  J: [10, 20, 50, 100],
+  K: [100],
+  L: [100],
+  M: [5, 10, 20, 50, 100],
+  N: [10, 20],
+  P: [5, 10, 20, 50, 100],
+  Q: [5, 10, 20, 50, 100],
+  R: [5, 10, 20, 100]
+};
+
+
+/* =========================================================
+   4. EURO FIRST SERIES COUNTRY CODES
+   ========================================================= */
+
+const euroCountryCodes = {
+  Z: "Belgium",
+  X: "Germany",
+  D: "Estonia",
+  T: "Ireland",
+  Y: "Greece",
+  V: "Spain",
+  U: "France",
+  S: "Italy",
+  G: "Cyprus",
+  C: "Latvia",
+  B: "Lithuania",
+  F: "Malta",
+  P: "Netherlands",
+  N: "Austria",
+  M: "Portugal",
+  H: "Slovenia",
+  E: "Slovakia",
+  L: "Finland"
+};
+
+
+/* =========================================================
+   5. EUROPA SERIES PRINTING FACILITIES
+   ========================================================= */
+
+const euroPrintingCodes = {
+  Z: "National Bank of Belgium",
+  Y: "Bank of Greece",
+  X: "Giesecke & Devrient — Munich",
+  W: "Giesecke & Devrient — Leipzig",
+  V: "IMBISA — Spain",
+  U: "Banque de France",
+  T: "Central Bank of Ireland",
+  S: "Banca d'Italia",
+  R: "Bundesdruckerei — Germany",
+  P: "Joh. Enschedé Security Printing",
+  N: "Oesterreichische Banknoten und Sicherheitsdruck",
+  M: "Valora — Portugal",
+  L: "Not assigned in ECB reference",
+  K: "Not assigned in ECB reference",
+  J: "De La Rue — Gateshead",
+  H: "De La Rue — Loughton",
+  G: "Not assigned in ECB reference",
+  F: "Oberthur Fiduciaire — Sofia",
+  E: "Oberthur Fiduciaire — Chantepie",
+  D: "Polska Wytwórnia Papierów Wartościowych",
+  C: "Not assigned in ECB reference",
+  B: "Not assigned in ECB reference",
+  A: "Not assigned in ECB reference"
+};
+
+
+/* =========================================================
+   6. NEW ZEALAND PRODUCTION RANGE DATA
+
+   Tuple:
+   Series, Year, Denomination, PrefixStart, PrefixEnd,
+   NumericStart, NumericEnd, Signature
+   ========================================================= */
+
+type NZRange = [
+  number,
+  number,
+  number,
+  string,
+  string,
+  string,
+  string,
+  string
+];
+
+const nzRanges: NZRange[] = [
+
+  // Series 6 — 1999
+
+  [6, 1999, 5, "AA", "DA", "430001", "999999", "Brash"],
+  [6, 1999, 10, "AA", "DA", "444001", "999999", "Brash"],
+  [6, 1999, 20, "AA", "DA", "050001", "999999", "Brash"],
+  [6, 1999, 20, "DB", "GB", "104001", "999999", "Brash"],
+  [6, 1999, 50, "AA", "DA", "571501", "999999", "Brash"],
+  [6, 1999, 100, "AA", "CB", "456001", "999999", "Brash"],
+
+  // Series 6 — 2002
+
+  [6, 2002, 10, "AA", "DA", "000001", "165000", "Brash"],
+  [6, 2002, 20, "AA", "DA", "000001", "679000", "Brash"],
+
+  // Series 6 — 2003
+
+  [6, 2003, 5, "AA", "DA", "000001", "056500", "Bollard"],
+
+  // Series 6 — 2004
+
+  [6, 2004, 5, "AA", "DA", "100001", "376000", "Bollard"],
+  [6, 2004, 10, "AA", "DA", "102001", "180000", "Bollard"],
+  [6, 2004, 20, "AA", "DA", "111001", "520000", "Bollard"],
+  [6, 2004, 50, "AA", "DA", "105001", "170000", "Bollard"],
+
+  // Series 6 — 2005
+
+  [6, 2005, 100, "AA", "CB", "104501", "190000", "Bollard"],
+  [6, 2005, 50, "AA", "DA", "100001", "260000", "Bollard"],
+  [6, 2005, 20, "AA", "DA", "100001", "522500", "Bollard"],
+  [6, 2005, 10, "AA", "DA", "121001", "220000", "Bollard"],
+  [6, 2005, 5, "AA", "DA", "106501", "320000", "Bollard"],
+
+  // Series 6 — 2006
+
+  [6, 2006, 100, "AA", "CB", "108901", "460000", "Bollard"],
+  [6, 2006, 20, "AA", "DA", "100001", "999999", "Bollard"],
+  [6, 2006, 20, "DB", "GB", "110001", "200000", "Bollard"],
+  [6, 2006, 5, "AA", "DA", "100001", "484500", "Bollard"],
+  [6, 2006, 10, "AA", "DA", "100501", "490000", "Bollard"],
+
+  // Series 6 — 2007
+
+  [6, 2007, 50, "AA", "DA", "103001", "475000", "Bollard"],
+  [6, 2007, 10, "AA", "DA", "118001", "460000", "Bollard"],
+
+  // Series 6 — 2008
+
+  [6, 2008, 100, "AA", "DA", "100001", "340000", "Bollard"],
+  [6, 2008, 20, "AA", "DA", "123001", "660000", "Bollard"],
+
+  // Series 6 — 2009
+
+  [6, 2009, 5, "AA", "DA", "107501", "390000", "Bollard"],
+
+  // Series 6 — 2012
+
+  [6, 2012, 50, "AA", "DA", "106501", "330000", "Bollard"],
+
+  // Series 6 — 2013
+
+  [6, 2013, 20, "AA", "DA", "117001", "400000", "Wheeler"],
+  [6, 2013, 10, "AA", "DA", "115501", "400000", "Wheeler"],
+
+  // Series 6 — 2014
+
+  [6, 2014, 5, "AA", "DA", "114001", "400000", "Wheeler"],
+  [6, 2014, 50, "AA", "DA", "135501", "700000", "Wheeler"],
+  [6, 2014, 20, "AA", "DA", "127501", "400000", "Wheeler"],
+
+  // Series 7 — 2015
+
+  [7, 2015, 5, "AA", "AA", "002001", "999999", "Graeme Wheeler"],
+  [7, 2015, 5, "AB", "BP", "000001", "750999", "Graeme Wheeler"],
+  [7, 2015, 10, "AA", "AA", "002001", "999999", "Graeme Wheeler"],
+  [7, 2015, 10, "AB", "BP", "000001", "669999", "Graeme Wheeler"],
+
+  // Series 7 — 2016
+
+  [7, 2016, 20, "AA", "AA", "002001", "999999", "Graeme Wheeler"],
+  [7, 2016, 20, "AC", "DP", "000001", "466999", "Graeme Wheeler"],
+
+  [7, 2016, 50, "AA", "AA", "002001", "999999", "Graeme Wheeler"],
+  [7, 2016, 50, "AC", "CN", "000001", "044999", "Graeme Wheeler"],
+
+  [7, 2016, 100, "AA", "AA", "002001", "999999", "Graeme Wheeler"],
+  [7, 2016, 100, "AF", "BK", "000001", "663999", "Graeme Wheeler"],
+
+  // Series 7 — 2018
+
+  [7, 2018, 5, "AA", "AW", "000001", "890799", "Adrian Orr"],
+  [7, 2018, 20, "AA", "BH", "000001", "782998", "Grant Spencer"],
+  [7, 2018, 50, "AA", "BU", "000001", "008999", "Adrian Orr"],
+  [7, 2018, 100, "AA", "AL", "000001", "479999", "Adrian Orr"],
+
+  // Series 7 — 2021 and 2022
+
+  [7, 2021, 50, "AA", "BJ", "000001", "233999", "Adrian Orr"],
+  [7, 2022, 50, "AA", "AY", "000001", "017999", "Adrian Orr"]
+];
+
+
+/* =========================================================
+   7. AUSTRALIAN PRODUCTION DATA — VERIFIED SAMPLE
+
+   Year, Denomination, PrefixStart, PrefixEnd,
+   NumericStart, NumericEnd, Signatures
+
+   Additional historical data will be added to aud-data.json.
+   ========================================================= */
+
+type AUDRange = [
+  number,
+  number,
+  string,
+  string,
+  string,
+  string,
+  string
+];
+
+const auRanges: AUDRange[] = [
+  [2023, 50, "AA", "EA", "0000001", "1433185", "Lowe/Kennedy"],
+  [2023, 50, "AA", "EA", "1435000", "2510872", "Bullock/Kennedy"],
+  [2023, 100, "AA", "EA", "0000001", "1447328", "Lowe/Kennedy"]
+];
+
+
+/* =========================================================
+   8. SINGAPORE DOCUMENTED SPECIAL PREFIXES
+   ========================================================= */
+
+const singaporeSpecialPrefixes = {
+  MAS: "Documented on the inaugural MAS $10 polymer commemorative note.",
+  CIA: "Documented on the Brunei–Singapore currency agreement commemorative notes."
+};
+
+
+/* =========================================================
+   9. PAGE DATA
+   ========================================================= */
+
+const lookupData = {
+  currencies,
+  federalReserveBanks,
+  usSeriesCodes,
+  usSeriesDenominations,
+  euroCountryCodes,
+  euroPrintingCodes,
+  nzRanges,
+  auRanges,
+  singaporeSpecialPrefixes,
+  sources
+};
+
+const indexedRangeCount = nzRanges.length + auRanges.length;
+
+const relatedTools = [
+  {
+    name: "Fancy Serial Number Checker",
+    description: "Discover interesting mathematical serial number patterns.",
+    href: "/fancy-serial-number-checker/",
+    icon: "✳"
+  },
+  {
+    name: "Star Note Lookup",
+    description: "Research replacement banknotes and star identifiers.",
+    href: "/star-note-lookup/",
+    icon: "☆"
+  },
+  {
+    name: "Banknote Print Run Lookup",
+    description: "Explore banknote production ranges and records.",
+    href: "/banknote-print-run-lookup/",
+    icon: "▥"
+  },
+  {
+    name: "Bulk Serial Number Checker",
+    description: "Analyze multiple serial numbers in one session.",
+    href: "/bulk-serial-number-checker/",
+    icon: "▤"
+  },
+  {
+    name: "Banknote Collection Tracker",
+    description: "Organize banknotes from different countries.",
+    href: "/banknote-collection-manager/",
+    icon: "▱"
+  },
+  {
+    name: "1976 $2 Bill Value Checker",
+    description: "Research a Series 1976 U.S. note's serial format and Federal Reserve district.",
+    href: "/1976-two-dollar-bill-value/",
+    icon: "$"
+  }
+];
+
+const faqs = [
+  {
+    question: "Can I look up a serial number from any country?",
+    answer: "NoteFolio currently supports nine major currencies. Available decoding features differ according to each country's numbering system and published data."
+  },
+  {
+    question: "What does a euro serial number tell me?",
+    answer: "On first-series euro notes, the initial letter identifies the responsible commissioning central bank. On Europa-series notes, the first letter identifies a printing facility."
+  },
+  {
+    question: "How do I find the year of an Australian banknote?",
+    answer: "In the Australian year-dated numbering system introduced in 1993, the first two numerical characters identify the manufacturing year."
+  },
+  {
+    question: "Can I check British pound serial numbers?",
+    answer: "Yes. The checker interprets the commonly used Bank of England cypher and subsequent six-digit serial. Scottish and Northern Irish banknotes use different issuing arrangements."
+  },
+  {
+    question: "Do Indian rupee notes have star serial numbers?",
+    answer: "Yes. India's star replacement notes contain a star between the prefix and numeric serial."
+  },
+  {
+    question: "Are banknote production records complete?",
+    answer: "Not necessarily. Public records and historical archives differ between issuing authorities. NoteFolio identifies the coverage available for each lookup."
+  },
+  {
+    question: "Can I identify a fake banknote from its serial number?",
+    answer: "No. A serial that follows a known mathematical or structural format does not prove that a physical banknote is authentic."
+  }
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "International Banknote Serial Number Lookup",
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  isAccessibleForFree: true,
+  ...(canonical ? { url: canonical } : {}),
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD"
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <Breadcrumbs
+      items={[{ name: "Home", href: "/" }, { name: title }]}
+      showNavigation={false}
+    />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to content
+  </a>
+
+  <Header />
+
+  <main id="main-content">
+
+    <!-- Lookup tool -->
+
+    <section class="section">
+      <div class="container">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/#tools">Tools</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Money Serial Number Lookup</span>
+        </nav>
+
+        <div class="page-heading">
+
+          <h1>Banknote Serial Number Lookup</h1>
+
+          <p>
+            Identify and interpret banknote serial numbers across
+            nine major international currencies. Discover prefixes,
+            manufacturing years, issuing districts, printing
+            facilities and available production records.
+          </p>
+
+        </div>
+
+        <div class="tool-layout">
+
+          <section class="panel">
+
+            <h2>Identify Your Banknote</h2>
+
+            <form
+              id="lookup-form"
+              data-lookup={JSON.stringify(lookupData)}
+            >
+
+              <div class="form-row">
+
+                <div class="form-group">
+
+                  <label for="currency">
+                    Currency
+                  </label>
+
+                  <select id="currency" name="currency">
+                    {
+                      currencies.map((currency) => (
+                        <option value={currency.code}>
+                          {currency.code} — {currency.name}
+                        </option>
+                      ))
+                    }
+                  </select>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="denomination">
+                    Denomination
+                  </label>
+
+                  <select id="denomination" name="denomination">
+                    <option value="">Not sure</option>
+                    {
+                      currencies[0].denominations.map((value) => (
+                        <option value={value}>
+                          ${value}
+                        </option>
+                      ))
+                    }
+                  </select>
+
+                </div>
+
+              </div>
+
+              <div class="form-group">
+
+                <label for="serial">
+                  Full banknote serial number
+                </label>
+
+                <input
+                  type="text"
+                  id="serial"
+                  name="serial"
+                  class="serial-input"
+                  placeholder="MB12345678A"
+                  autocomplete="off"
+                  spellcheck="false"
+                  autocapitalize="characters"
+                  maxlength="24"
+                  aria-describedby="format-hint"
+                  required
+                />
+
+                <span class="form-hint" id="format-hint">
+                  1–2 letters + 8 digits + letter or star.
+                </span>
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Lookup Banknote →
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Clear
+                </button>
+
+              </div>
+
+            </form>
+
+            <noscript>
+              <p class="notice">
+                Enable JavaScript to run the local lookup tool.
+              </p>
+            </noscript>
+
+            <div
+              id="lookup-result"
+              class="result-panel"
+              role="region"
+              aria-label="Banknote lookup results"
+              aria-live="polite"
+              hidden
+            >
+
+              <h2 id="result-heading"></h2>
+
+              <p id="result-status"></p>
+
+              <ul
+                id="result-fields"
+                class="source-links"
+              ></ul>
+
+              <div
+                id="result-ranges"
+                class="table-wrapper"
+                hidden
+              ></div>
+
+              <p
+                id="result-note"
+                class="form-hint"
+              ></p>
+
+              <ul class="source-links">
+                <li>
+                  <a
+                    href="/fancy-serial-number-checker/"
+                    id="pattern-link"
+                  >
+                    Analyze numeric serial patterns →
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href={sources.USD}
+                    id="result-source"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    View official currency reference ↗
+                  </a>
+                </li>
+              </ul>
+
+            </div>
+
+          </section>
+
+          <aside class="panel">
+
+            <h2>Currency Information</h2>
+
+            <ul class="source-links">
+
+              <li>
+                <strong>Currency:</strong>
+                <span id="info-name">US Dollar</span>
+              </li>
+
+              <li>
+                <strong>Region:</strong>
+                <span id="info-region">United States</span>
+              </li>
+
+              <li>
+                <strong>Issuing authority:</strong>
+                <span id="info-issuer">Federal Reserve</span>
+              </li>
+
+              <li>
+                <strong>Supported format:</strong>
+                <span id="info-format">{currencies[0].format}</span>
+              </li>
+
+              <li>
+                <strong>Coverage:</strong>
+                <span id="info-scope">{currencies[0].scope}</span>
+              </li>
+
+              <li>
+                <strong>Available information:</strong>
+                <span id="info-capabilities">
+                  {currencies[0].capabilities}
+                </span>
+              </li>
+
+            </ul>
+
+            <button
+              id="try-example"
+              type="button"
+              class="button button-outline button-full"
+            >
+              Try Example Serial
+            </button>
+
+          </aside>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Supported currency directory -->
+
+    <section class="section section-alternate">
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Supported World Currencies</h2>
+
+          <p>
+            Select a currency to explore its banknote
+            identification system.
+          </p>
+
+        </div>
+
+        <div class="tools-grid">
+
+          {
+            currencies.map((currency) => (
+              <button
+                type="button"
+                class="tool-card currency-card"
+                data-currency={currency.code}
+              >
+
+                <div class="tool-card-top">
+                  <span class="tool-icon">
+                    {currency.symbol}
+                  </span>
+
+                  <span class="tool-category">
+                    {currency.code}
+                  </span>
+                </div>
+
+                <h3>{currency.name}</h3>
+
+                <p>{currency.capabilities}</p>
+
+                <span class="tool-link">
+                  Lookup Currency →
+                </span>
+
+              </button>
+            ))
+          }
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Coverage information -->
+
+    <section class="section">
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Banknote Data Coverage</h2>
+
+          <p>
+            See which information is currently indexed
+            and which information can be decoded directly.
+          </p>
+
+        </div>
+
+        <div class="table-wrapper">
+
+          <table class="data-table">
+
+            <thead>
+              <tr>
+                <th scope="col">Currency</th>
+                <th scope="col">Available analysis</th>
+                <th scope="col">Coverage</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr>
+                <td>USD</td>
+                <td>Federal Reserve districts and series codes</td>
+                <td>12 districts and {Object.keys(usSeriesCodes).length} series codes</td>
+              </tr>
+
+              <tr>
+                <td>GBP</td>
+                <td>Cypher and sheet-related identifier</td>
+                <td>Common Bank of England format</td>
+              </tr>
+
+              <tr>
+                <td>EUR</td>
+                <td>Country and printer codes</td>
+                <td>First series and Europa series</td>
+              </tr>
+
+              <tr>
+                <td>CAD</td>
+                <td>Prefix and serial extraction</td>
+                <td>Common modern format</td>
+              </tr>
+
+              <tr>
+                <td>AUD</td>
+                <td>Year and serial extraction</td>
+                <td>{auRanges.length} production reference rows</td>
+              </tr>
+
+              <tr>
+                <td>NZD</td>
+                <td>Series, year, signatures and ranges</td>
+                <td>{nzRanges.length} official reference rows</td>
+              </tr>
+
+              <tr>
+                <td>INR</td>
+                <td>Prefix and star identification</td>
+                <td>Supported modern format</td>
+              </tr>
+
+              <tr>
+                <td>JPY</td>
+                <td>Prefix, suffix and numeric range</td>
+                <td>Supported alphanumeric formats</td>
+              </tr>
+
+              <tr>
+                <td>SGD</td>
+                <td>General serial extraction</td>
+                <td>Selected documented special prefixes</td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="section-action">
+
+          <p class="notice">
+            This release includes {indexedRangeCount} Australian and
+            New Zealand production reference rows.
+            Additional historical datasets will be expanded separately.
+          </p>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Educational content -->
+
+    <section class="section section-alternate">
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <h2>Understanding International Banknote Serials</h2>
+
+          <p>
+            Banknote serial numbers are identifiers assigned during
+            the manufacturing process. Their structure varies
+            considerably between currency issuing authorities.
+          </p>
+
+          <h3>US Dollar Serial Numbers</h3>
+
+          <p>
+            Federal Reserve note identifiers contain a district
+            letter, an eight-digit number and a final block letter
+            or replacement star. Modern higher-denomination notes
+            also carry a series prefix.
+          </p>
+
+          <h3>Euro Serial Numbers</h3>
+
+          <p>
+            The first euro series and the Europa series encode
+            different information. A country code on a first-series
+            note must not be confused with a printing-facility
+            code on a Europa-series note.
+          </p>
+
+          <h3>British Pound Serial Numbers</h3>
+
+          <p>
+            The common Bank of England format contains a four-character
+            cypher followed by a six-digit identifier associated
+            with the printed sheet.
+          </p>
+
+          <h3>Australian and New Zealand Banknotes</h3>
+
+          <p>
+            Year-related serial prefixes can help collectors
+            identify production information and compare their notes
+            with published reference ranges.
+          </p>
+
+          <h3>Indian, Japanese and Singapore Banknotes</h3>
+
+          <p>
+            These currencies use their own identification conventions.
+            Replacement stars, historical letter combinations and
+            special commemorative prefixes require currency-specific
+            interpretation.
+          </p>
+
+        </article>
+
+        <aside class="information-card">
+
+          <h3>Official Currency Authorities</h3>
+
+          <ul class="source-links">
+
+            {
+              currencies.map((currency) => (
+                <li>
+                  <a
+                    href={currency.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {currency.code} — {currency.issuer} ↗
+                  </a>
+                </li>
+              ))
+            }
+
+            <li>
+              <a
+                href={sources.NZD6}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                RBNZ Series 6 Production Records ↗
+              </a>
+            </li>
+
+          </ul>
+
+          <div class="notice">
+            Historical data availability differs by country.
+            A missing record does not establish that a banknote
+            is rare or invalid.
+          </div>
+
+        </aside>
+
+      </div>
+    </section>
+
+
+    <!-- Related tools -->
+
+    <section class="section">
+      <div class="container">
+
+        <div class="section-heading">
+          <h2>More Banknote Research Tools</h2>
+        </div>
+
+        <div class="tools-grid">
+
+          {
+            relatedTools.map((tool) => (
+              <a href={tool.href} class="tool-card">
+
+                <div class="tool-card-top">
+                  <span class="tool-icon">
+                    {tool.icon}
+                  </span>
+                </div>
+
+                <h3>{tool.name}</h3>
+
+                <p>{tool.description}</p>
+
+                <span class="tool-link">
+                  Open Tool →
+                </span>
+
+              </a>
+            ))
+          }
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Frequently asked questions -->
+
+    <section class="section section-alternate">
+      <div class="container faq-container">
+
+        <div class="section-heading">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+
+          {
+            faqs.map((faq) => (
+              <details class="faq-item">
+
+                <summary>{faq.question}</summary>
+
+                <p>{faq.answer}</p>
+
+              </details>
+            ))
+          }
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+
+  <Footer />
+
+
+  <!-- International analysis engine -->
+
+  <script>
+
+    /* =====================================================
+       1. TYPES
+       ===================================================== */
+
+    type Field = {
+      label: string;
+      value: string;
+    };
+
+    type Currency = {
+      code: string;
+      name: string;
+      symbol: string;
+      region: string;
+      issuer: string;
+      format: string;
+      example: string;
+      source: string;
+      scope: string;
+      capabilities: string;
+      denominations: number[];
+    };
+
+    type RangeReference = {
+      series: string;
+      year: number;
+      denomination: string;
+      prefix: string;
+      range: string;
+      signature: string;
+      source: string;
+    };
+
+    type LookupResult = {
+      fields: Field[];
+      digits: string;
+      status: string;
+      note: string;
+      ranges: RangeReference[];
+    };
+
+    type NZRange = [
+      number, number, number,
+      string, string, string, string, string
+    ];
+
+    type AUDRange = [
+      number, number,
+      string, string, string, string, string
+    ];
+
+
+    /* =====================================================
+       2. DOM INITIALIZATION
+       ===================================================== */
+
+    const form = document.querySelector<HTMLFormElement>(
+      "#lookup-form"
+    )!;
+
+    const currencySelect = document.querySelector<HTMLSelectElement>(
+      "#currency"
+    )!;
+
+    const denominationSelect = document.querySelector<HTMLSelectElement>(
+      "#denomination"
+    )!;
+
+    const serialInput = document.querySelector<HTMLInputElement>(
+      "#serial"
+    )!;
+
+    const resultPanel = document.querySelector<HTMLElement>(
+      "#lookup-result"
+    )!;
+
+    const resultHeading = document.querySelector<HTMLElement>(
+      "#result-heading"
+    )!;
+
+    const resultStatus = document.querySelector<HTMLElement>(
+      "#result-status"
+    )!;
+
+    const resultFields = document.querySelector<HTMLElement>(
+      "#result-fields"
+    )!;
+
+    const resultRanges = document.querySelector<HTMLElement>(
+      "#result-ranges"
+    )!;
+
+    const resultNote = document.querySelector<HTMLElement>(
+      "#result-note"
+    )!;
+
+    const resultSource = document.querySelector<HTMLAnchorElement>(
+      "#result-source"
+    )!;
+
+    const patternLink = document.querySelector<HTMLAnchorElement>(
+      "#pattern-link"
+    )!;
+
+    const data = JSON.parse(form.dataset.lookup || "{}");
+
+    const currencies: Currency[] = data.currencies;
+
+
+    /* =====================================================
+       3. SHARED FUNCTIONS
+       ===================================================== */
+
+    function activeCurrency(): Currency {
+
+      return currencies.find(
+        currency => currency.code === currencySelect.value
+      ) || currencies[0];
+
+    }
+
+    function setText(id: string, value: string): void {
+
+      const element = document.getElementById(id);
+
+      if (element) {
+        element.textContent = value;
+      }
+
+    }
+
+    function normalizeSerial(input: string): string {
+
+      const normalized = input
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, "")
+        .replace(/[★☆]/g, "*");
+
+      if (
+        !normalized ||
+        normalized.length > 24 ||
+        !/^[A-Z0-9*]+$/.test(normalized)
+      ) {
+
+        throw new Error(
+          "Enter a banknote serial using its printed letters, digits and any star symbol."
+        );
+
+      }
+
+      return normalized;
+
+    }
+
+    function formatError(expected: string): never {
+
+      throw new Error(
+        `This serial does not match the supported format: ${expected}. Older or special issues may follow different rules.`
+      );
+
+    }
+
+    function validYear(code: string, earliest: number): number | null {
+
+      const numericYear = Number(code);
+
+      const currentYear = new Date().getFullYear();
+
+      const candidates = [
+        1900 + numericYear,
+        2000 + numericYear
+      ];
+
+      return candidates.find(
+        year => year >= earliest && year <= currentYear
+      ) ?? null;
+
+    }
+
+
+    /* =====================================================
+       4. NEW ZEALAND PRODUCTION REFERENCES
+       ===================================================== */
+
+    function findNZRanges(
+      year: number | null,
+      denomination: number,
+      prefix: string
+    ): RangeReference[] {
+
+      if (!year || !denomination) {
+        return [];
+      }
+
+      return (data.nzRanges as NZRange[])
+
+        .filter(row =>
+          row[1] === year &&
+          row[2] === denomination &&
+          prefix >= row[3] &&
+          prefix <= row[4]
+        )
+
+        .map(row => ({
+          series: `Series ${row[0]}`,
+          year: row[1],
+          denomination: `$${row[2]}`,
+          prefix: `${row[3]} – ${row[4]}`,
+          range: `${row[5]} – ${row[6]}`,
+          signature: row[7],
+          source: row[0] === 6
+            ? data.sources.NZD6
+            : data.sources.NZD
+        }));
+
+    }
+
+
+    /* =====================================================
+       5. AUSTRALIAN PRODUCTION REFERENCES
+       ===================================================== */
+
+    function findAURanges(
+      year: number | null,
+      denomination: number,
+      prefix: string
+    ): RangeReference[] {
+
+      if (!year || !denomination) {
+        return [];
+      }
+
+      return (data.auRanges as AUDRange[])
+
+        .filter(row =>
+          row[0] === year &&
+          row[1] === denomination &&
+          prefix >= row[2] &&
+          prefix <= row[3]
+        )
+
+        .map(row => ({
+          series: "2023 reference",
+          year: row[0],
+          denomination: `$${row[1]}`,
+          prefix: `${row[2]} – ${row[3]}`,
+          range: `${row[4]} – ${row[5]}`,
+          signature: row[6],
+          source: data.sources.AUD
+        }));
+
+    }
+
+
+    /* =====================================================
+       6. MAIN INTERNATIONAL DECODER
+       ===================================================== */
+
+    function decodeSerial(
+      input: string,
+      currency: Currency,
+      denomination: number
+    ): LookupResult {
+
+      const serial = normalizeSerial(input);
+
+      const fields: Field[] = [
+        { label: "Currency", value: currency.name },
+        { label: "Issuing authority", value: currency.issuer },
+        { label: "Full serial", value: serial }
+      ];
+
+      if (denomination) {
+
+        fields.push({
+          label: "Selected denomination",
+          value: `${currency.symbol}${denomination}`
+        });
+
+      }
+
+      const add = (label: string, value: string) => {
+
+        fields.push({ label, value });
+
+      };
+
+      let digits = "";
+
+      let ranges: RangeReference[] = [];
+
+      let status =
+        "Identifier format recognized.";
+
+      let note =
+        "A matching format does not authenticate a physical banknote.";
+
+
+      /* ---------------- USD ---------------- */
+
+      if (currency.code === "USD") {
+
+        const match = serial.match(
+          /^([A-Z]{1,2})(\d{8})([A-NP-Y*])$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        const prefix = match[1];
+
+        digits = match[2];
+
+        const suffix = match[3];
+
+        const districtCode = prefix.slice(-1);
+
+        const district = data.federalReserveBanks[districtCode];
+
+        if (!district) {
+
+          throw new Error(
+            "The Federal Reserve district letter must be A through L."
+          );
+
+        }
+
+        if (
+          (denomination === 1 || denomination === 2) &&
+          prefix.length !== 1
+        ) {
+
+          throw new Error(
+            "Standard US $1 and $2 notes use a single district prefix letter."
+          );
+
+        }
+
+        add("Federal Reserve district", district.name);
+
+        add("District number", String(district.number));
+
+        add("District letter", districtCode);
+
+        add("Numeric serial", digits);
+
+        if (prefix.length === 2) {
+
+          const seriesLetter = prefix[0];
+
+          add("Series prefix", seriesLetter);
+
+          add(
+            "Series reference",
+            data.usSeriesCodes[seriesLetter] ||
+            "Not available in indexed series reference"
+          );
+
+          const supportedDenominations =
+            data.usSeriesDenominations[seriesLetter];
+
+          if (
+            denomination &&
+            supportedDenominations &&
+            !supportedDenominations.includes(denomination)
+          ) {
+
+            add(
+              "Series note",
+              "This denomination and prefix combination is not listed in the indexed BEP reference. Verify the printed series."
+            );
+
+          }
+
+        } else {
+
+          add(
+            "Series",
+            "Read the series year directly from the note."
+          );
+
+        }
+
+        add(
+          "Replacement status",
+          suffix === "*"
+            ? "Star replacement identifier detected"
+            : "Standard block suffix"
+        );
+
+        add("Suffix", suffix);
+
+        note =
+          "Federal Reserve identifiers do not establish individual production rarity. Use the star note or print run tools for further research.";
+
+      }
+
+
+      /* ---------------- GBP ---------------- */
+
+      else if (currency.code === "GBP") {
+
+        const match = serial.match(
+          /^([A-Z]{2})(\d{2})(\d{6})$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        digits = match[3];
+
+        add("Letter prefix", match[1]);
+
+        add("Cypher", `${match[1]}${match[2]}`);
+
+        add("Cypher position digits", match[2]);
+
+        add("Sheet-related serial", digits);
+
+        if (Number(digits) < 1 || Number(digits) > 999000) {
+
+          add(
+            "Range note",
+            "Outside the usual 000001–999000 sheet-number range described by the Bank of England."
+          );
+
+        }
+
+        note =
+          "This decoder covers the common Bank of England format. Scottish and Northern Irish notes require separate issuer-specific analysis.";
+
+      }
+
+
+      /* ---------------- EUR ---------------- */
+
+      else if (currency.code === "EUR") {
+
+        const firstSeries = serial.match(
+          /^([A-Z])(\d{11})$/
+        );
+
+        const europaSeries = serial.match(
+          /^([A-Z])([A-Z])(\d{10})$/
+        );
+
+        if (firstSeries) {
+
+          digits = firstSeries[2];
+
+          add("Series format", "First euro series");
+
+          add("Country code", firstSeries[1]);
+
+          add(
+            "Commissioning country reference",
+            data.euroCountryCodes[firstSeries[1]] ||
+            "Not listed in the indexed ECB country codes"
+          );
+
+          add("Numeric serial", digits);
+
+          note =
+            "The first-series country code does not necessarily identify the country where the note was physically printed.";
+
+        } else if (europaSeries) {
+
+          digits = europaSeries[3];
+
+          add("Series format", "Europa series");
+
+          add("Printing facility code", europaSeries[1]);
+
+          add(
+            "Printing facility reference",
+            data.euroPrintingCodes[europaSeries[1]] ||
+            "Not listed in the indexed ECB reference"
+          );
+
+          add(
+            "Second prefix letter",
+            `${europaSeries[2]} — numbering extension`
+          );
+
+          add("Numeric serial", digits);
+
+          if (denomination === 500) {
+
+            add(
+              "Denomination note",
+              "The Europa series did not introduce a €500 banknote."
+            );
+
+          }
+
+          note =
+            "Europa printing codes identify printing works, not necessarily the commissioning central bank.";
+
+        } else {
+          formatError(currency.format);
+        }
+
+      }
+
+
+      /* ---------------- CAD ---------------- */
+
+      else if (currency.code === "CAD") {
+
+        const match = serial.match(
+          /^([A-Z]{3})(\d{7})$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        digits = match[2];
+
+        add("Serial prefix", match[1]);
+
+        add("Numeric serial", digits);
+
+        add("Format", "Common modern Canadian serial");
+
+        note =
+          "A verified historical Canadian prefix database is not yet indexed. This result does not confirm a replacement note, printing company or exact series.";
+
+      }
+
+
+      /* ---------------- AUD ---------------- */
+
+      else if (currency.code === "AUD") {
+
+        const match = serial.match(
+          /^([A-Z]{2})(\d{2})(\d{6,7})$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        digits = match[3];
+
+        const year = validYear(match[2], 1993);
+
+        add("Letter prefix", match[1]);
+
+        add("Year code", match[2]);
+
+        add(
+          "Manufacturing year",
+          year ? String(year) : "Outside supported year range"
+        );
+
+        add("Numeric serial", digits);
+
+        add(
+          "Suffix format",
+          digits.length === 6
+            ? "Six-digit suffix"
+            : "Seven-digit suffix"
+        );
+
+        ranges = findAURanges(
+          year,
+          denomination,
+          match[1]
+        );
+
+        note =
+          "Australian production coverage is currently limited to indexed 2023 reference rows. Grouped ranges are shown for research and do not prove individual note issuance.";
+
+      }
+
+
+      /* ---------------- NZD ---------------- */
+
+      else if (currency.code === "NZD") {
+
+        const match = serial.match(
+          /^([A-Z]{2})(\d{2})(\d{6})$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        digits = match[3];
+
+        const year = validYear(match[2], 1999);
+
+        add("Letter prefix", match[1]);
+
+        add("Year code", match[2]);
+
+        add(
+          "Production year reference",
+          year ? String(year) : "Outside supported year range"
+        );
+
+        add("Numeric serial", digits);
+
+        ranges = findNZRanges(
+          year,
+          denomination,
+          match[1]
+        );
+
+        if (year && year <= 2014) {
+
+          add(
+            "Series reference",
+            "Series 6 production period"
+          );
+
+        } else if (year && year >= 2015) {
+
+          add(
+            "Series reference",
+            "Series 7 production period"
+          );
+
+        }
+
+        note =
+          "Reference rows are selected by year, denomination and alphabetical prefix-group boundaries. Compare the complete published range; the rows are not a verified list of individually issued serials.";
+
+      }
+
+
+      /* ---------------- INR ---------------- */
+
+      else if (currency.code === "INR") {
+
+        const match = serial.match(
+          /^([A-Z0-9]{3})(\*?)(\d{6})$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        const prefix = match[1];
+
+        if (!/[A-Z]/.test(prefix) || !/\d/.test(prefix)) {
+
+          formatError(
+            "Mixed letter-and-number prefix followed by six digits"
+          );
+
+        }
+
+        digits = match[3];
+
+        add("Serial prefix", prefix);
+
+        add("Numeric serial", digits);
+
+        add(
+          "Replacement status",
+          match[2] === "*"
+            ? "Indian star replacement identifier detected"
+            : "No star between prefix and serial"
+        );
+
+        add(
+          "Inset letter",
+          "Must be read separately from the banknote"
+        );
+
+        note =
+          "An Indian star symbol identifies a replacement or reprinted note. It does not automatically increase collectible value.";
+
+      }
+
+
+      /* ---------------- JPY ---------------- */
+
+      else if (currency.code === "JPY") {
+
+        const match = serial.match(
+          /^([A-HJ-NP-Z]{1,2})(\d{6})([A-HJ-NP-Z]{1,2})$/
+        );
+
+        if (!match) {
+          formatError(currency.format);
+        }
+
+        digits = match[2];
+
+        const prefix = match[1];
+
+        const suffix = match[3];
+
+        if (prefix.length === 1 && suffix.length === 2) {
+
+          throw new Error(
+            "This prefix and suffix combination is not covered by the indexed Japanese numbering conventions."
+          );
+
+        }
+
+        const number = Number(digits);
+
+        if (number < 1 || number > 900000) {
+
+          throw new Error(
+            "The supported Japanese numeric range is 000001–900000."
+          );
+
+        }
+
+        add("Prefix", prefix);
+
+        add("Numeric serial", digits);
+
+        add("Suffix", suffix);
+
+        add("Numeric range", "000001 – 900000");
+
+        add(
+          "Numbering format",
+          prefix.length === 2 && suffix.length === 2
+            ? "Two-letter prefix and suffix"
+            : "Earlier documented letter arrangement"
+        );
+
+        add("Excluded letters", "I and O");
+
+        note =
+          "Historical Japanese notes may also require serial ink color and design-series information for identification.";
+
+      }
+
+
+      /* ---------------- SGD ---------------- */
+
+      else if (currency.code === "SGD") {
+
+        const match = serial.match(
+          /^([A-Z0-9]*?)(\d{4,10})$/
+        );
+
+        if (!match) {
+
+          throw new Error(
+            "Enter an alphanumeric Singapore banknote identifier ending in its numeric portion."
+          );
+
+        }
+
+        digits = match[2];
+
+        const prefix = match[1];
+
+        add("Extracted prefix", prefix || "Not identified");
+
+        add("Extracted numeric portion", digits);
+
+        if (data.singaporeSpecialPrefixes[prefix]) {
+
+          add(
+            "Special prefix reference",
+            data.singaporeSpecialPrefixes[prefix]
+          );
+
+        }
+
+        status =
+          "General identifier extracted. Exact series format not verified.";
+
+        note =
+          "Singapore serial extraction is heuristic. An exhaustive prefix database and historical number formats are not currently indexed.";
+
+      }
+
+      else {
+
+        throw new Error("Unsupported currency.");
+
+      }
+
+
+      if (/^0+$/.test(digits)) {
+
+        add(
+          "Serial observation",
+          "The numeric portion is all zeros. Verify the complete printed identifier against an official reference."
+        );
+
+      }
+
+      add(
+        "Distinct numeric digits",
+        String(new Set(digits).size)
+      );
+
+      add(
+        "Numeric length",
+        `${digits.length} digits`
+      );
+
+      return {
+        fields,
+        digits,
+        status,
+        note,
+        ranges
+      };
+
+    }
+
+
+    /* =====================================================
+       7. SAFE RESULT RENDERING
+       ===================================================== */
+
+    function renderRanges(
+      ranges: RangeReference[]
+    ): void {
+
+      resultRanges.replaceChildren();
+
+      resultRanges.hidden = ranges.length === 0;
+
+      if (!ranges.length) {
+        return;
+      }
+
+      const table = document.createElement("table");
+
+      table.className = "data-table";
+
+      const caption = table.createCaption();
+
+      caption.textContent =
+        "Published production reference rows";
+
+      const head = table.createTHead();
+
+      const headerRow = head.insertRow();
+
+      [
+        "Series",
+        "Year",
+        "Denomination",
+        "Prefix range",
+        "Numeric range",
+        "Signature",
+        "Source"
+      ].forEach(label => {
+
+        const cell = document.createElement("th");
+
+        cell.scope = "col";
+
+        cell.textContent = label;
+
+        headerRow.appendChild(cell);
+
+      });
+
+      const body = table.createTBody();
+
+      ranges.forEach(reference => {
+
+        const row = body.insertRow();
+
+        [
+          reference.series,
+          String(reference.year),
+          reference.denomination,
+          reference.prefix,
+          reference.range,
+          reference.signature
+        ].forEach(value => {
+
+          row.insertCell().textContent = value;
+
+        });
+
+        const sourceLink = document.createElement("a");
+
+        sourceLink.href = reference.source;
+
+        sourceLink.textContent = "Official record ↗";
+
+        sourceLink.target = "_blank";
+
+        sourceLink.rel = "noopener noreferrer";
+
+        row.insertCell().appendChild(sourceLink);
+
+      });
+
+      resultRanges.appendChild(table);
+
+    }
+
+
+    function renderResult(
+      result: LookupResult,
+      currency: Currency
+    ): void {
+
+      resultPanel.hidden = false;
+
+      resultPanel.className = "result-panel";
+
+      resultHeading.textContent =
+        `${currency.name} Lookup Results`;
+
+      resultStatus.textContent = result.status;
+
+      resultFields.replaceChildren();
+
+      for (const field of result.fields) {
+
+        const item = document.createElement("li");
+
+        const label = document.createElement("strong");
+
+        label.textContent = `${field.label}: `;
+
+        item.append(
+          label,
+          document.createTextNode(field.value)
+        );
+
+        resultFields.appendChild(item);
+
+      }
+
+      if (
+        ["AUD", "NZD"].includes(currency.code) &&
+        result.ranges.length === 0
+      ) {
+
+        const item = document.createElement("li");
+
+        item.textContent =
+          "No matching reference rows in the current dataset. This is not a rarity or validity determination.";
+
+        resultFields.appendChild(item);
+
+      }
+
+      renderRanges(result.ranges);
+
+      resultNote.textContent = result.note;
+
+      resultSource.href = currency.source;
+
+      patternLink.href = result.digits.length === 8
+        ? `/fancy-serial-number-checker/?serial=${encodeURIComponent(result.digits)}`
+        : "/fancy-serial-number-checker/";
+
+    }
+
+
+    function renderError(message: string): void {
+
+      resultPanel.hidden = false;
+
+      resultPanel.className =
+        "result-panel result-error";
+
+      resultHeading.textContent =
+        "Unable to Decode Serial";
+
+      resultStatus.textContent = message;
+
+      resultFields.replaceChildren();
+
+      resultRanges.replaceChildren();
+
+      resultRanges.hidden = true;
+
+      resultNote.textContent = "";
+
+      resultSource.href = activeCurrency().source;
+
+      patternLink.href =
+        "/fancy-serial-number-checker/";
+
+    }
+
+
+    /* =====================================================
+       8. CURRENCY SELECTOR
+       ===================================================== */
+
+    function updateCurrency(): void {
+
+      const currency = activeCurrency();
+
+      setText("info-name", currency.name);
+
+      setText("info-region", currency.region);
+
+      setText("info-issuer", currency.issuer);
+
+      setText("info-format", currency.format);
+
+      setText("info-scope", currency.scope);
+
+      setText("info-capabilities", currency.capabilities);
+
+      setText("format-hint", currency.format);
+
+      serialInput.placeholder = currency.example;
+
+      denominationSelect.replaceChildren();
+
+      const unknownOption = document.createElement("option");
+
+      unknownOption.value = "";
+
+      unknownOption.textContent = "Not sure";
+
+      denominationSelect.appendChild(unknownOption);
+
+      currency.denominations.forEach(value => {
+
+        const option = document.createElement("option");
+
+        option.value = String(value);
+
+        option.textContent =
+          `${currency.symbol}${value.toLocaleString("en-US")}`;
+
+        denominationSelect.appendChild(option);
+
+      });
+
+      resultPanel.hidden = true;
+
+    }
+
+
+    /* =====================================================
+       9. LOOKUP EXECUTION
+       ===================================================== */
+
+    function runLookup(): void {
+
+      try {
+
+        const currency = activeCurrency();
+
+        const result = decodeSerial(
+          serialInput.value,
+          currency,
+          Number(denominationSelect.value)
+        );
+
+        renderResult(result, currency);
+
+      } catch (error) {
+
+        renderError(
+          error instanceof Error
+            ? error.message
+            : "An unexpected lookup error occurred."
+        );
+
+      }
+
+    }
+
+
+    form.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      runLookup();
+
+    });
+
+
+    currencySelect.addEventListener("change", () => {
+
+      serialInput.value = "";
+
+      updateCurrency();
+
+    });
+
+
+    form.addEventListener("reset", () => {
+
+      resultPanel.hidden = true;
+
+      setTimeout(updateCurrency, 0);
+
+    });
+
+
+    document
+      .getElementById("try-example")
+      ?.addEventListener("click", () => {
+
+        serialInput.value = activeCurrency().example;
+
+        runLookup();
+
+      });
+
+
+    /* Currency directory */
+
+    document
+      .querySelectorAll<HTMLButtonElement>(".currency-card")
+      .forEach(card => {
+
+        card.addEventListener("click", () => {
+
+          currencySelect.value =
+            card.dataset.currency || "USD";
+
+          serialInput.value = "";
+
+          updateCurrency();
+
+          form.scrollIntoView({
+            behavior: window.matchMedia(
+              "(prefers-reduced-motion: reduce)"
+            ).matches ? "auto" : "smooth",
+            block: "center"
+          });
+
+          serialInput.focus({ preventScroll: true });
+
+        });
+
+      });
+
+
+    /* =====================================================
+       10. URL PARAMETER SUPPORT
+       ===================================================== */
+
+    const parameters = new URLSearchParams(
+      window.location.search
+    );
+
+    const initialCurrency = parameters
+      .get("currency")
+      ?.toUpperCase();
+
+    if (
+      initialCurrency &&
+      currencies.some(
+        currency => currency.code === initialCurrency
+      )
+    ) {
+
+      currencySelect.value = initialCurrency;
+
+    }
+
+    updateCurrency();
+
+    const initialDenomination =
+      parameters.get("denomination");
+
+    if (initialDenomination) {
+
+      denominationSelect.value = initialDenomination;
+
+    }
+
+    const initialSerial = parameters.get("serial");
+
+    if (initialSerial) {
+
+      serialInput.value = initialSerial.slice(0, 24);
+
+      runLookup();
+
+    }
+
+  </script>
+
+<script>
+  import "../animations.js";
+</script>
+</body>
+</html>

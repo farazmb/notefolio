@@ -1,0 +1,5116 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+import RelatedTools from "../components/RelatedTools.astro";
+
+
+const title = "Banknote Collection Manager";
+
+const description =
+  "Track banknotes and serials in your browser. Export a JSON backup or CSV; your collection stays on this device.";
+
+const canonical = Astro.site
+  ? new URL("/banknote-collection-manager/", Astro.site).href
+  : undefined;
+
+const currencies = [
+  { code: "USD", name: "US Dollar", flag: "🇺🇸" },
+  { code: "GBP", name: "British Pound", flag: "🇬🇧" },
+  { code: "EUR", name: "Euro", flag: "🇪🇺" },
+  { code: "CAD", name: "Canadian Dollar", flag: "🇨🇦" },
+  { code: "AUD", name: "Australian Dollar", flag: "🇦🇺" },
+  { code: "NZD", name: "New Zealand Dollar", flag: "🇳🇿" },
+  { code: "INR", name: "Indian Rupee", flag: "🇮🇳" },
+  { code: "JPY", name: "Japanese Yen", flag: "🇯🇵" },
+  { code: "SGD", name: "Singapore Dollar", flag: "🇸🇬" }
+];
+
+const conditions = [
+  "Ungraded",
+  "Uncirculated (UNC)",
+  "About Uncirculated (AU)",
+  "Extremely Fine (XF)",
+  "Very Fine (VF)",
+  "Fine (F)",
+  "Very Good (VG)",
+  "Good (G)",
+  "Fair",
+  "Poor"
+];
+
+const tools = [
+  {
+    name: "Fancy Serial Number Checker",
+    href: "/fancy-serial-number-checker/",
+    description: "Discover collectible numerical patterns.",
+    icon: "◎"
+  },
+  {
+    name: "Bulk Serial Number Checker",
+    href: "/bulk-serial-number-checker/",
+    description: "Analyze thousands of serial numbers together.",
+    icon: "▦"
+  },
+  {
+    name: "Money Serial Number Lookup",
+    href: "/money-serial-number-lookup/",
+    description: "Explore international banknote serial formats.",
+    icon: "$"
+  },
+  {
+    name: "Star Note Lookup",
+    href: "/star-note-lookup/",
+    description: "Research replacement banknotes.",
+    icon: "☆"
+  },
+  {
+    name: "Birthday Serial Checker",
+    href: "/birthday-serial-number-checker/",
+    description: "Find calendar dates hidden in serial numbers.",
+    icon: "◷"
+  },
+  {
+    name: "Banknote Print Run Lookup",
+    href: "/banknote-print-run-lookup/",
+    description: "Explore historical production information.",
+    icon: "≡"
+  },
+  {
+    name: "Duplicate Star Note Checker",
+    href: "/duplicate-star-note-checker/",
+    description: "Investigate documented duplicate serial ranges.",
+    icon: "▤"
+  }
+];
+
+const faqs = [
+  {
+    q: "What is a banknote collection manager?",
+    a: "A banknote collection manager is a digital inventory for organizing paper money. It records denominations, currencies, serial numbers, series, condition, photographs and acquisition information."
+  },
+  {
+    q: "Is NoteFolio's collection manager free?",
+    a: "Yes. The collection manager is free to use without account registration or a subscription."
+  },
+  {
+    q: "Where is my banknote collection stored?",
+    a: "Your collection is stored in IndexedDB within your browser. The collection manager does not upload your records or photographs to a server."
+  },
+  {
+    q: "Can I access my collection from another device?",
+    a: "Automatic synchronization is not available. Export a JSON backup and restore it on another device to transfer your collection."
+  },
+  {
+    q: "What happens if I clear my browser data?",
+    a: "Clearing site data may permanently remove your collection. Export regular JSON backups to protect your records."
+  },
+  {
+    q: "Can I upload photographs of my banknotes?",
+    a: "Yes. You can attach one photograph to each record. Supported images are resized locally before being stored in your browser."
+  },
+  {
+    q: "Does this tool estimate the value of my collection?",
+    a: "No. Acquisition costs are amounts entered by you. They are not current market valuations, investment recommendations or professional appraisals."
+  },
+  {
+    q: "Can I organize banknotes from other countries?",
+    a: "Yes. Nine major currencies are included by default, and you can enter another three-letter currency code for additional currencies."
+  },
+  {
+    q: "Does the manager detect fancy serial numbers?",
+    a: "It detects selected numerical patterns from the numeric serial you provide. Dedicated serial analysis tools offer more detailed classifications."
+  },
+  {
+    q: "What is the difference between CSV and JSON exports?",
+    a: "CSV exports contain tabular collection information for spreadsheets. JSON backups include complete records and photographs and can be restored into the collection manager."
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "NoteFolio Banknote Collection Manager",
+      description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "JavaScript and IndexedDB",
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD"
+      },
+      ...(canonical ? { url: canonical } : {})
+    },
+    ...(Astro.site ? [{
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: new URL("/", Astro.site).href
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Banknote Collection Manager",
+          item: canonical
+        }
+      ]
+    }] : [])
+  ]
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <Header />
+
+  <main id="main-content">
+
+    <!-- HERO -->
+
+    <section class="vault-hero">
+
+      <div class="vault-orbit orbit-one" aria-hidden="true"></div>
+      <div class="vault-orbit orbit-two" aria-hidden="true"></div>
+
+      <div class="container">
+
+        <nav class="vault-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Collection Manager</span>
+        </nav>
+
+        <div class="vault-hero-grid">
+
+          <div class="vault-hero-copy">
+
+            <span class="vault-eyebrow">
+              <span class="gold-dot"></span>
+              The Personal Currency Archive
+            </span>
+
+            <h1>
+              Your collection.
+              <em>Your legacy.</em>
+            </h1>
+
+            <p>
+              A beautifully organized home for every banknote
+              you collect. Catalog your paper money, discover
+              patterns and preserve the stories behind your
+              collection.
+            </p>
+
+            <div class="vault-hero-actions">
+              <a href="#collection" class="vault-button gold-button">
+                Open My Collection
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a href="#how-it-works" class="vault-button ghost-button">
+                How it works
+              </a>
+            </div>
+
+            <div class="vault-trust">
+              <span>✓ No account required</span>
+              <span>✓ Free to use</span>
+              <span>✓ Local storage</span>
+            </div>
+
+          </div>
+
+          <div class="vault-art" aria-hidden="true">
+
+            <div class="vault-art-ring"></div>
+
+            <div class="art-note art-note-back">
+              <span>THE WORLD COLLECTION</span>
+              <strong>50</strong>
+              <div class="art-medallion">N</div>
+              <small>ILLUSTRATIVE DESIGN</small>
+            </div>
+
+            <div class="art-note art-note-middle">
+              <span>THE PERSONAL ARCHIVE</span>
+              <strong>20</strong>
+              <div class="art-medallion">F</div>
+              <small>ILLUSTRATIVE DESIGN</small>
+            </div>
+
+            <div class="art-note art-note-front">
+              <div class="art-note-top">
+                <span>NOTEFOLIO</span>
+                <span>EST. 2026</span>
+              </div>
+              <div class="art-note-center">
+                <div class="art-medallion">N</div>
+                <strong>100</strong>
+              </div>
+              <div class="art-note-bottom">
+                <span>NF 12344321</span>
+                <span>COLLECTION</span>
+              </div>
+            </div>
+
+            <div class="floating-label">
+              <span class="floating-icon">✧</span>
+              <div>
+                <strong>Made for collectors</strong>
+                <small>Your own digital archive</small>
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- APPLICATION -->
+
+    <section class="collection-section" id="collection">
+
+      <div class="container">
+
+        <div class="collection-heading">
+
+          <div>
+            <span class="eyebrow">Personal Workspace</span>
+            <h2>My banknote collection.</h2>
+            <p>Manage, explore and preserve your collection.</p>
+          </div>
+
+          <button
+            type="button"
+            id="add-note"
+            class="button button-primary"
+            data-db-action
+            disabled
+          >
+            <span aria-hidden="true">＋</span>
+            Add Banknote
+          </button>
+
+        </div>
+
+        <noscript>
+          <p class="notice">
+            JavaScript must be enabled to use the collection manager.
+          </p>
+        </noscript>
+
+        <div class="storage-banner">
+
+          <div class="storage-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width="1.6"
+              aria-hidden="true">
+              <rect x="5" y="10" width="14" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+          </div>
+
+          <div class="storage-copy">
+            <strong id="storage-status">Opening your local archive...</strong>
+            <p>
+              Your records stay in this browser.
+              Export backups to prevent accidental data loss.
+            </p>
+          </div>
+
+          <button type="button" id="quick-backup"
+            class="small-action" data-db-action disabled>
+            Back up collection ↓
+          </button>
+
+        </div>
+
+        <!-- Statistics -->
+
+        <div class="vault-stat-grid">
+
+          <article class="vault-stat featured-stat">
+            <div class="stat-top">
+              <span>Total banknotes</span>
+              <span class="stat-symbol">▤</span>
+            </div>
+            <strong id="total-notes">0</strong>
+            <small>Owned collection records</small>
+          </article>
+
+          <article class="vault-stat">
+            <div class="stat-top">
+              <span>Currencies</span>
+              <span class="stat-symbol">◎</span>
+            </div>
+            <strong id="total-currencies">0</strong>
+            <small>Distinct currencies collected</small>
+          </article>
+
+          <article class="vault-stat">
+            <div class="stat-top">
+              <span>Fancy serials</span>
+              <span class="stat-symbol">✧</span>
+            </div>
+            <strong id="total-fancy">0</strong>
+            <small>Records with detected patterns</small>
+          </article>
+
+          <article class="vault-stat">
+            <div class="stat-top">
+              <span>Wishlist</span>
+              <span class="stat-symbol">♡</span>
+            </div>
+            <strong id="total-wishlist">0</strong>
+            <small>Future acquisitions</small>
+          </article>
+
+        </div>
+
+        <!-- Analytics -->
+
+        <div class="collection-analytics">
+
+          <article class="analytics-card">
+
+            <div class="analytics-heading">
+              <div>
+                <h3>Currency distribution</h3>
+                <p>Composition of your owned collection</p>
+              </div>
+              <span class="analytics-symbol">◉</span>
+            </div>
+
+            <div class="currency-chart-layout">
+
+              <div class="currency-ring" id="currency-ring"
+                role="img" aria-label="No currency data">
+
+                <div class="currency-ring-center">
+                  <strong id="ring-total">0</strong>
+                  <span>Banknotes</span>
+                </div>
+
+              </div>
+
+              <div id="currency-legend" class="currency-legend">
+                <p class="chart-empty">
+                  Add banknotes to see your currency distribution.
+                </p>
+              </div>
+
+            </div>
+
+          </article>
+
+          <article class="analytics-card">
+
+            <div class="analytics-heading">
+              <div>
+                <h3>Condition overview</h3>
+                <p>Your recorded condition classifications</p>
+              </div>
+              <span class="analytics-symbol">▥</span>
+            </div>
+
+            <div id="condition-chart">
+              <p class="chart-empty">
+                Condition statistics will appear here.
+              </p>
+            </div>
+
+          </article>
+
+          <article class="analytics-card">
+
+            <div class="analytics-heading">
+              <div>
+                <h3>Acquisition costs</h3>
+                <p>Recorded spending, grouped by currency</p>
+              </div>
+              <span class="analytics-symbol">＄</span>
+            </div>
+
+            <div id="cost-summary">
+              <p class="chart-empty">
+                Record purchase costs to track your spending.
+              </p>
+            </div>
+
+            <p class="analytics-disclaimer">
+              Different currencies are not added together.
+              Recorded costs are not market valuations.
+            </p>
+
+          </article>
+
+        </div>
+
+        <!-- Collection Library -->
+
+        <div class="library-shell">
+
+          <div class="library-header">
+
+            <div>
+              <h3>Collection library</h3>
+              <p id="library-count">0 records</p>
+            </div>
+
+            <div class="library-actions">
+
+              <button type="button" id="export-csv"
+                class="small-action" data-db-action disabled>
+                CSV ↓
+              </button>
+
+              <details class="backup-menu">
+
+                <summary class="small-action">Backup &amp; restore</summary>
+
+                <div class="backup-dropdown">
+
+                  <button type="button" id="export-json"
+                    data-db-action disabled>
+                    Export complete JSON backup
+                  </button>
+
+                  <button type="button" id="restore-json"
+                    data-db-action disabled>
+                    Restore JSON backup
+                  </button>
+
+                  <button type="button" id="request-clear"
+                    class="danger-text" data-db-action disabled>
+                    Delete all records
+                  </button>
+
+                </div>
+
+              </details>
+
+              <input type="file" id="backup-input"
+                accept=".json,application/json" hidden />
+
+            </div>
+
+          </div>
+
+          <div class="library-navigation">
+
+            <div class="library-tabs" aria-label="Collection category">
+
+              <button type="button" data-tab="owned" aria-pressed="true">
+                Collection
+                <span id="owned-tab-count">0</span>
+              </button>
+
+              <button type="button" data-tab="wishlist" aria-pressed="false">
+                Wishlist
+                <span id="wishlist-tab-count">0</span>
+              </button>
+
+              <button type="button" data-tab="all" aria-pressed="false">
+                All records
+              </button>
+
+            </div>
+
+            <div class="view-switch" aria-label="Collection view">
+
+              <button type="button" data-view="gallery"
+                aria-pressed="true" aria-label="Gallery view">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.6"
+                  aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+              </button>
+
+              <button type="button" data-view="table"
+                aria-pressed="false" aria-label="Table view">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.6"
+                  stroke-linecap="round" aria-hidden="true">
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="library-filters">
+
+            <div class="collection-search">
+              <svg width="19" height="19" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.6"
+                aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M16 16l5 5" />
+              </svg>
+              <input type="search" id="collection-search"
+                placeholder="Search your collection..."
+                aria-label="Search collection" />
+            </div>
+
+            <select id="currency-filter" aria-label="Filter by currency">
+              <option value="all">All currencies</option>
+              {currencies.map(c => <option value={c.code}>{c.code}</option>)}
+            </select>
+
+            <select id="condition-filter" aria-label="Filter by condition">
+              <option value="all">All conditions</option>
+              {conditions.map(c => <option value={c}>{c}</option>)}
+            </select>
+
+            <select id="collection-sort" aria-label="Sort collection">
+              <option value="newest">Recently added</option>
+              <option value="oldest">Oldest first</option>
+              <option value="currency">Currency A–Z</option>
+              <option value="serial">Serial A–Z</option>
+              <option value="patterns">Most patterns</option>
+            </select>
+
+          </div>
+
+          <div class="extra-filters">
+
+            <label>
+              <input type="checkbox" id="fancy-only" />
+              Fancy serials only
+            </label>
+
+            <label>
+              <input type="checkbox" id="photo-only" />
+              With photographs
+            </label>
+
+            <button type="button" id="reset-filters" class="text-action">
+              Reset filters
+            </button>
+
+          </div>
+
+          <div id="collection-gallery" class="collection-gallery"></div>
+
+          <div id="collection-table-wrapper" class="collection-table-wrapper" hidden>
+
+            <table class="collection-table">
+              <thead>
+                <tr>
+                  <th scope="col">Banknote</th>
+                  <th scope="col">Serial number</th>
+                  <th scope="col">Condition</th>
+                  <th scope="col">Acquisition cost</th>
+                  <th scope="col">Patterns</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="collection-table-body"></tbody>
+            </table>
+
+          </div>
+
+          <div class="collection-empty" id="collection-empty">
+
+            <div class="empty-illustration" aria-hidden="true">
+              <div class="empty-note empty-note-back"></div>
+              <div class="empty-note empty-note-front">
+                <span>✧</span>
+                <strong>N</strong>
+                <span>✧</span>
+              </div>
+            </div>
+
+            <h3 id="empty-title">Every collection starts somewhere.</h3>
+
+            <p id="empty-description">
+              Add your first banknote and begin building
+              your personal currency archive.
+            </p>
+
+            <button type="button" id="empty-add"
+              class="button button-primary" data-db-action disabled>
+              Add Your First Banknote ↗
+            </button>
+
+          </div>
+
+          <div class="collection-pagination">
+
+            <span id="page-information">0 records</span>
+
+            <div>
+              <button type="button" id="previous-page"
+                aria-label="Previous page" disabled>←</button>
+              <button type="button" id="next-page"
+                aria-label="Next page" disabled>→</button>
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="collection-feedback" id="collection-feedback"
+          role="status" aria-live="polite"></p>
+
+      </div>
+
+    </section>
+
+    <!-- ADD / EDIT DIALOG -->
+
+    <dialog id="note-dialog" class="vault-dialog"
+      aria-labelledby="note-dialog-title">
+
+      <div class="dialog-heading">
+
+        <div>
+          <span class="eyebrow">Collection Record</span>
+          <h2 id="note-dialog-title">Add a banknote.</h2>
+          <p>Preserve the details that make it unique.</p>
+        </div>
+
+        <button type="button" id="close-note-dialog"
+          class="close-button" aria-label="Close dialog">×</button>
+
+      </div>
+
+      <form id="note-form">
+
+        <input type="hidden" id="record-id" />
+
+        <div class="editor-grid">
+
+          <div class="photo-editor">
+
+            <div class="photo-preview" id="photo-preview">
+
+              <img id="preview-image"
+                alt="Selected banknote photograph" hidden />
+
+              <div id="photo-placeholder">
+                <svg width="38" height="38" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.2"
+                  aria-hidden="true">
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <circle cx="8" cy="10" r="1.5" />
+                  <path d="m3 17 5-4 4 3 4-5 5 6" />
+                </svg>
+                <strong>Banknote photograph</strong>
+                <span>Optional front or reverse image</span>
+              </div>
+
+            </div>
+
+            <label for="note-photo" class="button button-outline button-full">
+              Choose Photograph
+            </label>
+
+            <input type="file" id="note-photo"
+              accept="image/jpeg,image/png,image/webp" class="sr-only" />
+
+            <button type="button" id="remove-photo"
+              class="text-action" hidden>
+              Remove photograph
+            </button>
+
+            <p class="form-hint">
+              JPG, PNG or WebP. Maximum original size 10 MB.
+              Images are resized locally.
+            </p>
+
+            <div class="pattern-preview">
+
+              <span class="eyebrow">Serial Intelligence</span>
+
+              <h3>Detected patterns</h3>
+
+              <div id="live-patterns">
+                <p>Enter the numeric serial to analyze its patterns.</p>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="record-fields">
+
+            <div class="field-group">
+              <label for="note-status">Collection status</label>
+              <select id="note-status">
+                <option value="owned">In my collection</option>
+                <option value="wishlist">On my wishlist</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+
+              <div class="field-group">
+                <label for="note-currency">Currency *</label>
+                <select id="note-currency" required>
+                  {currencies.map(c => (
+                    <option value={c.code}>{c.code} — {c.name}</option>
+                  ))}
+                  <option value="OTHER">Other currency</option>
+                </select>
+              </div>
+
+              <div class="field-group">
+                <label for="note-denomination">Denomination *</label>
+                <input type="number" id="note-denomination"
+                  min="0.000001" max="100000000000000"
+                  step="any" required placeholder="100" />
+              </div>
+
+            </div>
+
+            <div class="field-group" id="custom-currency-group" hidden>
+              <label for="custom-currency">Three-letter currency code</label>
+              <input id="custom-currency" maxlength="3"
+                pattern="[A-Za-z]{3}" placeholder="CHF" />
+            </div>
+
+            <div class="field-group">
+              <label for="note-serial">Printed serial number</label>
+              <input id="note-serial" maxlength="64"
+                autocomplete="off" spellcheck="false"
+                placeholder="B12344321A" />
+            </div>
+
+            <div class="field-group">
+              <label for="note-numeric">Numeric serial for pattern analysis</label>
+              <input id="note-numeric" inputmode="numeric"
+                maxlength="12" pattern="[0-9]{6,12}"
+                placeholder="12344321" />
+              <p class="form-hint">
+                Enter only the serial digits, excluding year codes
+                and prefix identifiers. Leading zeros are preserved.
+              </p>
+            </div>
+
+            <div class="field-row">
+
+              <div class="field-group">
+                <label for="note-series">Series / year</label>
+                <input id="note-series" maxlength="80"
+                  placeholder="2017A" />
+              </div>
+
+              <div class="field-group">
+                <label for="note-condition">Condition</label>
+                <select id="note-condition">
+                  {conditions.map(c => <option value={c}>{c}</option>)}
+                </select>
+              </div>
+
+            </div>
+
+            <div class="field-group">
+              <label for="note-title">Personal title</label>
+              <input id="note-title" maxlength="120"
+                placeholder="My first radar banknote" />
+            </div>
+
+            <div class="field-row">
+
+              <div class="field-group">
+                <label for="note-cost">Acquisition cost</label>
+                <input id="note-cost" type="number"
+                  min="0" max="1000000000000" step="0.01"
+                  placeholder="Optional" />
+              </div>
+
+              <div class="field-group">
+                <label for="cost-currency">Payment currency</label>
+                <input id="cost-currency" maxlength="3"
+                  pattern="[A-Za-z]{3}" value="USD" />
+              </div>
+
+            </div>
+
+            <div class="field-row">
+
+              <div class="field-group">
+                <label for="note-date">Acquisition date</label>
+                <input type="date" id="note-date" />
+              </div>
+
+              <div class="field-group">
+                <label for="note-source">Acquired from</label>
+                <input id="note-source" maxlength="120"
+                  placeholder="Dealer, exchange, gift..." />
+              </div>
+
+            </div>
+
+            <div class="field-group">
+              <label for="note-description">Personal notes</label>
+              <textarea id="note-description" rows="4" maxlength="3000"
+                placeholder="History, provenance or details about this banknote..."></textarea>
+            </div>
+
+          </div>
+
+        </div>
+
+        <p id="form-feedback" class="collection-feedback" role="status"></p>
+
+        <div class="dialog-footer">
+
+          <button type="button" id="cancel-note" class="button button-outline">
+            Cancel
+          </button>
+
+          <button type="submit" id="save-note" class="button button-primary">
+            Save Banknote ↗
+          </button>
+
+        </div>
+
+      </form>
+
+    </dialog>
+
+    <!-- DETAILS DIALOG -->
+
+    <dialog id="detail-dialog" class="vault-dialog detail-dialog"
+      aria-labelledby="detail-title">
+
+      <div class="dialog-heading">
+        <div>
+          <span class="eyebrow">Banknote Archive</span>
+          <h2 id="detail-title">Banknote details</h2>
+        </div>
+        <button type="button" id="close-detail"
+          class="close-button" aria-label="Close details">×</button>
+      </div>
+
+      <div id="detail-content"></div>
+
+      <div class="dialog-footer detail-footer">
+
+        <button type="button" id="delete-note" class="danger-button">
+          Delete record
+        </button>
+
+        <button type="button" id="edit-note" class="button button-primary">
+          Edit Banknote ↗
+        </button>
+
+      </div>
+
+    </dialog>
+
+    <!-- CONFIRMATION DIALOG -->
+
+    <dialog id="confirm-dialog" class="vault-dialog confirm-dialog"
+      aria-labelledby="confirm-title">
+
+      <div class="dialog-heading">
+        <div>
+          <span class="eyebrow">Confirm Action</span>
+          <h2 id="confirm-title">Confirm deletion</h2>
+        </div>
+      </div>
+
+      <p id="confirm-description"></p>
+
+      <div class="dialog-footer">
+        <button type="button" id="cancel-confirm"
+          class="button button-outline">Cancel</button>
+        <button type="button" id="accept-confirm"
+          class="danger-button">Confirm</button>
+      </div>
+
+    </dialog>
+
+    <!-- HOW IT WORKS -->
+
+    <section class="section" id="how-it-works">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Getting Started</span>
+          <h2>Build an archive worth keeping.</h2>
+          <p>
+            Start with a single banknote and grow your
+            collection at your own pace.
+          </p>
+        </div>
+
+        <div class="steps-grid">
+
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <h3>Catalog your banknotes</h3>
+            <p>
+              Enter the currency, denomination, printed serial
+              number, series and recorded condition of each note.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <h3>Preserve the details</h3>
+            <p>
+              Add photographs, acquisition costs, personal
+              observations and information about provenance.
+            </p>
+          </article>
+
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <h3>Explore and protect</h3>
+            <p>
+              Review your collection statistics, discover serial
+              patterns and export regular backups.
+            </p>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- EDITORIAL CONTENT -->
+
+    <section class="section section-alternate">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">The Collector's Guide</span>
+
+          <h2>How to organize a paper money collection.</h2>
+
+          <p>
+            A well-documented banknote collection preserves more
+            than currency. It records historical context,
+            geographical diversity, design changes and the
+            individual characteristics of each banknote.
+          </p>
+
+          <h3>Record the complete serial number</h3>
+
+          <p>
+            Include printed letters, leading zeros and replacement
+            symbols. The complete identifier can be useful when
+            researching a banknote's production history.
+          </p>
+
+          <h3>Keep condition records consistent</h3>
+
+          <p>
+            Collectors commonly use descriptive grades ranging
+            from Poor to Uncirculated. Record your observations
+            consistently, and distinguish personal assessments
+            from professional third-party grading.
+          </p>
+
+          <h3>Document acquisition information</h3>
+
+          <p>
+            Recording the purchase date, seller and amount paid
+            helps establish the history of your collection.
+            Acquisition cost should not be confused with current
+            market value.
+          </p>
+
+          <h3>Maintain photographic records</h3>
+
+          <p>
+            Photographs provide a useful reference for identifying
+            design variations, condition changes and individual
+            serial numbers. Store original photographs separately
+            if you need archival-quality copies.
+          </p>
+
+          <h3>Back up your digital inventory</h3>
+
+          <p>
+            Browser storage is convenient but is not permanent
+            archival storage. Export a complete JSON backup
+            regularly and keep copies in a safe location.
+          </p>
+
+        </article>
+
+        <aside class="panel collector-checklist">
+
+          <span class="eyebrow">Record Essentials</span>
+
+          <h3>What should you document?</h3>
+
+          {[
+            "Currency and denomination",
+            "Complete printed serial number",
+            "Series or issue year",
+            "Recorded condition",
+            "Banknote photograph",
+            "Acquisition date and cost",
+            "Seller or provenance",
+            "Interesting serial patterns",
+            "Personal observations",
+            "Regular collection backups"
+          ].map(item => (
+            <div class="checklist-row">
+              <span aria-hidden="true">✓</span>
+              {item}
+            </div>
+          ))}
+
+          <div class="notice">
+            NoteFolio is a documentation and research utility.
+            It does not authenticate or professionally grade banknotes.
+          </div>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+    <!-- PRIVACY -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="privacy-panel">
+
+          <div>
+            <span class="vault-eyebrow">Privacy by design</span>
+            <h2>Your collection belongs to you.</h2>
+            <p>
+              The collection manager processes and stores your
+              records locally. No collection account, remote
+              database or photograph upload service is required.
+            </p>
+            <p>
+              Your browser can remove locally stored information.
+              Use the backup feature to keep an independent copy
+              of your collection.
+            </p>
+          </div>
+
+          <div class="privacy-emblem" aria-hidden="true">
+            <svg width="100" height="100" viewBox="0 0 24 24"
+              fill="none" stroke="currentColor" stroke-width=".65">
+              <path d="M12 2 3 6v6c0 5 5 8 9 10 4-2 9-5 9-10V6Z" />
+              <rect x="8" y="10" width="8" height="6" rx="1" />
+              <path d="M10 10V8a2 2 0 0 1 4 0v2" />
+            </svg>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section class="section section-alternate">
+
+      <div class="container faq-container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Frequently Asked Questions</span>
+          <h2>Banknote collection management.</h2>
+        </div>
+
+        <div class="faq-list">
+          {faqs.map(faq => (
+            <details class="faq-item">
+              <summary>{faq.q}</summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RELATED TOOLS -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Continue Exploring</span>
+          <h2>More ways to discover your banknotes.</h2>
+        </div>
+
+        <div class="tools-grid">
+
+          {tools.map(tool => (
+            <a href={tool.href} class="tool-card">
+              <div class="tool-card-top">
+                <span class="tool-icon" aria-hidden="true">{tool.icon}</span>
+              </div>
+              <h3>{tool.name}</h3>
+              <p>{tool.description}</p>
+              <span class="tool-link">Open tool ↗</span>
+            </a>
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <RelatedTools toolId="collection" />
+  </main>
+
+  <!-- FOOTER -->
+
+  <Footer />
+
+</body>
+</html>
+
+<style>
+
+  :global([hidden]) {
+    display: none !important;
+  }
+
+  .vault-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: #102e26;
+    color: #f7f5ef;
+    padding: 35px 0 90px;
+  }
+
+  .vault-orbit {
+    position: absolute;
+    border: 1px solid rgba(179,148,89,.13);
+    border-radius: 50%;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .orbit-one {
+    width: 850px;
+    height: 850px;
+    top: -400px;
+    right: -230px;
+  }
+
+  .orbit-two {
+    width: 650px;
+    height: 650px;
+    bottom: -480px;
+    left: -200px;
+  }
+
+  .vault-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: .76rem;
+    color: #b6c7bc;
+  }
+
+  .vault-breadcrumb a {
+    color: #d5bf8a;
+    text-decoration: none;
+  }
+
+  .vault-hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 50px;
+    padding-top: 65px;
+  }
+
+  .vault-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #d5bf8a;
+    font-size: .7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .14em;
+  }
+
+  .gold-dot {
+    width: 7px;
+    height: 7px;
+    background: #d5bf8a;
+    border-radius: 50%;
+    box-shadow: 0 0 14px #b39459;
+  }
+
+  .vault-hero h1 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(3.4rem, 6.5vw, 6.6rem);
+    line-height: .96;
+    letter-spacing: -.05em;
+    font-weight: 400;
+    color: #f7f5ef;
+    margin: 24px 0;
+  }
+
+  .vault-hero h1 em {
+    display: block;
+    color: #d5bf8a;
+    font-weight: 400;
+  }
+
+  .vault-hero-copy > p {
+    color: #b9cbc0;
+    max-width: 540px;
+    line-height: 1.9;
+  }
+
+  .vault-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px 0;
+  }
+
+  .vault-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 15px 23px;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: transform .2s, background .2s;
+  }
+
+  .vault-button:hover {
+    transform: translateY(-3px);
+  }
+
+  .gold-button {
+    background: #d5bf8a;
+    color: #102e26;
+  }
+
+  .ghost-button {
+    border: 1px solid #547266;
+    color: #f7f5ef;
+  }
+
+  .vault-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    color: #b9cbc0;
+    font-size: .72rem;
+  }
+
+  /* Original decorative banknote artwork */
+
+  .vault-art {
+    position: relative;
+    height: 350px;
+    perspective: 1000px;
+  }
+
+  .vault-art-ring {
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(213,191,138,.16);
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse,
+      rgba(179,148,89,.12),
+      transparent 70%
+    );
+  }
+
+  .art-note {
+    position: absolute;
+    left: 8%;
+    top: 20%;
+    width: 84%;
+    aspect-ratio: 1.8;
+    border-radius: 12px;
+    border: 1px solid rgba(213,191,138,.5);
+    box-shadow: 0 25px 50px rgba(0,0,0,.25);
+    padding: 20px;
+    overflow: hidden;
+    background-image: repeating-radial-gradient(
+      ellipse at center,
+      transparent 0 8px,
+      rgba(255,255,255,.04) 9px 10px
+    );
+  }
+
+  .art-note-back {
+    background-color: #887346;
+    transform: translateY(-55px) rotate(12deg);
+    color: #f1e7cc;
+  }
+
+  .art-note-middle {
+    background-color: #46665b;
+    transform: translateY(-20px) rotate(-9deg);
+    color: #dce9df;
+  }
+
+  .art-note-front {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background-color: #d8c69b;
+    color: #21483c;
+    transform: translateY(20px) rotate(-3deg);
+    animation: note-float 6s ease-in-out infinite;
+  }
+
+  .art-note-top,
+  .art-note-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .55rem;
+    font-weight: 700;
+    letter-spacing: .13em;
+  }
+
+  .art-note-center {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .art-note-center strong {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(3rem, 6vw, 5rem);
+    font-weight: 400;
+  }
+
+  .art-medallion {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    aspect-ratio: 1;
+    border: 4px double currentColor;
+    border-radius: 50%;
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 3rem;
+  }
+
+  .art-note-back > span,
+  .art-note-middle > span,
+  .art-note-back small,
+  .art-note-middle small {
+    display: block;
+    font-size: .55rem;
+    letter-spacing: .1em;
+  }
+
+  .art-note-back > strong,
+  .art-note-middle > strong {
+    font-size: 3rem;
+  }
+
+  .floating-label {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border: 1px solid rgba(213,191,138,.25);
+    border-radius: 12px;
+    background: rgba(33,72,60,.85);
+    backdrop-filter: blur(15px);
+    box-shadow: 0 15px 30px rgba(0,0,0,.15);
+  }
+
+  .floating-icon {
+    font-size: 1.7rem;
+    color: #d5bf8a;
+  }
+
+  .floating-label strong,
+  .floating-label small {
+    display: block;
+  }
+
+  .floating-label strong {
+    font-size: .78rem;
+    color: #f7f5ef;
+  }
+
+  .floating-label small {
+    font-size: .65rem;
+    color: #b9cbc0;
+    margin-top: 5px;
+  }
+
+  @keyframes note-float {
+    0%, 100% { transform: translateY(20px) rotate(-3deg); }
+    50% { transform: translateY(9px) rotate(-1deg); }
+  }
+
+  /* Application */
+
+  .collection-section {
+    padding: 65px 0 80px;
+    background: #f4f5ef;
+    scroll-margin-top: 90px;
+  }
+
+  .collection-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 26px;
+  }
+
+  .collection-heading h2 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(2.2rem, 4vw, 3.6rem);
+    font-weight: 500;
+    letter-spacing: -.035em;
+    margin: 10px 0;
+  }
+
+  .collection-heading p {
+    color: #68776e;
+    font-size: .85rem;
+    margin: 0;
+  }
+
+  .storage-banner {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px;
+    background: #e7ede4;
+    border: 1px solid #d4e0d3;
+    border-radius: 12px;
+    margin-bottom: 24px;
+  }
+
+  .storage-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    background: #d6e3d5;
+    border-radius: 10px;
+    color: #21483c;
+  }
+
+  .storage-copy {
+    flex: 1;
+  }
+
+  .storage-copy strong {
+    font-size: .82rem;
+  }
+
+  .storage-copy p {
+    margin: 5px 0 0;
+    font-size: .73rem;
+    line-height: 1.6;
+    color: #52645b;
+  }
+
+  .small-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 13px;
+    border: 1px solid #d5ded3;
+    border-radius: 7px;
+    background: #fff;
+    color: #21483c;
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .small-action:hover {
+    background: #e8eee5;
+  }
+
+  .vault-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 16px;
+  }
+
+  .vault-stat {
+    min-width: 0;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #dce3d9;
+    border-radius: 14px;
+    transition: transform .25s, box-shadow .25s;
+  }
+
+  .vault-stat:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(16,46,38,.06);
+  }
+
+  .stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: .77rem;
+    color: #68776e;
+  }
+
+  .stat-symbol {
+    font-size: 1.3rem;
+    color: #927645;
+  }
+
+  .vault-stat > strong {
+    display: block;
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(2.7rem, 5vw, 4rem);
+    line-height: 1;
+    font-weight: 400;
+    margin: 18px 0 12px;
+    color: #102e26;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .vault-stat > small {
+    display: block;
+    color: #68776e;
+    font-size: .7rem;
+    line-height: 1.5;
+  }
+
+  .featured-stat {
+    background: #102e26;
+    border-color: #102e26;
+  }
+
+  .featured-stat > strong {
+    color: #f7f5ef;
+  }
+
+  .featured-stat .stat-top,
+  .featured-stat > small {
+    color: #b9cbc0;
+  }
+
+  .featured-stat .stat-symbol {
+    color: #d5bf8a;
+  }
+
+  /* Analytics */
+
+  .collection-analytics {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0 30px;
+  }
+
+  .analytics-card {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #dce3d9;
+    border-radius: 14px;
+    padding: 22px;
+  }
+
+  .analytics-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .analytics-heading h3 {
+    font-size: .9rem;
+    margin: 0 0 6px;
+  }
+
+  .analytics-heading p {
+    font-size: .7rem;
+    color: #68776e;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .analytics-symbol {
+    font-size: 1.4rem;
+    color: #927645;
+  }
+
+  .currency-chart-layout {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .currency-ring {
+    display: grid;
+    place-items: center;
+    width: 120px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #e8ede5;
+    flex-shrink: 0;
+  }
+
+  .currency-ring-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 77%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  .currency-ring-center strong {
+    font-size: 1.7rem;
+    font-weight: 600;
+  }
+
+  .currency-ring-center span {
+    font-size: .6rem;
+    color: #68776e;
+  }
+
+  .currency-legend {
+    flex: 1;
+    min-width: 90px;
+    max-height: 210px;
+    overflow-y: auto;
+  }
+
+  .chart-empty {
+    font-size: .76rem;
+    line-height: 1.7;
+    color: #68776e;
+  }
+
+  :global(.vault-legend-row) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 0;
+    font-size: .73rem;
+  }
+
+  :global(.vault-legend-dot) {
+    width: 8px;
+    height: 8px;
+    flex-shrink: 0;
+    border-radius: 3px;
+  }
+
+  :global(.vault-legend-row strong) {
+    margin-left: auto;
+  }
+
+  :global(.condition-chart-row) {
+    margin-bottom: 13px;
+  }
+
+  :global(.condition-chart-label) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: .7rem;
+    margin-bottom: 7px;
+  }
+
+  :global(.condition-track) {
+    height: 6px;
+    border-radius: 10px;
+    background: #e8ede5;
+    overflow: hidden;
+  }
+
+  :global(.condition-fill) {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg,#21483c,#8ca390);
+    border-radius: 10px;
+  }
+
+  :global(.cost-row) {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e8ede5;
+    font-size: .8rem;
+  }
+
+  :global(.cost-row strong) {
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  .analytics-disclaimer {
+    margin: 18px 0 0;
+    font-size: .65rem;
+    line-height: 1.6;
+    color: #68776e;
+  }
+
+  /* Collection library */
+
+  .library-shell {
+    background: #fff;
+    border: 1px solid #dce3d9;
+    border-radius: 16px;
+    box-shadow: 0 12px 35px rgba(16,46,38,.035);
+  }
+
+  .library-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding: 25px;
+  }
+
+  .library-header h3 {
+    margin: 0 0 5px;
+    font-size: 1.15rem;
+  }
+
+  .library-header p {
+    margin: 0;
+    font-size: .75rem;
+    color: #68776e;
+  }
+
+  .library-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .backup-menu {
+    position: relative;
+  }
+
+  .backup-menu summary {
+    list-style: none;
+  }
+
+  .backup-menu summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .backup-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 245px;
+    padding: 6px;
+    border: 1px solid #dce3d9;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 15px 40px rgba(16,46,38,.12);
+    z-index: 20;
+  }
+
+  .backup-dropdown button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-size: .75rem;
+    color: #21483c;
+    cursor: pointer;
+  }
+
+  .backup-dropdown button:hover {
+    background: #f1f4ee;
+  }
+
+  .backup-dropdown .danger-text {
+    color: #a23d2d;
+  }
+
+  .library-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0 25px;
+    border-bottom: 1px solid #dce3d9;
+  }
+
+  .library-tabs {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+  }
+
+  .library-tabs button {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #68776e;
+    font: inherit;
+    font-size: .8rem;
+    padding: 15px 3px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .library-tabs button[aria-pressed="true"] {
+    color: #102e26;
+    font-weight: 700;
+    border-bottom-color: #21483c;
+  }
+
+  .library-tabs button span {
+    font-size: .65rem;
+    background: #e8ede5;
+    border-radius: 15px;
+    padding: 3px 7px;
+  }
+
+  .view-switch {
+    display: flex;
+    background: #f0f3ed;
+    border-radius: 7px;
+    padding: 3px;
+    flex-shrink: 0;
+  }
+
+  .view-switch button {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 32px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: #68776e;
+    cursor: pointer;
+  }
+
+  .view-switch button[aria-pressed="true"] {
+    background: #fff;
+    color: #102e26;
+    box-shadow: 0 2px 6px rgba(0,0,0,.07);
+  }
+
+  .library-filters {
+    display: grid;
+    grid-template-columns: 1.7fr 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 22px 25px 12px;
+  }
+
+  .collection-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 12px;
+    border: 1px solid #dce3d9;
+    border-radius: 8px;
+    color: #68776e;
+    min-width: 0;
+  }
+
+  .collection-search input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: .8rem;
+  }
+
+  .library-filters select {
+    min-width: 0;
+    width: 100%;
+    font-size: .75rem;
+  }
+
+  .extra-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    padding: 0 25px 20px;
+  }
+
+  .extra-filters label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .75rem;
+    color: #52645b;
+  }
+
+  .extra-filters input {
+    accent-color: #21483c;
+  }
+
+  .text-action {
+    border: 0;
+    padding: 4px 0;
+    background: transparent;
+    color: #396554;
+    font: inherit;
+    font-size: .75rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  /* Dynamically generated collection cards */
+
+  .collection-gallery {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 18px;
+    padding: 0 25px 25px;
+  }
+
+  :global(.vault-note-card) {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid #dce3d9;
+    border-radius: 12px;
+    background: #fff;
+    transition: transform .25s, box-shadow .25s;
+  }
+
+  :global(.vault-note-card:hover) {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(16,46,38,.08);
+  }
+
+  :global(.note-card-image) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 160px;
+    aspect-ratio: 1.8;
+    background: #edf1e9;
+    overflow: hidden;
+  }
+
+  :global(.note-card-image img) {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  :global(.generated-note) {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 84%;
+    aspect-ratio: 1.85;
+    padding: 12px;
+    border: 3px double rgba(255,255,255,.4);
+    border-radius: 8px;
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(0,0,0,.12);
+    background-image: repeating-radial-gradient(
+      ellipse at center,
+      transparent 0 7px,
+      rgba(255,255,255,.07) 8px 9px
+    );
+    box-sizing: border-box;
+  }
+
+  :global(.generated-note-top) {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: .55rem;
+    letter-spacing: .08em;
+  }
+
+  :global(.generated-note-value) {
+    text-align: center;
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(1.4rem, 3vw, 2.7rem);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.generated-note-serial) {
+    font-family: monospace;
+    font-size: .65rem;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  :global(.note-card-body) {
+    padding: 18px;
+    flex: 1;
+  }
+
+  :global(.note-card-top) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  :global(.note-currency-label) {
+    font-size: .68rem;
+    color: #68776e;
+    font-weight: 650;
+    letter-spacing: .06em;
+  }
+
+  :global(.note-status-label) {
+    font-size: .63rem;
+    color: #396554;
+    background: #e8eee5;
+    padding: 4px 7px;
+    border-radius: 5px;
+  }
+
+  :global(.note-status-label.wishlist) {
+    color: #785e2e;
+    background: #f1e8d3;
+  }
+
+  :global(.note-card-title) {
+    font-size: 1rem;
+    margin: 0 0 8px;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.note-card-meta) {
+    font-size: .73rem;
+    color: #68776e;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.note-card-serial) {
+    display: block;
+    font-family: monospace;
+    font-size: .76rem;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+    color: #21483c;
+  }
+
+  :global(.vault-pattern-list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin: 12px 0;
+  }
+
+  :global(.vault-pattern-chip) {
+    display: inline-flex;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: #f1e8d3;
+    color: #785e2e;
+    font-size: .65rem;
+  }
+
+  :global(.note-card-footer) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border-top: 1px solid #edf0e9;
+  }
+
+  :global(.note-card-footer small) {
+    font-size: .7rem;
+    color: #68776e;
+    overflow-wrap: anywhere;
+  }
+
+  :global(.record-open) {
+    padding: 8px 12px;
+    border: 1px solid #dce3d9;
+    border-radius: 6px;
+    background: #fff;
+    color: #21483c;
+    font: inherit;
+    font-size: .72rem;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  :global(.record-open:hover) {
+    background: #e8eee5;
+  }
+
+  /* Table */
+
+  .collection-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .collection-table {
+    width: 100%;
+    min-width: 820px;
+    border-collapse: collapse;
+    font-size: .8rem;
+  }
+
+  .collection-table th {
+    padding: 15px 20px;
+    text-align: left;
+    background: #f1f4ee;
+    color: #68776e;
+    font-size: .72rem;
+    font-weight: 650;
+  }
+
+  :global(.collection-table td) {
+    padding: 18px 20px;
+    border-bottom: 1px solid #edf0e9;
+    overflow-wrap: anywhere;
+    max-width: 260px;
+  }
+
+  :global(.collection-table tbody tr:hover) {
+    background: #f8faf6;
+  }
+
+  :global(.table-note-title) {
+    display: block;
+    font-size: .85rem;
+  }
+
+  :global(.table-note-subtitle) {
+    display: block;
+    color: #68776e;
+    font-size: .7rem;
+    margin-top: 5px;
+  }
+
+  /* Empty state */
+
+  .collection-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 60px 20px 75px;
+  }
+
+  .empty-illustration {
+    position: relative;
+    width: 160px;
+    height: 115px;
+    margin-bottom: 25px;
+  }
+
+  .empty-note {
+    position: absolute;
+    inset: 15px 5px;
+    border: 3px double #9ab09e;
+    border-radius: 8px;
+  }
+
+  .empty-note-back {
+    transform: rotate(12deg);
+    background: #e5ebe1;
+  }
+
+  .empty-note-front {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    transform: rotate(-8deg);
+    background: #dce7d9;
+    color: #396554;
+  }
+
+  .empty-note-front strong {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 2.7rem;
+    font-weight: 400;
+  }
+
+  .collection-empty h3 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 2rem;
+    font-weight: 500;
+    margin: 0 0 12px;
+  }
+
+  .collection-empty p {
+    max-width: 400px;
+    font-size: .85rem;
+    color: #68776e;
+    line-height: 1.7;
+    margin-bottom: 25px;
+  }
+
+  .collection-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 18px 25px;
+    border-top: 1px solid #dce3d9;
+    font-size: .75rem;
+    color: #68776e;
+  }
+
+  .collection-pagination > div {
+    display: flex;
+    gap: 8px;
+  }
+
+  .collection-pagination button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #dce3d9;
+    border-radius: 6px;
+    background: #fff;
+    color: #21483c;
+    cursor: pointer;
+  }
+
+  .collection-feedback {
+    font-size: .8rem;
+    line-height: 1.7;
+    color: #396554;
+    margin: 15px 0;
+  }
+
+  .collection-feedback:empty {
+    display: none;
+  }
+
+  .collection-feedback[data-error="true"] {
+    color: #a23d2d;
+  }
+
+  /* Dialogs */
+
+  .vault-dialog {
+    width: min(900px,calc(100% - 30px));
+    max-height: 90dvh;
+    overflow-y: auto;
+    padding: 30px;
+    border: 1px solid #dce3d9;
+    border-radius: 18px;
+    background: #fcfdf9;
+    color: #102e26;
+    box-shadow: 0 30px 100px rgba(0,0,0,.2);
+    box-sizing: border-box;
+  }
+
+  .vault-dialog::backdrop {
+    background: rgba(8,28,21,.7);
+    backdrop-filter: blur(5px);
+  }
+
+  .dialog-heading {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+  }
+
+  .dialog-heading h2 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 2.3rem;
+    font-weight: 500;
+    margin: 10px 0;
+  }
+
+  .dialog-heading p {
+    color: #68776e;
+    font-size: .8rem;
+    margin: 0;
+  }
+
+  .close-button {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    border: 1px solid #dce3d9;
+    border-radius: 50%;
+    background: transparent;
+    color: #21483c;
+    font-size: 1.4rem;
+    cursor: pointer;
+  }
+
+  .editor-grid {
+    display: grid;
+    grid-template-columns: .8fr 1.2fr;
+    gap: 28px;
+  }
+
+  .photo-editor {
+    min-width: 0;
+  }
+
+  .photo-preview {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1.5;
+    overflow: hidden;
+    background: #edf1e9;
+    border: 1px dashed #a9bbad;
+    border-radius: 12px;
+    margin-bottom: 14px;
+  }
+
+  .photo-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  #photo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 20px;
+    text-align: center;
+    color: #396554;
+  }
+
+  #photo-placeholder strong {
+    font-size: .8rem;
+  }
+
+  #photo-placeholder span {
+    font-size: .7rem;
+    color: #68776e;
+  }
+
+  .photo-editor > .button {
+    cursor: pointer;
+  }
+
+  .photo-editor:focus-within .photo-preview {
+    border-color: #927645;
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .pattern-preview {
+    padding: 20px;
+    margin-top: 24px;
+    background: #f0f3ed;
+    border: 1px solid #dce3d9;
+    border-radius: 12px;
+  }
+
+  .pattern-preview h3 {
+    font-size: 1rem;
+    margin: 10px 0;
+  }
+
+  :global(#live-patterns p) {
+    font-size: .75rem;
+    line-height: 1.7;
+    color: #68776e;
+  }
+
+  .record-fields {
+    min-width: 0;
+  }
+
+  .field-group {
+    min-width: 0;
+    margin-bottom: 16px;
+  }
+
+  .field-group label {
+    display: block;
+    font-size: .78rem;
+    font-weight: 650;
+    margin-bottom: 8px;
+  }
+
+  .field-group input,
+  .field-group select,
+  .field-group textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #d5ded3;
+    border-radius: 7px;
+    background: #fff;
+    color: #102e26;
+    font: inherit;
+    font-size: .82rem;
+    box-sizing: border-box;
+  }
+
+  .field-group textarea {
+    resize: vertical;
+  }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 14px;
+  }
+
+  .dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 20px;
+    margin-top: 12px;
+    border-top: 1px solid #dce3d9;
+  }
+
+  .detail-dialog {
+    width: min(650px,calc(100% - 30px));
+  }
+
+  :global(.detail-banknote-art) {
+    max-width: 480px;
+    margin: 0 auto 25px;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  :global(.detail-information-row) {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e8ede5;
+    font-size: .8rem;
+  }
+
+  :global(.detail-information-row span) {
+    color: #68776e;
+  }
+
+  :global(.detail-information-row strong) {
+    text-align: right;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+
+  :global(.detail-pattern-section) {
+    padding: 20px 0;
+  }
+
+  :global(.detail-research-link) {
+    display: inline-flex;
+    font-size: .8rem;
+    color: #396554;
+    text-decoration: underline;
+    margin-top: 12px;
+  }
+
+  .detail-footer {
+    justify-content: space-between;
+  }
+
+  .danger-button {
+    padding: 12px 18px;
+    border: 1px solid #b55d4e;
+    border-radius: 7px;
+    background: #fff5f2;
+    color: #a23d2d;
+    font: inherit;
+    font-size: .8rem;
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .confirm-dialog {
+    width: min(450px,calc(100% - 30px));
+  }
+
+  .confirm-dialog > p {
+    color: #52645b;
+    line-height: 1.8;
+    font-size: .85rem;
+  }
+
+  /* Editorial */
+
+  .collector-checklist {
+    padding: 28px;
+    align-self: start;
+  }
+
+  .collector-checklist h3 {
+    margin: 15px 0 20px;
+  }
+
+  .checklist-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #dce3d9;
+    font-size: .8rem;
+  }
+
+  .checklist-row span {
+    color: #396554;
+  }
+
+  .collector-checklist .notice {
+    margin-top: 22px;
+  }
+
+  .privacy-panel {
+    display: grid;
+    grid-template-columns: 1.5fr .5fr;
+    align-items: center;
+    gap: 30px;
+    padding: clamp(28px,5vw,60px);
+    border-radius: 18px;
+    background: #102e26;
+    color: #f7f5ef;
+  }
+
+  .privacy-panel h2 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(2rem,4vw,3.5rem);
+    font-weight: 400;
+    color: #f7f5ef;
+    margin: 18px 0;
+  }
+
+  .privacy-panel p {
+    color: #b9cbc0;
+    font-size: .9rem;
+    line-height: 1.8;
+  }
+
+  .privacy-emblem {
+    display: grid;
+    place-items: center;
+    color: #d5bf8a;
+  }
+
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #927645;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 1050px) {
+
+    .collection-analytics {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .analytics-card:last-child {
+      grid-column: 1 / -1;
+    }
+
+    .collection-gallery {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .library-filters {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+  }
+
+  @media (max-width: 800px) {
+
+    .vault-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 30px;
+      padding-top: 40px;
+    }
+
+    .vault-art {
+      width: min(100%,470px);
+      margin: 0 auto;
+    }
+
+    .vault-stat-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+    .editor-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .photo-editor {
+      max-width: 500px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+  }
+
+  @media (max-width: 600px) {
+
+    .vault-hero {
+      padding: 25px 0 45px;
+    }
+
+    .vault-art {
+      height: 270px;
+    }
+
+    .art-note {
+      padding: 14px;
+    }
+
+    .art-medallion {
+      width: 55px;
+      font-size: 2rem;
+    }
+
+    .collection-section {
+      padding: 40px 0;
+    }
+
+    .collection-heading > .button {
+      width: 100%;
+    }
+
+    .storage-banner {
+      flex-wrap: wrap;
+    }
+
+    .storage-copy {
+      flex-basis: calc(100% - 60px);
+    }
+
+    .storage-banner .small-action {
+      width: 100%;
+    }
+
+    .vault-stat-grid {
+      gap: 10px;
+    }
+
+    .vault-stat {
+      padding: 15px;
+    }
+
+    .collection-analytics {
+      grid-template-columns: 1fr;
+    }
+
+    .analytics-card:last-child {
+      grid-column: auto;
+    }
+
+    .library-header,
+    .library-navigation,
+    .library-filters,
+    .extra-filters,
+    .collection-pagination {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    .library-tabs {
+      gap: 10px;
+    }
+
+    .library-tabs button {
+      font-size: .7rem;
+    }
+
+    .library-filters {
+      grid-template-columns: 1fr;
+    }
+
+    .collection-gallery {
+      grid-template-columns: 1fr;
+      padding: 0 15px 15px;
+    }
+
+    .vault-dialog {
+      padding: 20px;
+    }
+
+    .field-row {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+
+    .privacy-panel {
+      grid-template-columns: 1fr;
+    }
+
+    .privacy-emblem {
+      display: none;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .art-note-front {
+      animation: none;
+    }
+
+    .vault-button,
+    .vault-stat,
+    :global(.vault-note-card) {
+      transition: none;
+    }
+
+  }
+
+</style>
+
+<script>
+  import { analyzeSerialPatterns } from "../lib/serial-patterns";
+  import { escapeCsvCell as csvCell } from "../lib/csv";
+
+
+  import "../animations.js";
+  import { animate } from "motion";
+
+  type Banknote = {
+    id: string;
+    status: "owned" | "wishlist";
+    currency: string;
+    denomination: number;
+    serial: string;
+    numericSerial: string;
+    series: string;
+    condition: string;
+    title: string;
+    cost: number | null;
+    costCurrency: string;
+    acquisitionDate: string;
+    source: string;
+    description: string;
+    photo: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+
+  const DB_NAME = "notefolio-collection";
+  const STORE_NAME = "banknotes";
+  const DB_VERSION = 1;
+
+  const MAX_RECORDS = 5000;
+  const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
+  const MAX_BACKUP_BYTES = 100 * 1024 * 1024;
+  const PAGE_SIZE = 12;
+
+  const currencyNames: Record<string,string> = {
+    USD: "US Dollar",
+    GBP: "British Pound",
+    EUR: "Euro",
+    CAD: "Canadian Dollar",
+    AUD: "Australian Dollar",
+    NZD: "New Zealand Dollar",
+    INR: "Indian Rupee",
+    JPY: "Japanese Yen",
+    SGD: "Singapore Dollar"
+  };
+
+  const currencyColors: Record<string,string> = {
+    USD: "#396554",
+    GBP: "#765a79",
+    EUR: "#547a94",
+    CAD: "#a45b50",
+    AUD: "#a78a4d",
+    NZD: "#537d82",
+    INR: "#b27b45",
+    JPY: "#82766d",
+    SGD: "#976c70"
+  };
+
+  const chartColors = [
+    "#21483c", "#b39459", "#547a94",
+    "#a45b50", "#765a79", "#537d82",
+    "#b27b45", "#82766d", "#976c70"
+  ];
+
+  const allowedConditions = [
+    "Ungraded",
+    "Uncirculated (UNC)",
+    "About Uncirculated (AU)",
+    "Extremely Fine (XF)",
+    "Very Fine (VF)",
+    "Fine (F)",
+    "Very Good (VG)",
+    "Good (G)",
+    "Fair",
+    "Poor"
+  ];
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+  let database: IDBDatabase | null = null;
+
+  let records: Banknote[] = [];
+  let filteredRecords: Banknote[] = [];
+
+  let activeTab = "owned";
+  let activeView = "gallery";
+  let currentPage = 1;
+
+  let currentPhoto = "";
+  let selectedRecord: Banknote | null = null;
+
+  let saving = false;
+  let processingPhoto = false;
+  let photoGeneration = 0;
+
+  let confirmAction: (() => Promise<void>) | null = null;
+
+  const metricAnimations = new Map<
+    string,
+    ReturnType<typeof animate>
+  >();
+
+  /* DOM helpers */
+
+  function get<T extends HTMLElement>(id: string): T {
+    return document.getElementById(id) as T;
+  }
+
+  function value(id: string): string {
+    return get<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      id
+    ).value;
+  }
+
+  function setValue(id: string, content: string): void {
+    get<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
+      id
+    ).value = content;
+  }
+
+  function text(id: string, content: string): void {
+    get(id).textContent = content;
+  }
+
+  function make<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className = "",
+    content = ""
+  ): HTMLElementTagNameMap[K] {
+
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (content) element.textContent = content;
+
+    return element;
+  }
+
+  function feedback(
+    message: string,
+    error = false,
+    id = "collection-feedback"
+  ): void {
+
+    const element = get(id);
+
+    element.textContent = message;
+    element.dataset.error = String(error);
+  }
+
+  function formatNumber(number: number): string {
+    return number.toLocaleString("en-US", {
+      maximumFractionDigits: 6
+    });
+  }
+
+  function formatMoney(amount: number, currency: string): string {
+    return `${currency} ${amount.toLocaleString("en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    })}`;
+  }
+
+  function createId(): string {
+
+    if (typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+
+    return Array.from(
+      crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2,"0")
+    ).join("");
+  }
+
+  function setDatabaseActions(enabled: boolean): void {
+
+    document.querySelectorAll<HTMLButtonElement>(
+      "[data-db-action]"
+    ).forEach(button => {
+      button.disabled = !enabled;
+    });
+  }
+
+  /* IndexedDB */
+
+  function openDatabase(): Promise<IDBDatabase> {
+
+    return new Promise((resolve,reject) => {
+
+      const request = indexedDB.open(DB_NAME,DB_VERSION);
+
+      request.onupgradeneeded = () => {
+
+        const db = request.result;
+
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+
+          db.createObjectStore(STORE_NAME,{
+            keyPath: "id"
+          });
+
+        }
+      };
+
+      request.onsuccess = () => resolve(request.result);
+
+      request.onerror = () => reject(request.error);
+
+      request.onblocked = () => reject(
+        new Error("Close other NoteFolio tabs and reload.")
+      );
+
+    });
+  }
+
+  function readRecords(): Promise<Banknote[]> {
+
+    return new Promise((resolve,reject) => {
+
+      if (!database) {
+        reject(new Error("Storage is unavailable."));
+        return;
+      }
+
+      const transaction = database.transaction(
+        STORE_NAME,"readonly"
+      );
+
+      const request = transaction
+        .objectStore(STORE_NAME)
+        .getAll();
+
+      request.onsuccess = () => resolve(request.result);
+
+      request.onerror = () => reject(request.error);
+
+      transaction.onabort = () => reject(transaction.error);
+
+    });
+  }
+
+  function writeRecords(items: Banknote[]): Promise<void> {
+
+    return new Promise((resolve,reject) => {
+
+      if (!database) {
+        reject(new Error("Storage is unavailable."));
+        return;
+      }
+
+      const transaction = database.transaction(
+        STORE_NAME,"readwrite"
+      );
+
+      const store = transaction.objectStore(STORE_NAME);
+
+      items.forEach(item => store.put(item));
+
+      transaction.oncomplete = () => resolve();
+
+      transaction.onerror = () => reject(transaction.error);
+
+      transaction.onabort = () => reject(transaction.error);
+
+    });
+  }
+
+  function deleteRecord(id: string): Promise<void> {
+
+    return new Promise((resolve,reject) => {
+
+      if (!database) {
+        reject(new Error("Storage is unavailable."));
+        return;
+      }
+
+      const transaction = database.transaction(
+        STORE_NAME,"readwrite"
+      );
+
+      transaction.objectStore(STORE_NAME).delete(id);
+
+      transaction.oncomplete = () => resolve();
+
+      transaction.onerror = () => reject(transaction.error);
+
+      transaction.onabort = () => reject(transaction.error);
+
+    });
+  }
+
+  function clearRecords(): Promise<void> {
+
+    return new Promise((resolve,reject) => {
+
+      if (!database) {
+        reject(new Error("Storage is unavailable."));
+        return;
+      }
+
+      const transaction = database.transaction(
+        STORE_NAME,"readwrite"
+      );
+
+      transaction.objectStore(STORE_NAME).clear();
+
+      transaction.oncomplete = () => resolve();
+
+      transaction.onerror = () => reject(transaction.error);
+
+      transaction.onabort = () => reject(transaction.error);
+
+    });
+  }
+
+  async function refreshRecords(): Promise<void> {
+
+    records = await readRecords();
+
+    updateCurrencyFilter();
+
+    updateDashboard();
+
+    applyFilters();
+  }
+
+  /* Serial pattern analysis */
+
+  function detectPatterns(digits: string): string[] {
+
+    if (!/^\d{6,12}$/.test(digits)) return [];
+
+    const chars = digits.split("");
+    const unique = new Set(chars);
+    const labels: Record<string, string> = {
+      solid: "Solid",
+      radar: "Radar",
+      repeater: "Repeater",
+      "super-repeater": "Super Repeater",
+      ascending: "Ascending Ladder",
+      descending: "Descending Ladder",
+      binary: "Binary 0/1",
+      "two-digit": "Two-Digit Serial",
+      low: "Low Serial",
+      high: "High Serial",
+      birthday: "Birthday Pattern",
+    };
+    const patterns = analyzeSerialPatterns(digits)
+      .map((pattern) => labels[pattern])
+      .filter((label): label is string => Boolean(label));
+
+    if (
+      digits.length % 2 === 0 &&
+      unique.size > 1 &&
+      chars.every((digit,index) =>
+        index % 2 === 0 || digit === chars[index-1]
+      )
+    ) {
+      patterns.push("Consecutive Pairs");
+    }
+
+    if (digits.length === 8) {
+
+      const frequency: Record<string,number> = {};
+
+      chars.forEach(digit => {
+        frequency[digit] = (frequency[digit] ?? 0) + 1;
+      });
+
+      const highest = Math.max(...Object.values(frequency));
+
+      if (highest === 7) patterns.push("Seven of a Kind");
+      if (highest === 6) patterns.push("Six of a Kind");
+
+    }
+
+    return patterns;
+  }
+
+  function patternChips(patterns: string[]): HTMLElement {
+
+    const list = make("div","vault-pattern-list");
+
+    patterns.forEach(pattern => {
+      list.append(
+        make("span","vault-pattern-chip",pattern)
+      );
+    });
+
+    return list;
+  }
+
+  function updateLivePatterns(): void {
+
+    const target = get("live-patterns");
+
+    target.replaceChildren();
+
+    const digits = value("note-numeric").trim();
+
+    if (!digits) {
+
+      target.append(make(
+        "p","",
+        "Enter the numeric serial to analyze its patterns."
+      ));
+
+      return;
+    }
+
+    if (!/^\d{6,12}$/.test(digits)) {
+
+      target.append(make(
+        "p","",
+        "Enter between 6 and 12 numeric digits."
+      ));
+
+      return;
+    }
+
+    const patterns = detectPatterns(digits);
+
+    if (patterns.length) {
+      target.append(patternChips(patterns));
+    } else {
+      target.append(make(
+        "p","",
+        "No supported fancy patterns detected."
+      ));
+    }
+  }
+
+  /* Statistics */
+
+  function updateMetric(id: string,target: number): void {
+
+    const element = get(id);
+
+    metricAnimations.get(id)?.stop();
+
+    const previous = Number(
+      element.textContent?.replace(/,/g,"") ?? 0
+    ) || 0;
+
+    if (reducedMotion.matches) {
+
+      element.textContent = formatNumber(target);
+
+      return;
+    }
+
+    const animation = animate(previous,target,{
+      duration: .4,
+      onUpdate: latest => {
+        element.textContent = formatNumber(Math.round(latest));
+      }
+    });
+
+    metricAnimations.set(id,animation);
+  }
+
+  function updateDashboard(): void {
+
+    const owned = records.filter(r => r.status === "owned");
+
+    const wishlist = records.filter(r => r.status === "wishlist");
+
+    const currencies = new Set(owned.map(r => r.currency));
+
+    const fancy = owned.filter(
+      r => detectPatterns(r.numericSerial).length > 0
+    );
+
+    updateMetric("total-notes",owned.length);
+
+    updateMetric("total-currencies",currencies.size);
+
+    updateMetric("total-fancy",fancy.length);
+
+    updateMetric("total-wishlist",wishlist.length);
+
+    text("owned-tab-count",formatNumber(owned.length));
+
+    text("wishlist-tab-count",formatNumber(wishlist.length));
+
+    text("ring-total",formatNumber(owned.length));
+
+    renderCurrencyChart(owned);
+
+    renderConditionChart(owned);
+
+    renderCosts(owned);
+  }
+
+  function renderCurrencyChart(owned: Banknote[]): void {
+
+    const legend = get("currency-legend");
+
+    const ring = get("currency-ring");
+
+    legend.replaceChildren();
+
+    if (!owned.length) {
+
+      ring.style.background = "#e8ede5";
+
+      ring.setAttribute("aria-label","No currency data");
+
+      legend.append(make(
+        "p","chart-empty",
+        "Add banknotes to see your currency distribution."
+      ));
+
+      return;
+    }
+
+    const counts = new Map<string,number>();
+
+    owned.forEach(record => {
+
+      counts.set(
+        record.currency,
+        (counts.get(record.currency) ?? 0) + 1
+      );
+
+    });
+
+    const entries = [...counts.entries()]
+      .sort((a,b) => b[1] - a[1]);
+
+    let position = 0;
+
+    const segments: string[] = [];
+
+    entries.forEach(([currency,count],index) => {
+
+      const color = currencyColors[currency] ??
+        chartColors[index % chartColors.length];
+
+      const end = position + count / owned.length * 100;
+
+      segments.push(`${color} ${position}% ${end}%`);
+
+      position = end;
+
+      const row = make("div","vault-legend-row");
+
+      const dot = make("span","vault-legend-dot");
+
+      dot.style.background = color;
+
+      row.append(
+        dot,
+        make("span","",currency),
+        make("strong","",formatNumber(count))
+      );
+
+      legend.append(row);
+
+    });
+
+    ring.style.background =
+      `conic-gradient(${segments.join(",")})`;
+
+    ring.setAttribute(
+      "aria-label",
+      entries.map(([code,count]) =>
+        `${code}: ${count} banknotes`
+      ).join(", ")
+    );
+  }
+
+  function renderConditionChart(owned: Banknote[]): void {
+
+    const target = get("condition-chart");
+
+    target.replaceChildren();
+
+    if (!owned.length) {
+
+      target.append(make(
+        "p","chart-empty",
+        "Condition statistics will appear here."
+      ));
+
+      return;
+    }
+
+    const counts = new Map<string,number>();
+
+    owned.forEach(record => {
+
+      counts.set(
+        record.condition,
+        (counts.get(record.condition) ?? 0) + 1
+      );
+
+    });
+
+    [...counts.entries()]
+      .sort((a,b) => b[1] - a[1])
+      .forEach(([condition,count]) => {
+
+        const row = make("div","condition-chart-row");
+
+        const label = make("div","condition-chart-label");
+
+        label.append(
+          make("span","",condition),
+          make("strong","",formatNumber(count))
+        );
+
+        const track = make("div","condition-track");
+
+        const fill = make("span","condition-fill");
+
+        fill.style.width = `${count / owned.length * 100}%`;
+
+        track.append(fill);
+
+        row.append(label,track);
+
+        target.append(row);
+
+      });
+  }
+
+  function renderCosts(owned: Banknote[]): void {
+
+    const target = get("cost-summary");
+
+    target.replaceChildren();
+
+    const totals = new Map<string,number>();
+
+    owned.forEach(record => {
+
+      if (record.cost === null) return;
+
+      const cents = Math.round(record.cost * 100);
+
+      totals.set(
+        record.costCurrency,
+        (totals.get(record.costCurrency) ?? 0) + cents
+      );
+
+    });
+
+    if (!totals.size) {
+
+      target.append(make(
+        "p","chart-empty",
+        "Record purchase costs to track your spending."
+      ));
+
+      return;
+    }
+
+    [...totals.entries()]
+      .sort((a,b) => a[0].localeCompare(b[0]))
+      .forEach(([currency,cents]) => {
+
+        const row = make("div","cost-row");
+
+        row.append(
+          make("span","",currency),
+          make("strong","",formatMoney(cents / 100,currency))
+        );
+
+        target.append(row);
+
+      });
+  }
+
+  /* Filters */
+
+  function updateCurrencyFilter(): void {
+
+    const select = get<HTMLSelectElement>("currency-filter");
+
+    const previous = select.value;
+
+    const codes = new Set([
+      ...Object.keys(currencyNames),
+      ...records.map(r => r.currency)
+    ]);
+
+    select.replaceChildren();
+
+    const all = make("option","","All currencies");
+
+    all.value = "all";
+
+    select.append(all);
+
+    [...codes].sort().forEach(code => {
+
+      const option = make("option","",code);
+
+      option.value = code;
+
+      select.append(option);
+
+    });
+
+    select.value = codes.has(previous) ? previous : "all";
+  }
+
+  function applyFilters(): void {
+
+    const search = value("collection-search").trim().toLowerCase();
+
+    const currency = value("currency-filter");
+
+    const condition = value("condition-filter");
+
+    const sort = value("collection-sort");
+
+    const fancyOnly = get<HTMLInputElement>("fancy-only").checked;
+
+    const photoOnly = get<HTMLInputElement>("photo-only").checked;
+
+    filteredRecords = records.filter(record => {
+
+      if (activeTab !== "all" && record.status !== activeTab) {
+        return false;
+      }
+
+      if (currency !== "all" && record.currency !== currency) {
+        return false;
+      }
+
+      if (condition !== "all" && record.condition !== condition) {
+        return false;
+      }
+
+      if (fancyOnly && !detectPatterns(record.numericSerial).length) {
+        return false;
+      }
+
+      if (photoOnly && !record.photo) {
+        return false;
+      }
+
+      const searchable = [
+        record.title,
+        record.currency,
+        currencyNames[record.currency] ?? "",
+        record.denomination,
+        record.serial,
+        record.numericSerial,
+        record.series,
+        record.condition,
+        record.source,
+        record.description
+      ].join(" ").toLowerCase();
+
+      return !search || searchable.includes(search);
+
+    });
+
+    filteredRecords.sort((a,b) => {
+
+      switch (sort) {
+
+        case "oldest":
+          return a.createdAt.localeCompare(b.createdAt);
+
+        case "currency":
+          return a.currency.localeCompare(b.currency) ||
+            a.denomination - b.denomination;
+
+        case "serial":
+          return a.serial.localeCompare(b.serial);
+
+        case "patterns":
+          return detectPatterns(b.numericSerial).length -
+            detectPatterns(a.numericSerial).length;
+
+        default:
+          return b.createdAt.localeCompare(a.createdAt);
+
+      }
+    });
+
+    currentPage = Math.min(
+      currentPage,
+      Math.max(1,Math.ceil(filteredRecords.length / PAGE_SIZE))
+    );
+
+    renderCollection();
+  }
+
+  /* Collection card rendering */
+
+  function recordTitle(record: Banknote): string {
+
+    return record.title ||
+      `${formatNumber(record.denomination)} ${record.currency}`;
+  }
+
+  function renderNoteImage(record: Banknote): HTMLElement {
+
+    const wrapper = make("div","note-card-image");
+
+    if (record.photo) {
+
+      const image = make("img");
+
+      image.src = record.photo;
+
+      image.alt = `${record.currency} ${record.denomination} banknote photograph`;
+
+      image.loading = "lazy";
+
+      image.decoding = "async";
+
+      wrapper.append(image);
+
+      return wrapper;
+    }
+
+    const note = make("div","generated-note");
+
+    note.style.backgroundColor =
+      currencyColors[record.currency] ?? "#526b5b";
+
+    const top = make("div","generated-note-top");
+
+    top.append(
+      make("span","","NOTEFOLIO"),
+      make("span","","ILLUSTRATION")
+    );
+
+    note.append(
+      top,
+      make(
+        "strong","generated-note-value",
+        `${formatNumber(record.denomination)} ${record.currency}`
+      ),
+      make(
+        "span","generated-note-serial",
+        record.serial || "PERSONAL ARCHIVE"
+      )
+    );
+
+    wrapper.append(note);
+
+    return wrapper;
+  }
+
+  function openButton(record: Banknote): HTMLButtonElement {
+
+    const button = make("button","record-open","View ↗");
+
+    button.type = "button";
+
+    button.setAttribute(
+      "aria-label",
+      `View ${recordTitle(record)}`
+    );
+
+    button.addEventListener("click",() => {
+      openDetails(record);
+    });
+
+    return button;
+  }
+
+  function createCard(record: Banknote): HTMLElement {
+
+    const card = make("article","vault-note-card");
+
+    card.append(renderNoteImage(record));
+
+    const body = make("div","note-card-body");
+
+    const top = make("div","note-card-top");
+
+    top.append(
+      make(
+        "span","note-currency-label",
+        currencyNames[record.currency] ?? record.currency
+      ),
+      make(
+        "span",
+        `note-status-label ${record.status}`,
+        record.status === "owned" ? "Collected" : "Wishlist"
+      )
+    );
+
+    body.append(
+      top,
+      make("h3","note-card-title",recordTitle(record)),
+      make(
+        "div","note-card-meta",
+        [record.series,record.condition].filter(Boolean).join(" · ")
+      ),
+      make(
+        "span","note-card-serial",
+        record.serial || "Serial not recorded"
+      )
+    );
+
+    const patterns = detectPatterns(record.numericSerial);
+
+    if (patterns.length) {
+      body.append(patternChips(patterns));
+    }
+
+    const footer = make("div","note-card-footer");
+
+    footer.append(
+      make(
+        "small","",
+        record.cost === null
+          ? "Cost not recorded"
+          : formatMoney(record.cost,record.costCurrency)
+      ),
+      openButton(record)
+    );
+
+    card.append(body,footer);
+
+    return card;
+  }
+
+  function createTableRow(record: Banknote): HTMLElement {
+
+    const row = make("tr");
+
+    const titleCell = make("td");
+
+    titleCell.append(
+      make("strong","table-note-title",recordTitle(record)),
+      make(
+        "span","table-note-subtitle",
+        `${record.currency} · ${record.series || "Series not recorded"}`
+      )
+    );
+
+    const patternCell = make("td");
+
+    const patterns = detectPatterns(record.numericSerial);
+
+    patternCell.append(
+      patterns.length
+        ? patternChips(patterns)
+        : make("span","","—")
+    );
+
+    const action = make("td");
+
+    action.append(openButton(record));
+
+    row.append(
+      titleCell,
+      make("td","",record.serial || "—"),
+      make("td","",record.condition),
+      make(
+        "td","",
+        record.cost === null
+          ? "—"
+          : formatMoney(record.cost,record.costCurrency)
+      ),
+      patternCell,
+      action
+    );
+
+    return row;
+  }
+
+  function renderCollection(): void {
+
+    const gallery = get("collection-gallery");
+
+    const table = get("collection-table-body");
+
+    gallery.replaceChildren();
+
+    table.replaceChildren();
+
+    const start = (currentPage - 1) * PAGE_SIZE;
+
+    const pageRecords = filteredRecords.slice(
+      start,start + PAGE_SIZE
+    );
+
+    const hasResults = filteredRecords.length > 0;
+
+    gallery.hidden = activeView !== "gallery" || !hasResults;
+
+    get("collection-table-wrapper").hidden =
+      activeView !== "table" || !hasResults;
+
+    get("collection-empty").hidden = hasResults;
+
+    if (activeView === "gallery") {
+
+      pageRecords.forEach(record => {
+        gallery.append(createCard(record));
+      });
+
+    } else {
+
+      pageRecords.forEach(record => {
+        table.append(createTableRow(record));
+      });
+
+    }
+
+    if (!hasResults) {
+
+      const emptyCollection = records.length === 0;
+
+      text(
+        "empty-title",
+        emptyCollection
+          ? "Every collection starts somewhere."
+          : "No matching banknotes."
+      );
+
+      text(
+        "empty-description",
+        emptyCollection
+          ? "Add your first banknote and begin building your personal currency archive."
+          : "Add a banknote to this category or adjust your search and filters."
+      );
+
+      text(
+        "empty-add",
+        activeTab === "wishlist"
+          ? "Add Wishlist Banknote ↗"
+          : "Add Banknote ↗"
+      );
+    }
+
+    text(
+      "library-count",
+      `${formatNumber(filteredRecords.length)} matching records`
+    );
+
+    text(
+      "page-information",
+      hasResults
+        ? `${start + 1}–${Math.min(start + PAGE_SIZE,filteredRecords.length)} of ${formatNumber(filteredRecords.length)}`
+        : "0 records"
+    );
+
+    get<HTMLButtonElement>("previous-page").disabled =
+      currentPage <= 1;
+
+    get<HTMLButtonElement>("next-page").disabled =
+      currentPage * PAGE_SIZE >= filteredRecords.length;
+
+  }
+
+  /* Photo processing */
+
+  function updatePhotoPreview(): void {
+
+    const image = get<HTMLImageElement>("preview-image");
+
+    image.hidden = !currentPhoto;
+
+    get("photo-placeholder").hidden = Boolean(currentPhoto);
+
+    get("remove-photo").hidden = !currentPhoto;
+
+    if (currentPhoto) {
+      image.src = currentPhoto;
+    } else {
+      image.removeAttribute("src");
+    }
+  }
+
+  async function resizeImage(file: File): Promise<string> {
+
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type)) {
+      throw new Error("Choose a JPG, PNG or WebP photograph.");
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      throw new Error("The photograph exceeds the 10 MB limit.");
+    }
+
+    const url = URL.createObjectURL(file);
+
+    try {
+
+      const image = new Image();
+
+      await new Promise<void>((resolve,reject) => {
+
+        image.onload = () => resolve();
+
+        image.onerror = () => reject(
+          new Error("The selected image could not be decoded.")
+        );
+
+        image.src = url;
+
+      });
+
+      if (
+        !image.naturalWidth ||
+        !image.naturalHeight ||
+        image.naturalWidth * image.naturalHeight > 40000000
+      ) {
+        throw new Error("The image dimensions are too large.");
+      }
+
+      const scale = Math.min(
+        1,
+        1200 / Math.max(image.naturalWidth,image.naturalHeight)
+      );
+
+      const canvas = document.createElement("canvas");
+
+      canvas.width = Math.max(
+        1,Math.round(image.naturalWidth * scale)
+      );
+
+      canvas.height = Math.max(
+        1,Math.round(image.naturalHeight * scale)
+      );
+
+      const context = canvas.getContext("2d");
+
+      if (!context) {
+        throw new Error("Image processing is unavailable.");
+      }
+
+      context.fillStyle = "#ffffff";
+
+      context.fillRect(0,0,canvas.width,canvas.height);
+
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+
+      const output = canvas.toDataURL("image/jpeg",.78);
+
+      if (output.length > 2000000) {
+        throw new Error("The processed image is too large.");
+      }
+
+      return output;
+
+    } finally {
+
+      URL.revokeObjectURL(url);
+
+    }
+  }
+
+  get<HTMLInputElement>("note-photo").addEventListener(
+    "change",
+    async event => {
+
+      const input = event.currentTarget as HTMLInputElement;
+
+      const file = input.files?.[0];
+
+      if (!file) return;
+
+      const generation = ++photoGeneration;
+
+      processingPhoto = true;
+
+      get<HTMLButtonElement>("save-note").disabled = true;
+
+      feedback("Processing photograph...",false,"form-feedback");
+
+      try {
+
+        const photo = await resizeImage(file);
+
+        if (generation !== photoGeneration) return;
+
+        currentPhoto = photo;
+
+        updatePhotoPreview();
+
+        feedback("Photograph ready.",false,"form-feedback");
+
+      } catch (error) {
+
+        if (generation !== photoGeneration) return;
+
+        feedback(
+          error instanceof Error ? error.message : "Image processing failed.",
+          true,
+          "form-feedback"
+        );
+
+      } finally {
+
+        if (generation === photoGeneration) {
+
+          processingPhoto = false;
+
+          get<HTMLButtonElement>("save-note").disabled = saving;
+
+        }
+
+        input.value = "";
+
+      }
+    }
+  );
+
+  get("remove-photo").addEventListener("click",() => {
+
+    photoGeneration++;
+
+    processingPhoto = false;
+
+    currentPhoto = "";
+
+    updatePhotoPreview();
+
+    get<HTMLButtonElement>("save-note").disabled = saving;
+
+  });
+
+  /* Add / edit form */
+
+  function updateCustomCurrency(): void {
+
+    const custom = value("note-currency") === "OTHER";
+
+    get("custom-currency-group").hidden = !custom;
+
+    get<HTMLInputElement>("custom-currency").required = custom;
+
+  }
+
+  function openEditor(record?: Banknote): void {
+
+    if (!database || saving) return;
+
+    photoGeneration++;
+
+    processingPhoto = false;
+
+    get<HTMLFormElement>("note-form").reset();
+
+    setValue("record-id",record?.id ?? "");
+
+    setValue(
+      "note-status",
+      record?.status ??
+        (activeTab === "wishlist" ? "wishlist" : "owned")
+    );
+
+    const currency = record?.currency ?? "USD";
+
+    setValue(
+      "note-currency",
+      currencyNames[currency] ? currency : "OTHER"
+    );
+
+    setValue(
+      "custom-currency",
+      currencyNames[currency] ? "" : currency
+    );
+
+    setValue("note-denomination",record ? String(record.denomination) : "");
+
+    setValue("note-serial",record?.serial ?? "");
+
+    setValue("note-numeric",record?.numericSerial ?? "");
+
+    setValue("note-series",record?.series ?? "");
+
+    setValue("note-condition",record?.condition ?? "Ungraded");
+
+    setValue("note-title",record?.title ?? "");
+
+    setValue(
+      "note-cost",
+      record?.cost !== null && record?.cost !== undefined
+        ? String(record.cost)
+        : ""
+    );
+
+    setValue("cost-currency",record?.costCurrency ?? "USD");
+
+    setValue("note-date",record?.acquisitionDate ?? "");
+
+    setValue("note-source",record?.source ?? "");
+
+    setValue("note-description",record?.description ?? "");
+
+    currentPhoto = record?.photo ?? "";
+
+    updatePhotoPreview();
+
+    updateCustomCurrency();
+
+    updateLivePatterns();
+
+    feedback("",false,"form-feedback");
+
+    text(
+      "note-dialog-title",
+      record ? "Edit your banknote." : "Add a banknote."
+    );
+
+    get<HTMLButtonElement>("save-note").disabled = false;
+
+    get<HTMLDialogElement>("note-dialog").showModal();
+
+  }
+
+  function closeEditor(): void {
+
+    if (saving) return;
+
+    photoGeneration++;
+
+    processingPhoto = false;
+
+    get<HTMLDialogElement>("note-dialog").close();
+
+  }
+
+  function readForm(): Banknote {
+
+    const existing = records.find(
+      record => record.id === value("record-id")
+    );
+
+    const currency = (
+      value("note-currency") === "OTHER"
+        ? value("custom-currency")
+        : value("note-currency")
+    ).trim().toUpperCase();
+
+    const denomination = Number(value("note-denomination"));
+
+    const rawCost = value("note-cost").trim();
+
+    const cost = rawCost === "" ? null : Number(rawCost);
+
+    const costCurrency = value("cost-currency").trim().toUpperCase();
+
+    const numericSerial = value("note-numeric").trim();
+
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      throw new Error("Enter a valid three-letter currency code.");
+    }
+
+    if (
+      !Number.isFinite(denomination) ||
+      denomination <= 0 ||
+      denomination > 100000000000000
+    ) {
+      throw new Error("Enter a supported positive denomination.");
+    }
+
+    if (
+      numericSerial &&
+      !/^\d{6,12}$/.test(numericSerial)
+    ) {
+      throw new Error("Numeric serials must contain 6 to 12 digits.");
+    }
+
+    if (
+      cost !== null &&
+      (
+        !Number.isFinite(cost) ||
+        cost < 0 ||
+        cost > 1000000000000
+      )
+    ) {
+      throw new Error("Enter a supported non-negative acquisition cost.");
+    }
+
+    if (cost !== null && !/^[A-Z]{3}$/.test(costCurrency)) {
+      throw new Error("Enter a payment currency code.");
+    }
+
+    const now = new Date().toISOString();
+
+    return {
+      id: existing?.id ?? createId(),
+      status: value("note-status") === "wishlist" ? "wishlist" : "owned",
+      currency,
+      denomination,
+      serial: value("note-serial").trim().toUpperCase(),
+      numericSerial,
+      series: value("note-series").trim(),
+      condition: value("note-condition"),
+      title: value("note-title").trim(),
+      cost: cost === null ? null : Math.round(cost * 100) / 100,
+      costCurrency: costCurrency || "USD",
+      acquisitionDate: value("note-date"),
+      source: value("note-source").trim(),
+      description: value("note-description").trim(),
+      photo: currentPhoto,
+      createdAt: existing?.createdAt ?? now,
+      updatedAt: now
+    };
+  }
+
+  get<HTMLFormElement>("note-form").addEventListener(
+    "submit",
+    async event => {
+
+      event.preventDefault();
+
+      if (saving || processingPhoto || !database) return;
+
+      saving = true;
+
+      get<HTMLButtonElement>("save-note").disabled = true;
+
+      try {
+
+        const record = readForm();
+
+        if (
+          !records.some(r => r.id === record.id) &&
+          records.length >= MAX_RECORDS
+        ) {
+          throw new Error("The collection has reached its 5,000-record limit.");
+        }
+
+        await writeRecords([record]);
+
+        activeTab = record.status;
+
+        currentPage = 1;
+
+        resetFilters(false);
+
+        updateTabButtons();
+
+        await refreshRecords();
+
+        get<HTMLDialogElement>("note-dialog").close();
+
+        feedback("Banknote saved to your collection.");
+
+      } catch (error) {
+
+        feedback(
+          error instanceof Error
+            ? error.message
+            : "Unable to save. Browser storage may be full.",
+          true,
+          "form-feedback"
+        );
+
+      } finally {
+
+        saving = false;
+
+        get<HTMLButtonElement>("save-note").disabled = false;
+
+      }
+    }
+  );
+
+  get("add-note").addEventListener("click",() => openEditor());
+
+  get("empty-add").addEventListener("click",() => openEditor());
+
+  get("close-note-dialog").addEventListener("click",closeEditor);
+
+  get("cancel-note").addEventListener("click",closeEditor);
+
+  get("note-currency").addEventListener("change",updateCustomCurrency);
+
+  get("note-numeric").addEventListener("input",updateLivePatterns);
+
+  get<HTMLDialogElement>("note-dialog").addEventListener(
+    "cancel",
+    event => {
+
+      event.preventDefault();
+
+      closeEditor();
+
+    }
+  );
+
+  /* Record details */
+
+  function openDetails(record: Banknote): void {
+
+    selectedRecord = record;
+
+    text("detail-title",recordTitle(record));
+
+    const target = get("detail-content");
+
+    target.replaceChildren();
+
+    const artwork = make("div","detail-banknote-art");
+
+    artwork.append(renderNoteImage(record));
+
+    target.append(artwork);
+
+    const details = [
+      ["Currency",record.currency],
+      ["Denomination",formatNumber(record.denomination)],
+      ["Printed serial",record.serial],
+      ["Numeric serial",record.numericSerial],
+      ["Series / year",record.series],
+      ["Condition",record.condition],
+      ["Status",record.status === "owned" ? "Collected" : "Wishlist"],
+      [
+        "Acquisition cost",
+        record.cost === null
+          ? ""
+          : formatMoney(record.cost,record.costCurrency)
+      ],
+      ["Acquisition date",record.acquisitionDate],
+      ["Acquired from",record.source],
+      ["Personal notes",record.description]
+    ];
+
+    details.forEach(([label,content]) => {
+
+      const row = make("div","detail-information-row");
+
+      row.append(
+        make("span","",label),
+        make("strong","",content || "Not recorded")
+      );
+
+      target.append(row);
+
+    });
+
+    const patterns = detectPatterns(record.numericSerial);
+
+    const section = make("div","detail-pattern-section");
+
+    section.append(make("h3","","Detected serial patterns"));
+
+    if (patterns.length) {
+      section.append(patternChips(patterns));
+    } else {
+      section.append(make(
+        "p","chart-empty",
+        "No supported patterns recorded."
+      ));
+    }
+
+    if (record.numericSerial) {
+
+      const link = make(
+        "a","detail-research-link",
+        "Explore Fancy Serial Checker ↗"
+      );
+
+      link.href = "/fancy-serial-number-checker/";
+
+      section.append(link);
+
+    }
+
+    target.append(section);
+
+    get<HTMLDialogElement>("detail-dialog").showModal();
+
+  }
+
+  get("close-detail").addEventListener("click",() => {
+    get<HTMLDialogElement>("detail-dialog").close();
+  });
+
+  get("edit-note").addEventListener("click",() => {
+
+    if (!selectedRecord) return;
+
+    const record = selectedRecord;
+
+    get<HTMLDialogElement>("detail-dialog").close();
+
+    openEditor(record);
+
+  });
+
+  /* Confirmation */
+
+  function requestConfirmation(
+    title: string,
+    description: string,
+    action: () => Promise<void>
+  ): void {
+
+    text("confirm-title",title);
+
+    text("confirm-description",description);
+
+    confirmAction = action;
+
+    get<HTMLDialogElement>("confirm-dialog").showModal();
+
+  }
+
+  get("cancel-confirm").addEventListener("click",() => {
+
+    confirmAction = null;
+
+    get<HTMLDialogElement>("confirm-dialog").close();
+
+  });
+
+  get("accept-confirm").addEventListener("click",async () => {
+
+    if (!confirmAction) return;
+
+    const action = confirmAction;
+
+    confirmAction = null;
+
+    const button = get<HTMLButtonElement>("accept-confirm");
+
+    button.disabled = true;
+
+    try {
+
+      await action();
+
+      get<HTMLDialogElement>("confirm-dialog").close();
+
+    } catch {
+
+      get<HTMLDialogElement>("confirm-dialog").close();
+
+      feedback("The requested operation could not be completed.",true);
+
+    } finally {
+
+      button.disabled = false;
+
+    }
+  });
+
+  get("delete-note").addEventListener("click",() => {
+
+    if (!selectedRecord) return;
+
+    const record = selectedRecord;
+
+    get<HTMLDialogElement>("detail-dialog").close();
+
+    requestConfirmation(
+      "Delete this banknote?",
+      "This removes the record and its photograph from your local collection. The action cannot be undone without a backup.",
+      async () => {
+
+        await deleteRecord(record.id);
+
+        await refreshRecords();
+
+        feedback("Banknote removed from your collection.");
+
+      }
+    );
+
+  });
+
+  get("request-clear").addEventListener("click",() => {
+
+    if (!records.length) {
+      feedback("Your collection is already empty.");
+      return;
+    }
+
+    requestConfirmation(
+      "Delete your entire collection?",
+      `All ${records.length} records, including wishlist entries and photographs, will be permanently removed. Export a backup before continuing.`,
+      async () => {
+
+        await clearRecords();
+
+        currentPage = 1;
+
+        await refreshRecords();
+
+        feedback("All collection records have been removed.");
+
+      }
+    );
+
+  });
+
+  /* Exports */
+
+  function downloadFile(
+    content: string,
+    mime: string,
+    filename: string
+  ): void {
+
+    const blob = new Blob([content],{ type: mime });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = make("a");
+
+    link.href = url;
+
+    link.download = filename;
+
+    document.body.append(link);
+
+    link.click();
+
+    link.remove();
+
+    window.setTimeout(() => URL.revokeObjectURL(url),1500);
+
+  }
+
+  function dateStamp(): string {
+    return new Date().toISOString().slice(0,10);
+  }
+
+  function exportCSV(): void {
+
+    if (!records.length) {
+      feedback("Add banknotes before exporting a collection.");
+      return;
+    }
+
+    const headers = [
+      "Status",
+      "Currency",
+      "Denomination",
+      "Printed Serial",
+      "Numeric Serial",
+      "Series",
+      "Condition",
+      "Title",
+      "Acquisition Cost",
+      "Payment Currency",
+      "Acquisition Date",
+      "Source",
+      "Detected Patterns",
+      "Notes"
+    ];
+
+    const lines = [
+      headers.map(csvCell).join(","),
+      ...records.map(record => [
+        record.status,
+        record.currency,
+        record.denomination,
+        record.serial,
+        record.numericSerial,
+        record.series,
+        record.condition,
+        record.title,
+        record.cost,
+        record.costCurrency,
+        record.acquisitionDate,
+        record.source,
+        detectPatterns(record.numericSerial).join("; "),
+        record.description
+      ].map(csvCell).join(","))
+    ];
+
+    downloadFile(
+      "\uFEFF" + lines.join("\r\n"),
+      "text/csv;charset=utf-8",
+      `notefolio-collection-${dateStamp()}.csv`
+    );
+
+    feedback(
+      "CSV export prepared. Import serial columns as text in spreadsheet software to preserve leading zeros."
+    );
+
+  }
+
+  function exportBackup(): void {
+
+    const backup = {
+      application: "NoteFolio",
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      records
+    };
+
+    const content = JSON.stringify(backup);
+
+    if (new Blob([content]).size > MAX_BACKUP_BYTES) {
+
+      feedback(
+        "The collection exceeds the supported 100 MB backup size. Remove some large photographs before exporting.",
+        true
+      );
+
+      return;
+    }
+
+    downloadFile(
+      content,
+      "application/json",
+      `notefolio-backup-${dateStamp()}.json`
+    );
+
+    feedback("Complete JSON backup prepared, including photographs.");
+
+  }
+
+  get("export-csv").addEventListener("click",exportCSV);
+
+  get("export-json").addEventListener("click",exportBackup);
+
+  get("quick-backup").addEventListener("click",exportBackup);
+
+  /* Backup validation and restore */
+
+  function safeString(input: unknown,max: number): string {
+
+    if (typeof input !== "string") return "";
+
+    return input.slice(0,max);
+
+  }
+
+  function validTimestamp(input: unknown): string {
+
+    if (
+      typeof input === "string" &&
+      input.length <= 40 &&
+      Number.isFinite(Date.parse(input))
+    ) {
+      return new Date(input).toISOString();
+    }
+
+    return new Date().toISOString();
+  }
+
+  function validateBackupRecord(input: unknown): Banknote {
+
+    if (!input || typeof input !== "object" || Array.isArray(input)) {
+      throw new Error("The backup contains an invalid record.");
+    }
+
+    const item = input as Record<string,unknown>;
+
+    const currency = safeString(item.currency,3).toUpperCase();
+
+    const denomination = item.denomination;
+
+    if (
+      !/^[A-Z]{3}$/.test(currency) ||
+      typeof denomination !== "number" ||
+      !Number.isFinite(denomination) ||
+      denomination <= 0 ||
+      denomination > 100000000000000
+    ) {
+      throw new Error("A backup record has an invalid currency or denomination.");
+    }
+
+    if (item.status !== "owned" && item.status !== "wishlist") {
+      throw new Error("A backup record has an invalid collection status.");
+    }
+
+    const numericSerial = safeString(item.numericSerial,12);
+
+    if (numericSerial && !/^\d{6,12}$/.test(numericSerial)) {
+      throw new Error("A backup record has an invalid numeric serial.");
+    }
+
+    let cost: number | null = null;
+
+    if (item.cost !== null && item.cost !== undefined) {
+
+      if (
+        typeof item.cost !== "number" ||
+        !Number.isFinite(item.cost) ||
+        item.cost < 0 ||
+        item.cost > 1000000000000
+      ) {
+        throw new Error("A backup record has an invalid acquisition cost.");
+      }
+
+      cost = Math.round(item.cost * 100) / 100;
+
+    }
+
+    const costCurrency =
+      safeString(item.costCurrency,3).toUpperCase() || "USD";
+
+    if (!/^[A-Z]{3}$/.test(costCurrency)) {
+      throw new Error("A backup record has an invalid payment currency.");
+    }
+
+    const photo = typeof item.photo === "string" ? item.photo : "";
+
+    if (
+      photo &&
+      (
+        photo.length > 2000000 ||
+        !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(photo)
+      )
+    ) {
+      throw new Error("The backup contains an unsupported photograph.");
+    }
+
+    const id = safeString(item.id,80);
+
+    const condition = safeString(item.condition,80);
+
+    const date = safeString(item.acquisitionDate,10);
+
+    return {
+      id: /^[A-Za-z0-9_-]{8,80}$/.test(id) ? id : createId(),
+      status: item.status,
+      currency,
+      denomination,
+      serial: safeString(item.serial,64),
+      numericSerial,
+      series: safeString(item.series,80),
+      condition: allowedConditions.includes(condition)
+        ? condition
+        : "Ungraded",
+      title: safeString(item.title,120),
+      cost,
+      costCurrency,
+      acquisitionDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
+      source: safeString(item.source,120),
+      description: safeString(item.description,3000),
+      photo,
+      createdAt: validTimestamp(item.createdAt),
+      updatedAt: validTimestamp(item.updatedAt)
+    };
+
+  }
+
+  async function restoreBackup(file: File): Promise<void> {
+
+    if (file.size > MAX_BACKUP_BYTES) {
+      throw new Error("The backup exceeds the 100 MB limit.");
+    }
+
+    const data = JSON.parse(await file.text());
+
+    if (
+      data?.application !== "NoteFolio" ||
+      data?.version !== 1 ||
+      !Array.isArray(data.records)
+    ) {
+      throw new Error("This is not a supported NoteFolio backup.");
+    }
+
+    if (data.records.length > MAX_RECORDS) {
+      throw new Error("The backup contains too many records.");
+    }
+
+    const incoming = data.records.map(
+      (item: unknown) => validateBackupRecord(item)
+    ) as Banknote[];
+
+    const uniqueIncoming = new Map(
+      incoming.map(record => [record.id,record])
+    );
+
+    const existingIds = new Set(records.map(record => record.id));
+
+    const additions = [...uniqueIncoming.values()].filter(
+      record => !existingIds.has(record.id)
+    );
+
+    if (records.length + additions.length > MAX_RECORDS) {
+      throw new Error("Restoring this backup would exceed the collection limit.");
+    }
+
+    if (!additions.length) {
+
+      feedback(
+        "No new records found. Existing record identifiers were preserved."
+      );
+
+      return;
+    }
+
+    requestConfirmation(
+      "Restore your collection?",
+      `${additions.length} new records will be added. Existing records with matching identifiers will not be overwritten.`,
+      async () => {
+
+        await writeRecords(additions);
+
+        currentPage = 1;
+
+        await refreshRecords();
+
+        feedback(`${additions.length} banknote records restored successfully.`);
+
+      }
+    );
+
+  }
+
+  get("restore-json").addEventListener("click",() => {
+    get<HTMLInputElement>("backup-input").click();
+  });
+
+  get<HTMLInputElement>("backup-input").addEventListener(
+    "change",
+    async event => {
+
+      const input = event.currentTarget as HTMLInputElement;
+
+      const file = input.files?.[0];
+
+      if (!file) return;
+
+      try {
+
+        await restoreBackup(file);
+
+      } catch (error) {
+
+        feedback(
+          error instanceof Error
+            ? error.message
+            : "The backup could not be restored.",
+          true
+        );
+
+      } finally {
+
+        input.value = "";
+
+      }
+    }
+  );
+
+  /* Navigation and filtering events */
+
+  function updateTabButtons(): void {
+
+    document.querySelectorAll<HTMLButtonElement>(
+      "[data-tab]"
+    ).forEach(button => {
+
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.tab === activeTab)
+      );
+
+    });
+  }
+
+  document.querySelectorAll<HTMLButtonElement>(
+    "[data-tab]"
+  ).forEach(button => {
+
+    button.addEventListener("click",() => {
+
+      activeTab = button.dataset.tab ?? "owned";
+
+      currentPage = 1;
+
+      updateTabButtons();
+
+      applyFilters();
+
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>(
+    "[data-view]"
+  ).forEach(button => {
+
+    button.addEventListener("click",() => {
+
+      activeView = button.dataset.view ?? "gallery";
+
+      document.querySelectorAll<HTMLButtonElement>(
+        "[data-view]"
+      ).forEach(item => {
+
+        item.setAttribute(
+          "aria-pressed",
+          String(item.dataset.view === activeView)
+        );
+
+      });
+
+      renderCollection();
+
+    });
+  });
+
+  get("collection-search").addEventListener("input",() => {
+
+    currentPage = 1;
+
+    applyFilters();
+
+  });
+
+  [
+    "currency-filter",
+    "condition-filter",
+    "collection-sort",
+    "fancy-only",
+    "photo-only"
+  ].forEach(id => {
+
+    get(id).addEventListener("change",() => {
+
+      currentPage = 1;
+
+      applyFilters();
+
+    });
+  });
+
+  function resetFilters(render = true): void {
+
+    setValue("collection-search","");
+
+    setValue("currency-filter","all");
+
+    setValue("condition-filter","all");
+
+    setValue("collection-sort","newest");
+
+    get<HTMLInputElement>("fancy-only").checked = false;
+
+    get<HTMLInputElement>("photo-only").checked = false;
+
+    currentPage = 1;
+
+    if (render) applyFilters();
+
+  }
+
+  get("reset-filters").addEventListener("click",() => resetFilters());
+
+  get("previous-page").addEventListener("click",() => {
+
+    if (currentPage > 1) {
+
+      currentPage--;
+
+      renderCollection();
+
+    }
+  });
+
+  get("next-page").addEventListener("click",() => {
+
+    if (currentPage * PAGE_SIZE < filteredRecords.length) {
+
+      currentPage++;
+
+      renderCollection();
+
+    }
+  });
+
+  /* Close backup menu when clicking outside */
+
+  document.addEventListener("click",event => {
+
+    const target = event.target;
+
+    if (!(target instanceof Node)) return;
+
+    document.querySelectorAll<HTMLDetailsElement>(
+      ".backup-menu[open]"
+    ).forEach(menu => {
+
+      if (!menu.contains(target)) {
+        menu.open = false;
+      }
+
+    });
+  });
+
+  /* Application initialization */
+
+  async function initialize(): Promise<void> {
+
+    try {
+
+      if (!("indexedDB" in window)) {
+        throw new Error("IndexedDB is unavailable in this browser.");
+      }
+
+      database = await openDatabase();
+
+      database.onversionchange = () => {
+
+        database?.close();
+
+        database = null;
+
+        setDatabaseActions(false);
+
+        text("storage-status","Reload to reopen your collection.");
+
+      };
+
+      await refreshRecords();
+
+      setDatabaseActions(true);
+
+      text("storage-status","Your local archive is ready.");
+
+      if (navigator.storage?.persisted) {
+
+        try {
+
+          const persistent = await navigator.storage.persisted();
+
+          if (persistent) {
+
+            text(
+              "storage-status",
+              "Local archive ready · Persistent storage granted"
+            );
+
+          }
+
+        } catch {
+          // Storage persistence information is optional.
+        }
+      }
+
+    } catch (error) {
+
+      setDatabaseActions(false);
+
+      text("storage-status","Local storage is unavailable.");
+
+      feedback(
+        error instanceof Error
+          ? error.message
+          : "Unable to open browser storage. Try another browser.",
+        true
+      );
+
+    }
+  }
+
+  void initialize();
+
+</script>

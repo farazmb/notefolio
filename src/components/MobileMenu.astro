@@ -1,0 +1,62 @@
+---
+import { toolCategories, toolRegistry } from "../data/tools";
+
+const categoryLinks = toolCategories.map((category) => ({
+  category,
+  tools: toolRegistry.filter((tool) => tool.category === category),
+}));
+---
+
+<details class="mobile-navigation">
+  <summary aria-label="Open navigation menu">
+    <span aria-hidden="true">☰</span>
+    <span class="mobile-menu-label">Menu</span>
+  </summary>
+  <nav aria-label="Mobile navigation">
+    <a href="/">Home</a>
+    {categoryLinks.map(({ category, tools }) => (
+      <details class="mobile-menu-group">
+        <summary>{category}</summary>
+        {tools.map((tool) => <a href={tool.href}>{tool.title}</a>)}
+      </details>
+    ))}
+    <a href="/about/">About NoteFolio</a>
+    <a href="/privacy-policy/">Privacy Policy</a>
+    <a href="/contact/">Contact</a>
+    <a href="/disclaimer/">Disclaimer</a>
+  </nav>
+</details>
+
+<style>
+  .mobile-menu-group {
+    padding: 0 8px;
+  }
+
+  .mobile-menu-group > summary {
+    display: block;
+    width: auto;
+    height: auto;
+    min-height: 0;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    font-size: 14px;
+    line-height: 1.4;
+    cursor: pointer;
+    padding: 10px 6px;
+    font-weight: 700;
+  }
+
+  .mobile-menu-group > a {
+    padding-left: 18px !important;
+  }
+
+  .mobile-menu-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

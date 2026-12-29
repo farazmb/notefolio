@@ -1,0 +1,2406 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const title = "Birthday Serial Number Checker";
+
+const description =
+  "Check banknote serials for valid calendar dates, including leap-year patterns, or generate date-based serial ideas.";
+
+const canonical = Astro.site
+  ? new URL("/birthday-serial-number-checker/", Astro.site).href
+  : undefined;
+
+const currencies = [
+  { code: "USD", name: "US Dollar", example: "B01012000A" },
+  { code: "GBP", name: "British Pound", example: "AA01010100" },
+  { code: "EUR", name: "Euro", example: "UA0101200012" },
+  { code: "CAD", name: "Canadian Dollar", example: "ABC0101001" },
+  { code: "AUD", name: "Australian Dollar", example: "AA230101001" },
+  { code: "NZD", name: "New Zealand Dollar", example: "AA18010100" },
+  { code: "INR", name: "Indian Rupee", example: "1AB*010100" },
+  { code: "JPY", name: "Japanese Yen", example: "AB010100CD" },
+  { code: "SGD", name: "Singapore Dollar", example: "1AB010100" },
+  { code: "NUM", name: "Numeric Serial Only", example: "01012000" }
+];
+
+const examples = [
+  {
+    serial: "01012000",
+    label: "January 1, 2000"
+  },
+  {
+    serial: "25122001",
+    label: "December 25, 2001"
+  },
+  {
+    serial: "20000229",
+    label: "February 29, 2000"
+  },
+  {
+    serial: "04071976",
+    label: "July 4, 1976"
+  },
+  {
+    serial: "010100",
+    label: "Six-digit date candidate"
+  },
+  {
+    serial: "0101200012",
+    label: "Embedded date candidate"
+  }
+];
+
+const relatedTools = [
+  {
+    name: "Fancy Serial Number Checker",
+    description: "Discover additional numerical banknote patterns.",
+    href: "/fancy-serial-number-checker/",
+    icon: "✳"
+  },
+  {
+    name: "Bulk Serial Number Checker",
+    description: "Check multiple banknote serials at once.",
+    href: "/bulk-serial-number-checker/",
+    icon: "▤"
+  },
+  {
+    name: "Money Serial Number Lookup",
+    description: "Decode international banknote identifiers.",
+    href: "/money-serial-number-lookup/",
+    icon: "#"
+  },
+  {
+    name: "Banknote Collection Manager",
+    description: "Keep personally meaningful notes in your inventory.",
+    href: "/banknote-collection-manager/",
+    icon: "▱"
+  },
+  {
+    name: "Star Note Lookup",
+    description: "Explore supported replacement banknote identifiers.",
+    href: "/star-note-lookup/",
+    icon: "☆"
+  },
+];
+
+const faqs = [
+  {
+    question: "What is a birthday serial number?",
+    answer:
+      "A birthday serial number contains digits that can represent a valid calendar date. Collectors may look for dates corresponding to birthdays, anniversaries or other meaningful events."
+  },
+  {
+    question: "Which birthday serial formats are supported?",
+    answer:
+      "The checker supports MMDDYYYY, DDMMYYYY, YYYYMMDD and their six-digit counterparts MMDDYY, DDMMYY and YYMMDD."
+  },
+  {
+    question: "Can six-digit serial numbers represent birthdays?",
+    answer:
+      "Yes. A six-digit sequence can express a date using a two-digit year. However, the century is ambiguous unless additional information establishes it."
+  },
+  {
+    question: "Can I find birthday patterns inside longer serial numbers?",
+    answer:
+      "Yes. Embedded-date mode examines contiguous six-digit and eight-digit sequences inside longer numeric serials."
+  },
+  {
+    question: "Does the checker recognize leap years?",
+    answer:
+      "Yes. Every candidate date is validated against actual Gregorian calendar rules, including leap years and the number of days in each month."
+  },
+  {
+    question: "Can I generate serial numbers for a specific birthday?",
+    answer:
+      "Yes. The birthday serial generator converts a selected calendar date into six common date-based numeric patterns."
+  },
+  {
+    question: "Are birthday serial numbers valuable?",
+    answer:
+      "Some collectors may be interested in personally meaningful dates, but a birthday match alone does not establish rarity or market value."
+  }
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Birthday Serial Number Checker",
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  isAccessibleForFree: true,
+  ...(canonical ? { url: canonical } : {}),
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD"
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <Breadcrumbs
+      items={[{ name: "Home", href: "/" }, { name: title }]}
+      showNavigation={false}
+    />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to content
+  </a>
+
+
+  <!-- Navigation -->
+
+  <Header />
+
+
+  <main id="main-content">
+
+
+    <!-- ===================================================
+         BIRTHDAY SERIAL CHECKER
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+
+          <a href="/">Home</a>
+
+          <span aria-hidden="true">/</span>
+
+          <a href="/#tools">Tools</a>
+
+          <span aria-hidden="true">/</span>
+
+          <span aria-current="page">
+            Birthday Serial Number Checker
+          </span>
+
+        </nav>
+
+        <div class="page-heading">
+
+          <h1>Birthday Serial Number Checker</h1>
+
+          <p>
+            Discover whether your banknote serial number contains
+            a birthday, anniversary or another meaningful date.
+            Check international banknotes and generate numerical
+            patterns for dates that matter to you.
+          </p>
+
+        </div>
+
+        <div class="tool-layout">
+
+
+          <!-- Main checker -->
+
+          <section class="panel">
+
+            <h2>Find Dates in Your Serial</h2>
+
+            <form id="birthday-form">
+
+              <div class="form-group">
+
+                <label for="currency">
+                  Banknote currency
+                </label>
+
+                <select id="currency" name="currency">
+
+                  {
+                    currencies.map(currency => (
+                      <option
+                        value={currency.code}
+                        data-example={currency.example}
+                        selected={currency.code === "NUM"}
+                      >
+                        {currency.code} — {currency.name}
+                      </option>
+                    ))
+                  }
+
+                </select>
+
+              </div>
+
+              <div class="form-group">
+
+                <label for="serial">
+                  Banknote serial number
+                </label>
+
+                <input
+                  type="text"
+                  id="serial"
+                  name="serial"
+                  class="serial-input"
+                  placeholder="01012000"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="24"
+                  aria-describedby="serial-hint"
+                  required
+                />
+
+                <span id="serial-hint" class="form-hint">
+                  Enter the numeric portion, including leading zeros.
+                </span>
+
+              </div>
+
+              <div class="form-row">
+
+                <div class="form-group">
+
+                  <label for="search-mode">
+                    Search method
+                  </label>
+
+                  <select id="search-mode">
+
+                    <option value="whole">
+                      Entire numeric serial
+                    </option>
+
+                    <option value="embedded">
+                      Find embedded dates
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="date-length">
+                    Date formats
+                  </label>
+
+                  <select id="date-length">
+
+                    <option value="both">
+                      Six and eight digits
+                    </option>
+
+                    <option value="eight">
+                      Eight digits only
+                    </option>
+
+                    <option value="six">
+                      Six digits only
+                    </option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+              <div class="form-group">
+
+                <label for="century">
+                  Century for six-digit dates
+                </label>
+
+                <select id="century">
+
+                  <option value="all">
+                    All supported centuries
+                  </option>
+
+                  <option value="1800">
+                    1800–1899
+                  </option>
+
+                  <option value="1900">
+                    1900–1999
+                  </option>
+
+                  <option value="2000">
+                    2000–2099
+                  </option>
+
+                </select>
+
+                <span class="form-hint">
+                  A two-digit year cannot determine its century.
+                </span>
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Find Birthday Dates →
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Clear
+                </button>
+
+              </div>
+
+            </form>
+
+            <noscript>
+
+              <p class="notice">
+                JavaScript is required to perform date analysis.
+              </p>
+
+            </noscript>
+
+
+            <!-- Checker results -->
+
+            <div
+              id="birthday-result"
+              class="result-panel"
+              role="region"
+              aria-label="Birthday serial results"
+              aria-live="polite"
+              hidden
+            >
+
+              <h2 id="birthday-result-title"></h2>
+
+              <p id="birthday-result-summary"></p>
+
+              <ul
+                id="birthday-result-fields"
+                class="source-links"
+              ></ul>
+
+              <div
+                id="birthday-result-table"
+                class="table-wrapper"
+                hidden
+              ></div>
+
+              <p
+                id="birthday-result-note"
+                class="form-hint"
+              ></p>
+
+            </div>
+
+          </section>
+
+
+          <!-- Examples panel -->
+
+          <aside class="panel">
+
+            <h2>Try Example Serials</h2>
+
+            <p>
+              Select a numeric serial to see how the
+              birthday checker interprets its date.
+            </p>
+
+            <ul class="source-links">
+
+              {
+                examples.map(example => (
+                  <li>
+
+                    <a
+                      href={`?serial=${example.serial}&currency=NUM`}
+                      class="birthday-example"
+                      data-serial={example.serial}
+                    >
+
+                      <strong>{example.serial}</strong>
+
+                      {" — "}
+
+                      {example.label}
+
+                    </a>
+
+                  </li>
+                ))
+              }
+
+            </ul>
+
+            <div class="notice">
+
+              All dates are checked against valid Gregorian
+              calendar rules. Invalid dates such as February 30
+              are rejected automatically.
+
+            </div>
+
+          </aside>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         REVERSE BIRTHDAY SERIAL GENERATOR
+         =================================================== -->
+
+    <section class="section section-alternate">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Birthday Serial Number Generator</h2>
+
+          <p>
+            Looking for a banknote with your birthday?
+            Generate possible numeric serial patterns
+            for a specific calendar date.
+          </p>
+
+        </div>
+
+        <div class="tool-layout">
+
+          <section class="panel">
+
+            <h2>Generate Birthday Patterns</h2>
+
+            <form id="generator-form">
+
+              <div class="form-group">
+
+                <label for="target-date">
+                  Select your target date
+                </label>
+
+                <input
+                  type="date"
+                  id="target-date"
+                  min="1800-01-01"
+                  max="2099-12-31"
+                  required
+                />
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Generate Serial Patterns →
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Clear
+                </button>
+
+              </div>
+
+            </form>
+
+            <div
+              id="generator-result"
+              class="result-panel"
+              role="region"
+              aria-label="Generated birthday patterns"
+              aria-live="polite"
+              hidden
+            >
+
+              <h2 id="generator-title"></h2>
+
+              <div
+                id="generator-table"
+                class="table-wrapper"
+              ></div>
+
+              <p class="form-hint" id="generator-status"></p>
+
+              <p class="form-hint">
+
+                Generated patterns are mathematical
+                possibilities. They do not confirm that a
+                banknote containing them was actually issued.
+
+              </p>
+
+            </div>
+
+          </section>
+
+          <aside class="panel">
+
+            <h2>What Can You Generate?</h2>
+
+            <ul class="source-links">
+
+              <li>Personal birthday serial patterns</li>
+
+              <li>Anniversary date patterns</li>
+
+              <li>Historical event date patterns</li>
+
+              <li>Six-digit numeric date patterns</li>
+
+              <li>Eight-digit numeric date patterns</li>
+
+            </ul>
+
+            <div class="notice">
+
+              For banknotes with six-digit numeric serials,
+              use the shortened date patterns and remember
+              that their century is ambiguous.
+
+            </div>
+
+          </aside>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         DATE FORMAT REFERENCE
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Supported Birthday Serial Formats</h2>
+
+          <p>
+            The same date can be expressed in different
+            numeric arrangements depending on the
+            date convention.
+          </p>
+
+        </div>
+
+        <div class="patterns-grid">
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              MMDDYYYY
+            </span>
+
+            <strong class="pattern-serial">
+              12252000
+            </strong>
+
+            <p>
+              Month, day and four-digit year.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              DDMMYYYY
+            </span>
+
+            <strong class="pattern-serial">
+              25122000
+            </strong>
+
+            <p>
+              Day, month and four-digit year.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              YYYYMMDD
+            </span>
+
+            <strong class="pattern-serial">
+              20001225
+            </strong>
+
+            <p>
+              Four-digit year, month and day.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              MMDDYY
+            </span>
+
+            <strong class="pattern-serial">
+              122500
+            </strong>
+
+            <p>
+              Month, day and two-digit year.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              DDMMYY
+            </span>
+
+            <strong class="pattern-serial">
+              251200
+            </strong>
+
+            <p>
+              Day, month and two-digit year.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              YYMMDD
+            </span>
+
+            <strong class="pattern-serial">
+              001225
+            </strong>
+
+            <p>
+              Two-digit year, month and day.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Educational content -->
+
+    <section class="section section-alternate">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <h2>What Is a Birthday Banknote?</h2>
+
+          <p>
+            A birthday banknote contains a serial number that
+            can be interpreted as a date. Some collectors
+            search for banknotes representing their birth date,
+            wedding anniversary or another personally
+            significant event.
+          </p>
+
+          <h3>Eight-Digit Birthday Serials</h3>
+
+          <p>
+            Eight-digit date patterns can express an entire
+            four-digit year together with a two-digit month
+            and day. These patterns can be interpreted using
+            different international date conventions.
+          </p>
+
+          <h3>Six-Digit Birthday Serials</h3>
+
+          <p>
+            Currencies with shorter numeric serials can
+            contain six-digit date patterns. These represent
+            the year using only two digits, meaning several
+            centuries may be possible.
+          </p>
+
+          <h3>Embedded Date Patterns</h3>
+
+          <p>
+            Longer numeric serials may contain a date within
+            a contiguous substring. An embedded match is
+            distinct from a serial whose entire numeric
+            portion represents a date.
+          </p>
+
+          <h3>Are Birthday Notes Valuable?</h3>
+
+          <p>
+            Birthday serials may attract collectors because
+            of personal significance. Their presence alone
+            does not establish production rarity or monetary
+            value.
+          </p>
+
+        </article>
+
+        <aside class="information-card">
+
+          <h3>How Dates Are Validated</h3>
+
+          <ul class="source-links">
+
+            <li>
+              Supported years: 1800–2099.
+            </li>
+
+            <li>
+              Months must be between January and December.
+            </li>
+
+            <li>
+              Days must exist within the corresponding month.
+            </li>
+
+            <li>
+              Gregorian leap-year rules are enforced.
+            </li>
+
+            <li>
+              Leading zeros are preserved.
+            </li>
+
+            <li>
+              Multiple valid interpretations are returned separately.
+            </li>
+
+          </ul>
+
+          <div class="notice">
+
+            A mathematical calendar match does not prove
+            that the note was intentionally numbered
+            to represent that date.
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- Related tools -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Explore More Currency Tools</h2>
+
+        </div>
+
+        <div class="tools-grid">
+
+          {
+            relatedTools.map(tool => (
+
+              <a href={tool.href} class="tool-card">
+
+                <div class="tool-card-top">
+
+                  <span
+                    class="tool-icon"
+                    aria-hidden="true"
+                  >
+                    {tool.icon}
+                  </span>
+
+                </div>
+
+                <h3>{tool.name}</h3>
+
+                <p>{tool.description}</p>
+
+                <span class="tool-link">
+                  Open Tool →
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- FAQ -->
+
+    <section class="section section-alternate">
+
+      <div class="container faq-container">
+
+        <div class="section-heading">
+
+          <h2>Frequently Asked Questions</h2>
+
+        </div>
+
+        <div class="faq-list">
+
+          {
+            faqs.map(faq => (
+
+              <details class="faq-item">
+
+                <summary>{faq.question}</summary>
+
+                <p>{faq.answer}</p>
+
+              </details>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+
+  <Footer />
+
+
+  <!-- =====================================================
+       BIRTHDAY SERIAL ANALYSIS ENGINE
+       ===================================================== -->
+
+  <script>
+
+    /* =====================================================
+       1. TYPES
+       ===================================================== */
+
+    type DateMatch = {
+
+      sequence: string;
+
+      format: string;
+
+      year: number;
+
+      month: number;
+
+      day: number;
+
+      position: number;
+
+      ambiguousCentury: boolean;
+
+    };
+
+    type ParsedSerial = {
+
+      digits: string;
+
+      normalized: string;
+
+      note: string;
+
+    };
+
+    type GeneratedPattern = {
+
+      format: string;
+
+      serial: string;
+
+    };
+
+
+    /* =====================================================
+       2. DOM ELEMENTS
+       ===================================================== */
+
+    const birthdayForm =
+      document.querySelector<HTMLFormElement>(
+        "#birthday-form"
+      )!;
+
+    const currencyInput =
+      document.querySelector<HTMLSelectElement>(
+        "#currency"
+      )!;
+
+    const serialInput =
+      document.querySelector<HTMLInputElement>(
+        "#serial"
+      )!;
+
+    const searchMode =
+      document.querySelector<HTMLSelectElement>(
+        "#search-mode"
+      )!;
+
+    const dateLength =
+      document.querySelector<HTMLSelectElement>(
+        "#date-length"
+      )!;
+
+    const centurySelect =
+      document.querySelector<HTMLSelectElement>(
+        "#century"
+      )!;
+
+    const resultPanel =
+      document.querySelector<HTMLElement>(
+        "#birthday-result"
+      )!;
+
+    const resultFields =
+      document.querySelector<HTMLElement>(
+        "#birthday-result-fields"
+      )!;
+
+    const resultTable =
+      document.querySelector<HTMLElement>(
+        "#birthday-result-table"
+      )!;
+
+    const generatorForm =
+      document.querySelector<HTMLFormElement>(
+        "#generator-form"
+      )!;
+
+    const targetDate =
+      document.querySelector<HTMLInputElement>(
+        "#target-date"
+      )!;
+
+    const generatorResult =
+      document.querySelector<HTMLElement>(
+        "#generator-result"
+      )!;
+
+    const generatorTable =
+      document.querySelector<HTMLElement>(
+        "#generator-table"
+      )!;
+
+
+    /* =====================================================
+       3. HELPER FUNCTIONS
+       ===================================================== */
+
+    function setText(
+      id: string,
+      value: string
+    ): void {
+
+      const element = document.getElementById(id);
+
+      if (element) {
+
+        element.textContent = value;
+
+      }
+
+    }
+
+    function pad(number: number): string {
+
+      return String(number).padStart(2, "0");
+
+    }
+
+    function normalizeSerial(input: string): string {
+
+      const serial = input
+
+        .trim()
+
+        .toUpperCase()
+
+        .replace(/\s+/g, "")
+
+        .replace(/[★☆]/g, "*");
+
+      if (
+        !serial ||
+        serial.length > 24 ||
+        !/^[A-Z0-9*]+$/.test(serial)
+      ) {
+
+        throw new Error(
+          "Enter a valid alphanumeric banknote serial."
+        );
+
+      }
+
+      return serial;
+
+    }
+
+
+    /* =====================================================
+       4. INTERNATIONAL NUMERIC SERIAL EXTRACTION
+       ===================================================== */
+
+    function extractDigits(
+
+      input: string,
+
+      currency: string
+
+    ): ParsedSerial {
+
+      const serial = normalizeSerial(input);
+
+      let digits = "";
+
+      let note = "Supported numeric portion extracted.";
+
+
+      // Numeric-only mode
+
+      if (currency === "NUM") {
+
+        if (!/^\d{4,12}$/.test(serial)) {
+
+          throw new Error(
+            "Numeric mode requires 4–12 digits."
+          );
+
+        }
+
+        digits = serial;
+
+      }
+
+
+      // USD
+
+      else if (currency === "USD") {
+
+        if (/^\d{8}$/.test(serial)) {
+
+          digits = serial;
+
+        } else {
+
+          const match = serial.match(
+            /^([A-Z]{1,2})(\d{8})([A-NP-Y*])$/
+          );
+
+          if (
+            !match ||
+            !/^[A-L]$/.test(match[1].slice(-1))
+          ) {
+
+            throw new Error(
+              "Unsupported US serial format."
+            );
+
+          }
+
+          digits = match[2];
+
+        }
+
+      }
+
+
+      // GBP
+
+      else if (currency === "GBP") {
+
+        const match = serial.match(
+          /^([A-Z]{2})(\d{2})(\d{6})$/
+        );
+
+        if (!match) {
+
+          throw new Error(
+            "Unsupported Bank of England serial format."
+          );
+
+        }
+
+        digits = match[3];
+
+        note = "The Bank of England cypher was excluded.";
+
+      }
+
+
+      // EUR
+
+      else if (currency === "EUR") {
+
+        const firstSeries = serial.match(
+          /^([A-Z])(\d{11})$/
+        );
+
+        const europaSeries = serial.match(
+          /^([A-Z]{2})(\d{10})$/
+        );
+
+        if (firstSeries) {
+
+          digits = firstSeries[2];
+
+        } else if (europaSeries) {
+
+          digits = europaSeries[2];
+
+        } else {
+
+          throw new Error(
+            "Unsupported euro serial format."
+          );
+
+        }
+
+      }
+
+
+      // CAD
+
+      else if (currency === "CAD") {
+
+        const match = serial.match(
+          /^([A-Z]{3})(\d{7})$/
+        );
+
+        if (!match) {
+
+          throw new Error(
+            "Unsupported modern Canadian serial format."
+          );
+
+        }
+
+        digits = match[2];
+
+      }
+
+
+      // AUD
+
+      else if (currency === "AUD") {
+
+        const match = serial.match(
+          /^([A-Z]{2})(\d{2})(\d{6,7})$/
+        );
+
+        if (!match) {
+
+          throw new Error(
+            "Unsupported Australian serial format."
+          );
+
+        }
+
+        digits = match[3];
+
+        note = "The manufacturing-year code was excluded.";
+
+      }
+
+
+      // NZD
+
+      else if (currency === "NZD") {
+
+        const match = serial.match(
+          /^([A-Z]{2})(\d{2})(\d{6})$/
+        );
+
+        if (!match) {
+
+          throw new Error(
+            "Unsupported New Zealand serial format."
+          );
+
+        }
+
+        digits = match[3];
+
+        note = "The year prefix was excluded.";
+
+      }
+
+
+      // INR
+
+      else if (currency === "INR") {
+
+        const match = serial.match(
+          /^([A-Z0-9]{3})(\*?)(\d{6})$/
+        );
+
+        if (
+          !match ||
+          !/[A-Z]/.test(match[1]) ||
+          !/\d/.test(match[1])
+        ) {
+
+          throw new Error(
+            "Unsupported Indian serial format."
+          );
+
+        }
+
+        digits = match[3];
+
+      }
+
+
+      // JPY
+
+      else if (currency === "JPY") {
+
+        const match = serial.match(
+          /^([A-HJ-NP-Z]{1,2})(\d{6})([A-HJ-NP-Z]{1,2})$/
+        );
+
+        if (
+          !match ||
+          (
+            match[1].length === 1 &&
+            match[3].length === 2
+          )
+        ) {
+
+          throw new Error(
+            "Unsupported Japanese serial format."
+          );
+
+        }
+
+        digits = match[2];
+
+        if (
+          Number(digits) < 1 ||
+          Number(digits) > 900000
+        ) {
+
+          throw new Error(
+            "Outside the supported Japanese numeric range."
+          );
+
+        }
+
+      }
+
+
+      // SGD
+
+      else if (currency === "SGD") {
+
+        const match = serial.match(
+          /^([A-Z0-9]*[A-Z])(\d{4,10})$/
+        );
+
+        if (!match) {
+
+          throw new Error(
+            "Unable to extract a numeric portion. Try numeric-only mode."
+          );
+
+        }
+
+        digits = match[2];
+
+        note =
+          "Heuristic numeric extraction. Exact Singapore serial format is not verified.";
+
+      }
+
+      else {
+
+        throw new Error("Unsupported currency.");
+
+      }
+
+
+      if (!digits || /^0+$/.test(digits)) {
+
+        throw new Error(
+          "An empty or all-zero numeric sequence is not supported."
+        );
+
+      }
+
+      return {
+
+        digits,
+
+        normalized: serial,
+
+        note
+
+      };
+
+    }
+
+
+    /* =====================================================
+       5. GREGORIAN CALENDAR VALIDATION
+       ===================================================== */
+
+    function isValidDate(
+
+      year: number,
+
+      month: number,
+
+      day: number
+
+    ): boolean {
+
+      if (
+
+        !Number.isInteger(year) ||
+
+        !Number.isInteger(month) ||
+
+        !Number.isInteger(day) ||
+
+        year < 1800 ||
+
+        year > 2099 ||
+
+        month < 1 ||
+
+        month > 12 ||
+
+        day < 1 ||
+
+        day > 31
+
+      ) {
+
+        return false;
+
+      }
+
+      const date = new Date(
+
+        Date.UTC(year, month - 1, day)
+
+      );
+
+      return (
+
+        date.getUTCFullYear() === year &&
+
+        date.getUTCMonth() === month - 1 &&
+
+        date.getUTCDate() === day
+
+      );
+
+    }
+
+
+    /* =====================================================
+       6. DATE INTERPRETATION ENGINE
+       ===================================================== */
+
+    function interpretDate(
+
+      sequence: string,
+
+      position: number,
+
+      centuryOption: string
+
+    ): DateMatch[] {
+
+      const matches: DateMatch[] = [];
+
+      function add(
+
+        format: string,
+
+        year: number,
+
+        month: number,
+
+        day: number,
+
+        ambiguousCentury: boolean
+
+      ): void {
+
+        if (!isValidDate(year, month, day)) {
+
+          return;
+
+        }
+
+        matches.push({
+
+          sequence,
+
+          format,
+
+          year,
+
+          month,
+
+          day,
+
+          position,
+
+          ambiguousCentury
+
+        });
+
+      }
+
+
+      // Eight-digit formats
+
+      if (sequence.length === 8) {
+
+        add(
+
+          "MMDDYYYY",
+
+          Number(sequence.slice(4, 8)),
+
+          Number(sequence.slice(0, 2)),
+
+          Number(sequence.slice(2, 4)),
+
+          false
+
+        );
+
+        add(
+
+          "DDMMYYYY",
+
+          Number(sequence.slice(4, 8)),
+
+          Number(sequence.slice(2, 4)),
+
+          Number(sequence.slice(0, 2)),
+
+          false
+
+        );
+
+        add(
+
+          "YYYYMMDD",
+
+          Number(sequence.slice(0, 4)),
+
+          Number(sequence.slice(4, 6)),
+
+          Number(sequence.slice(6, 8)),
+
+          false
+
+        );
+
+      }
+
+
+      // Six-digit formats
+
+      else if (sequence.length === 6) {
+
+        const centuries = centuryOption === "all"
+
+          ? [1800, 1900, 2000]
+
+          : [Number(centuryOption)];
+
+        for (const century of centuries) {
+
+          add(
+
+            "MMDDYY",
+
+            century + Number(sequence.slice(4, 6)),
+
+            Number(sequence.slice(0, 2)),
+
+            Number(sequence.slice(2, 4)),
+
+            true
+
+          );
+
+          add(
+
+            "DDMMYY",
+
+            century + Number(sequence.slice(4, 6)),
+
+            Number(sequence.slice(2, 4)),
+
+            Number(sequence.slice(0, 2)),
+
+            true
+
+          );
+
+          add(
+
+            "YYMMDD",
+
+            century + Number(sequence.slice(0, 2)),
+
+            Number(sequence.slice(2, 4)),
+
+            Number(sequence.slice(4, 6)),
+
+            true
+
+          );
+
+        }
+
+      }
+
+      return matches;
+
+    }
+
+
+    /* =====================================================
+       7. COMPLETE DATE SEARCH
+       ===================================================== */
+
+    function findDates(
+
+      digits: string,
+
+      mode: string,
+
+      lengthOption: string,
+
+      centuryOption: string
+
+    ): DateMatch[] {
+
+      const lengths =
+
+        lengthOption === "six"
+
+          ? [6]
+
+          : lengthOption === "eight"
+
+            ? [8]
+
+            : [8, 6];
+
+      const matches: DateMatch[] = [];
+
+      for (const length of lengths) {
+
+        if (mode === "whole") {
+
+          if (digits.length === length) {
+
+            matches.push(
+
+              ...interpretDate(
+                digits,
+                1,
+                centuryOption
+              )
+
+            );
+
+          }
+
+        } else {
+
+          for (
+
+            let position = 0;
+
+            position <= digits.length - length;
+
+            position++
+
+          ) {
+
+            const sequence = digits.slice(
+
+              position,
+
+              position + length
+
+            );
+
+            matches.push(
+
+              ...interpretDate(
+                sequence,
+                position + 1,
+                centuryOption
+              )
+
+            );
+
+          }
+
+        }
+
+      }
+
+      return matches;
+
+    }
+
+
+    /* =====================================================
+       8. DATE FORMATTING
+       ===================================================== */
+
+    function readableDate(match: DateMatch): string {
+
+      const date = new Date(
+
+        Date.UTC(
+          match.year,
+          match.month - 1,
+          match.day
+        )
+
+      );
+
+      return new Intl.DateTimeFormat("en-US", {
+
+        year: "numeric",
+
+        month: "long",
+
+        day: "numeric",
+
+        timeZone: "UTC"
+
+      }).format(date);
+
+    }
+
+
+    /* =====================================================
+       9. RENDER CHECKER RESULTS
+       ===================================================== */
+
+    function addResultField(
+      label: string,
+      value: string
+    ): void {
+
+      const item = document.createElement("li");
+
+      const title = document.createElement("strong");
+
+      title.textContent = `${label}: `;
+
+      item.append(
+
+        title,
+
+        document.createTextNode(value)
+
+      );
+
+      resultFields.appendChild(item);
+
+    }
+
+    function renderMatches(
+
+      parsed: ParsedSerial,
+
+      matches: DateMatch[]
+
+    ): void {
+
+      resultPanel.hidden = false;
+
+      resultPanel.className = "result-panel";
+
+      resultFields.replaceChildren();
+
+      resultTable.replaceChildren();
+
+      resultTable.hidden = !matches.length;
+
+      setText(
+
+        "birthday-result-title",
+
+        matches.length
+
+          ? "Birthday Date Candidates Found"
+
+          : "No Matching Calendar Date"
+
+      );
+
+      setText(
+
+        "birthday-result-summary",
+
+        matches.length
+
+          ? `${matches.length} valid date interpretation${matches.length === 1 ? "" : "s"} found.`
+
+          : "No valid calendar dates were found under the selected analysis settings."
+
+      );
+
+      addResultField("Original serial", parsed.normalized);
+
+      addResultField("Numeric portion", parsed.digits);
+
+      addResultField("Analysis mode", searchMode.value);
+
+      addResultField("Extraction", parsed.note);
+
+      if (matches.length) {
+
+        const table = document.createElement("table");
+
+        table.className = "data-table";
+
+        const header = table.createTHead().insertRow();
+
+        [
+
+          "Matched digits",
+
+          "Calendar date",
+
+          "Format",
+
+          "Digit position",
+
+          "Century ambiguity"
+
+        ].forEach(label => {
+
+          const th = document.createElement("th");
+
+          th.scope = "col";
+
+          th.textContent = label;
+
+          header.appendChild(th);
+
+        });
+
+        const body = table.createTBody();
+
+        for (const match of matches) {
+
+          const row = body.insertRow();
+
+          [
+
+            match.sequence,
+
+            readableDate(match),
+
+            match.format,
+
+            String(match.position),
+
+            match.ambiguousCentury
+
+              ? "Two-digit year"
+
+              : "Four-digit year"
+
+          ].forEach(value => {
+
+            row.insertCell().textContent = value;
+
+          });
+
+        }
+
+        resultTable.appendChild(table);
+
+      }
+
+      setText(
+
+        "birthday-result-note",
+
+        "Positions refer to the extracted numeric serial. Date matches are mathematical interpretations, not confirmed production dates or valuations."
+
+      );
+
+    }
+
+
+    function renderError(message: string): void {
+
+      resultPanel.hidden = false;
+
+      resultPanel.className =
+        "result-panel result-error";
+
+      resultFields.replaceChildren();
+
+      resultTable.replaceChildren();
+
+      resultTable.hidden = true;
+
+      setText(
+        "birthday-result-title",
+        "Check Your Input"
+      );
+
+      setText(
+        "birthday-result-summary",
+        message
+      );
+
+      setText("birthday-result-note", "");
+
+    }
+
+
+    /* =====================================================
+       10. EXECUTE CHECKER
+       ===================================================== */
+
+    function analyzeBirthday(): void {
+
+      try {
+
+        const parsed = extractDigits(
+
+          serialInput.value,
+
+          currencyInput.value
+
+        );
+
+        const matches = findDates(
+
+          parsed.digits,
+
+          searchMode.value,
+
+          dateLength.value,
+
+          centurySelect.value
+
+        );
+
+        renderMatches(parsed, matches);
+
+      } catch (error) {
+
+        renderError(
+
+          error instanceof Error
+
+            ? error.message
+
+            : "Unable to analyze the serial."
+
+        );
+
+      }
+
+    }
+
+
+    /* =====================================================
+       11. REVERSE DATE GENERATOR
+       ===================================================== */
+
+    function generatePatterns(
+
+      year: number,
+
+      month: number,
+
+      day: number
+
+    ): GeneratedPattern[] {
+
+      const yyyy = String(year);
+
+      const yy = yyyy.slice(-2);
+
+      const mm = pad(month);
+
+      const dd = pad(day);
+
+      return [
+
+        {
+          format: "MMDDYYYY",
+          serial: mm + dd + yyyy
+        },
+
+        {
+          format: "DDMMYYYY",
+          serial: dd + mm + yyyy
+        },
+
+        {
+          format: "YYYYMMDD",
+          serial: yyyy + mm + dd
+        },
+
+        {
+          format: "MMDDYY",
+          serial: mm + dd + yy
+        },
+
+        {
+          format: "DDMMYY",
+          serial: dd + mm + yy
+        },
+
+        {
+          format: "YYMMDD",
+          serial: yy + mm + dd
+        }
+
+      ];
+
+    }
+
+
+    /* =====================================================
+       12. COPY GENERATED SERIAL
+       ===================================================== */
+
+    async function copySerial(serial: string): Promise<void> {
+
+      try {
+
+        await navigator.clipboard.writeText(serial);
+
+        setText(
+          "generator-status",
+          `${serial} copied to clipboard.`
+        );
+
+      } catch {
+
+        setText(
+
+          "generator-status",
+
+          `Clipboard unavailable. Select and copy ${serial} manually.`
+
+        );
+
+      }
+
+    }
+
+
+    /* =====================================================
+       13. RENDER GENERATED PATTERNS
+       ===================================================== */
+
+    function renderGeneratedPatterns(
+
+      patterns: GeneratedPattern[]
+
+    ): void {
+
+      generatorResult.hidden = false;
+
+      generatorResult.className = "result-panel";
+
+      generatorTable.replaceChildren();
+
+      setText(
+
+        "generator-title",
+
+        "Your Birthday Serial Patterns"
+
+      );
+
+      setText("generator-status", "");
+
+      const table = document.createElement("table");
+
+      table.className = "data-table";
+
+      const header = table.createTHead().insertRow();
+
+      ["Format", "Serial Pattern", "Action"]
+        .forEach(label => {
+
+          const th = document.createElement("th");
+
+          th.scope = "col";
+
+          th.textContent = label;
+
+          header.appendChild(th);
+
+        });
+
+      const body = table.createTBody();
+
+      for (const pattern of patterns) {
+
+        const row = body.insertRow();
+
+        row.insertCell().textContent = pattern.format;
+
+        row.insertCell().textContent = pattern.serial;
+
+        const copyButton = document.createElement("button");
+
+        copyButton.type = "button";
+
+        copyButton.className =
+          "button button-outline";
+
+        copyButton.textContent = "Copy";
+
+        copyButton.setAttribute(
+          "aria-label",
+          `Copy ${pattern.format} serial ${pattern.serial}`
+        );
+
+        copyButton.addEventListener("click", () => {
+
+          copySerial(pattern.serial);
+
+        });
+
+        row.insertCell().appendChild(copyButton);
+
+      }
+
+      generatorTable.appendChild(table);
+
+    }
+
+
+    /* =====================================================
+       14. FORM EVENT HANDLERS
+       ===================================================== */
+
+    birthdayForm.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      analyzeBirthday();
+
+    });
+
+    birthdayForm.addEventListener("reset", () => {
+
+      resultPanel.hidden = true;
+
+      resultTable.replaceChildren();
+
+      resultFields.replaceChildren();
+
+      setTimeout(updateCurrency, 0);
+
+    });
+
+
+    function updateCurrency(): void {
+
+      const option = currencyInput.selectedOptions[0];
+
+      serialInput.placeholder =
+
+        option?.dataset.example || "Enter serial";
+
+      setText(
+
+        "serial-hint",
+
+        currencyInput.value === "NUM"
+
+          ? "Enter the numeric portion, including leading zeros."
+
+          : "Enter the complete printed banknote serial number."
+
+      );
+
+    }
+
+    currencyInput.addEventListener("change", () => {
+
+      serialInput.value = "";
+
+      resultPanel.hidden = true;
+
+      updateCurrency();
+
+    });
+
+
+    generatorForm.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      const match = targetDate.value.match(
+
+        /^(\d{4})-(\d{2})-(\d{2})$/
+
+      );
+
+      if (!match) {
+
+        generatorResult.hidden = false;
+
+        generatorResult.className =
+          "result-panel result-error";
+
+        generatorTable.replaceChildren();
+
+        setText(
+
+          "generator-title",
+
+          "Select a Valid Date"
+
+        );
+
+        setText(
+
+          "generator-status",
+
+          "Enter a complete calendar date."
+
+        );
+
+        return;
+
+      }
+
+      const year = Number(match[1]);
+
+      const month = Number(match[2]);
+
+      const day = Number(match[3]);
+
+      if (!isValidDate(year, month, day)) {
+
+        generatorResult.hidden = false;
+
+        generatorResult.className =
+          "result-panel result-error";
+
+        generatorTable.replaceChildren();
+
+        setText(
+
+          "generator-title",
+
+          "Invalid Calendar Date"
+
+        );
+
+        setText(
+
+          "generator-status",
+
+          "Choose a valid date between 1800 and 2099."
+
+        );
+
+        return;
+
+      }
+
+      renderGeneratedPatterns(
+
+        generatePatterns(year, month, day)
+
+      );
+
+    });
+
+    generatorForm.addEventListener("reset", () => {
+
+      generatorResult.hidden = true;
+
+      generatorTable.replaceChildren();
+
+      setText("generator-status", "");
+
+    });
+
+
+    /* =====================================================
+       15. EXAMPLE INTERACTION
+       ===================================================== */
+
+    document
+
+      .querySelectorAll<HTMLAnchorElement>(
+        ".birthday-example"
+      )
+
+      .forEach(example => {
+
+        example.addEventListener("click", event => {
+
+          event.preventDefault();
+
+          currencyInput.value = "NUM";
+
+          serialInput.value =
+            example.dataset.serial || "";
+
+          searchMode.value =
+
+            serialInput.value.length === 6 ||
+
+            serialInput.value.length === 8
+
+              ? "whole"
+
+              : "embedded";
+
+          dateLength.value = "both";
+
+          centurySelect.value = "all";
+
+          updateCurrency();
+
+          analyzeBirthday();
+
+        });
+
+      });
+
+
+    /* =====================================================
+       16. URL PARAMETER SUPPORT
+       ===================================================== */
+
+    const parameters = new URLSearchParams(
+
+      window.location.search
+
+    );
+
+    const initialCurrency = parameters
+
+      .get("currency")
+
+      ?.toUpperCase();
+
+    if (
+
+      initialCurrency &&
+
+      Array.from(currencyInput.options).some(
+
+        option => option.value === initialCurrency
+
+      )
+
+    ) {
+
+      currencyInput.value = initialCurrency;
+
+    }
+
+    updateCurrency();
+
+    const initialSerial = parameters.get("serial");
+
+    if (initialSerial) {
+
+      serialInput.value = initialSerial.slice(0, 24);
+
+      if (
+
+        currencyInput.value === "NUM" &&
+
+        ![6, 8].includes(serialInput.value.length)
+
+      ) {
+
+        searchMode.value = "embedded";
+
+      }
+
+      analyzeBirthday();
+
+    }
+
+  </script>
+
+<script>
+  import "../animations.js";
+</script>
+</body>
+
+</html>

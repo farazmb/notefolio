@@ -1,0 +1,4222 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const title = "Rare Dollar Bill Checker & Feature Guide";
+
+const description =
+  "Review documented US banknote features, serial patterns and error indicators. The tool does not estimate a note's value.";
+
+const canonical = Astro.site
+  ? new URL("/rare-dollar-bill-checker/", Astro.site).href
+  : undefined;
+
+const sources = {
+  bep: "https://www.bep.gov/",
+  serial: "https://www.bep.gov/currency/serial-numbers",
+  printing: "https://www.bep.gov/currency/how-money-is-made",
+  historical: "https://www.bep.gov/currency/history/historical-currency",
+  silver: "https://www.bep.gov/media/1051/download",
+  military: "https://www.bep.gov/media/1056/download",
+  ana: "https://www.money.org/money-museum/virtual-exhibits-bebee/",
+  mismatch: "https://www.pmgnotes.com/news/article/9976/error-note-chronicles-mismatched-serial-number-error/",
+  obstruction: "https://www.pmgnotes.com/news/article/9295/error-note-chronicles-obstructed-printing-pmg/",
+  currency: "https://www.uscurrency.gov/about-us/frequently-asked-questions/"
+};
+
+const denominations = [
+  { value: 1, portrait: "George Washington", reverse: "Great Seal" },
+  { value: 2, portrait: "Thomas Jefferson", reverse: "Declaration of Independence" },
+  { value: 5, portrait: "Abraham Lincoln", reverse: "Lincoln Memorial" },
+  { value: 10, portrait: "Alexander Hamilton", reverse: "United States Treasury" },
+  { value: 20, portrait: "Andrew Jackson", reverse: "White House" },
+  { value: 50, portrait: "Ulysses S. Grant", reverse: "United States Capitol" },
+  { value: 100, portrait: "Benjamin Franklin", reverse: "Independence Hall" }
+];
+
+const historicalDenominations = [500, 1000, 5000, 10000];
+
+const classifications = [
+  { value: "", label: "Not sure" },
+  { value: "federal", label: "Federal Reserve Note" },
+  { value: "silver", label: "Silver Certificate" },
+  { value: "united", label: "United States Note" },
+  { value: "gold", label: "Gold Certificate" },
+  { value: "national", label: "National Bank Note" },
+  { value: "treasury", label: "Treasury Note / Coin Note" },
+  { value: "federal-bank", label: "Federal Reserve Bank Note" },
+  { value: "other", label: "Other historical classification" }
+];
+
+const errorTypes = [
+  {
+    id: "mismatch",
+    name: "Mismatched serial numbers",
+    category: "Numbering",
+    symbol: "A ≠ B",
+    observation: "The two serial numbers printed on the same note differ.",
+    explanation: "A numbering inconsistency can occur during the manufacturing process.",
+    alternative: "Transcription mistakes, damaged characters or deliberate alterations.",
+    action: "Compare every character, including prefix and suffix letters. Seek professional examination if the difference is confirmed.",
+    source: sources.mismatch
+  },
+  {
+    id: "missing-serial",
+    name: "Missing serial number",
+    category: "Numbering",
+    symbol: "A —",
+    observation: "One or both serial numbers appear to be absent.",
+    explanation: "An incomplete numbering or overprinting operation can produce missing printed elements.",
+    alternative: "Chemical removal, abrasion or damage to the paper.",
+    action: "Inspect the paper surface without cleaning or rubbing it.",
+    source: sources.ana
+  },
+  {
+    id: "shifted-overprint",
+    name: "Shifted overprint",
+    category: "Printing",
+    symbol: "↔",
+    observation: "Serial numbers or seals appear displaced from their normal positions.",
+    explanation: "Misalignment during printing can change where design elements appear.",
+    alternative: "Incorrect comparison with another series or intentional alteration.",
+    action: "Compare against the same denomination and exact design series.",
+    source: sources.ana
+  },
+  {
+    id: "inverted-overprint",
+    name: "Inverted overprint",
+    category: "Printing",
+    symbol: "↻",
+    observation: "Serial numbers or seals appear upside down relative to the note design.",
+    explanation: "Certain printing operations can produce incorrectly oriented elements.",
+    alternative: "Altered markings or incorrect orientation when viewing the note.",
+    action: "Compare both sides and all printed elements against a documented example.",
+    source: sources.ana
+  },
+  {
+    id: "inverted-back",
+    name: "Inverted reverse design",
+    category: "Printing",
+    symbol: "↕",
+    observation: "The reverse design appears inverted relative to the front.",
+    explanation: "An orientation error during production can create an inverted back.",
+    alternative: "Turning the banknote along the wrong axis during inspection.",
+    action: "Compare the orientation using an ordinary note of the same denomination and design.",
+    source: sources.ana
+  },
+  {
+    id: "obstruction",
+    name: "Obstructed printing",
+    category: "Printing",
+    symbol: "▧",
+    observation: "A localized section of a design is absent.",
+    explanation: "Material between the printing surface and currency paper can prevent an image from being transferred.",
+    alternative: "Staining, chemical damage, abrasion or removed ink.",
+    action: "Preserve the note in its existing condition and compare the boundaries of the missing design.",
+    source: sources.obstruction
+  },
+  {
+    id: "offset",
+    name: "Unexpected transferred image",
+    category: "Printing",
+    symbol: "▣",
+    observation: "A secondary design impression appears on an unexpected part of the banknote.",
+    explanation: "Some production errors involve ink impressions appearing where they are not ordinarily expected.",
+    alternative: "Ink transfer after circulation, staining or ordinary show-through.",
+    action: "Do not assume that a faint duplicate image is a manufacturing error.",
+    source: sources.ana
+  },
+  {
+    id: "miscut",
+    name: "Possible cutting error",
+    category: "Cutting",
+    symbol: "⌜",
+    observation: "Part of an adjacent banknote design may be visible or the main design is substantially displaced.",
+    explanation: "Incorrect cutting of printed sheets can produce abnormal note boundaries.",
+    alternative: "Hand trimming, ordinary uneven margins or alteration of an uncut sheet.",
+    action: "Record the dimensions and visible neighboring design. Do not trim the edges.",
+    source: sources.ana
+  },
+  {
+    id: "foldover",
+    name: "Foldover error",
+    category: "Paper",
+    symbol: "◩",
+    observation: "A folded section appears to contain unusual printing or an unprinted area.",
+    explanation: "Paper can fold during production, changing the area exposed to printing.",
+    alternative: "Ordinary folds made after the note entered circulation.",
+    action: "Avoid forcing, pressing or ironing the fold.",
+    source: sources.ana
+  },
+  {
+    id: "gutter",
+    name: "Gutter fold",
+    category: "Paper",
+    symbol: "‖",
+    observation: "A narrow unprinted strip appears where the note was folded.",
+    explanation: "A fold in currency paper during printing can leave an interruption in the printed design.",
+    alternative: "Creases, tears, abrasion or deliberate manipulation.",
+    action: "Inspect the relationship between the paper fold and adjacent engraving.",
+    source: sources.ana
+  },
+  {
+    id: "butterfly",
+    name: "Extra paper / butterfly fold",
+    category: "Paper",
+    symbol: "◇",
+    observation: "An unusual extension of paper remains attached near an edge or corner.",
+    explanation: "Folded paper can interfere with the intended shape of a banknote during production.",
+    alternative: "Attached paper, tape, repairs or an altered uncut sheet.",
+    action: "Do not remove the extension or attempt to reshape the banknote.",
+    source: sources.ana
+  },
+  {
+    id: "double-denomination",
+    name: "Different front and back denominations",
+    category: "Printing",
+    symbol: "$ ≠ $",
+    observation: "The printed denomination on one side differs from the other.",
+    explanation: "Double-denomination manufacturing errors are documented in specialist collections.",
+    alternative: "Counterfeit notes, assembled notes or deliberate modifications.",
+    action: "This requires specialist examination. Online visual screening is insufficient.",
+    source: sources.ana
+  }
+];
+
+const conditionOptions = [
+  {
+    value: "unknown",
+    label: "Not sure",
+    description: "Condition has not been assessed."
+  },
+  {
+    value: "crisp",
+    label: "Crisp appearance",
+    description: "No obvious folds or substantial damage."
+  },
+  {
+    value: "light",
+    label: "Light circulation",
+    description: "Some handling or minor folds."
+  },
+  {
+    value: "moderate",
+    label: "Moderate circulation",
+    description: "Visible folds and general wear."
+  },
+  {
+    value: "heavy",
+    label: "Heavy circulation",
+    description: "Pronounced wear, many folds or discoloration."
+  },
+  {
+    value: "damaged",
+    label: "Visible damage",
+    description: "Tears, missing paper, tape, writing or stains."
+  }
+];
+
+const damageOptions = [
+  { id: "writing", label: "Handwritten marks or stamps" },
+  { id: "tape", label: "Tape or repairs" },
+  { id: "stains", label: "Stains or discoloration" },
+  { id: "tears", label: "Tears or missing paper" },
+  { id: "fading", label: "Faded or rubbed-off ink" },
+  { id: "creases", label: "Ordinary creases and folds" }
+];
+
+const related = [
+  {
+    name: "Fancy Serial Number Checker",
+    description: "Analyze mathematical serial number patterns.",
+    href: "/fancy-serial-number-checker/"
+  },
+  {
+    name: "Star Note Lookup",
+    description: "Research supported replacement-note production records.",
+    href: "/star-note-lookup/"
+  },
+  {
+    name: "Silver Certificate Identifier",
+    description: "Explore the historical silver certificate archive.",
+    href: "/silver-certificate-identifier/"
+  },
+  {
+    name: "One-Dollar Bill Lookup",
+    description: "Identify $1 notes by series and classification.",
+    href: "/one-dollar-bill-lookup/"
+  },
+  {
+    name: "Two-Dollar Bill Lookup",
+    description: "Research historical and modern $2 notes.",
+    href: "/two-dollar-bill-lookup/"
+  },
+  {
+    name: "1976 $2 Bill Value Checker",
+    description: "Research Series 1976 serial patterns, star notes, and condition factors.",
+    href: "/1976-two-dollar-bill-value/"
+  },
+  {
+    name: "Banknote Print Run Lookup",
+    description: "Explore available official production records.",
+    href: "/banknote-print-run-lookup/"
+  },
+  {
+    name: "Duplicate Star Note Checker",
+    description: "Investigate documented duplicate-note issues.",
+    href: "/duplicate-star-note-checker/"
+  },
+  {
+    name: "Collection Manager",
+    description: "Maintain a personal banknote inventory.",
+    href: "/banknote-collection-manager/"
+  }
+];
+
+const faqs = [
+  {
+    question: "How can I tell if my dollar bill is rare?",
+    answer: "Research the denomination, series, serial number, currency classification, physical condition and any possible printing errors. No individual characteristic automatically establishes rarity. Historical production and surviving examples must also be considered."
+  },
+  {
+    question: "What serial numbers make dollar bills collectible?",
+    answer: "Collectors sometimes seek solids, radars, repeaters, ladders, very low serial numbers and other recognizable numerical patterns. Their mathematical rarity is separate from actual market value."
+  },
+  {
+    question: "Are old dollar bills automatically rare?",
+    answer: "No. A historically old series may have been produced in large quantities. Condition, exact variety and the number of surviving examples matter more than age alone."
+  },
+  {
+    question: "Is every star note rare?",
+    answer: "No. A star on a Federal Reserve Note identifies a replacement note, but production quantities and survival rates vary. A supported production-record lookup can help investigate the issue."
+  },
+  {
+    question: "Are dollar bills with different serial numbers valuable?",
+    answer: "Mismatched serial numbers are a documented manufacturing-error category. However, the mismatch must be physically verified, and alteration or transcription mistakes must be ruled out before making a collector-value assessment."
+  },
+  {
+    question: "Is a dollar bill with uneven borders a printing error?",
+    answer: "Not necessarily. Ordinary margin variation is common. A significant displacement or visible portion of an adjacent note may justify further research, but trimming and altered uncut sheets can produce similar appearances."
+  },
+  {
+    question: "Are blue seal and red seal notes rare?",
+    answer: "Seal colors help distinguish currency classifications and historical varieties. A colored seal alone cannot establish rarity or collectible value."
+  },
+  {
+    question: "Can this rare dollar bill checker determine an exact price?",
+    answer: "No. The tool identifies research clues. A reliable estimate requires an authenticated note, an exact catalog variety, physical condition and recent comparable completed sales."
+  },
+  {
+    question: "Can I still use an older US dollar bill?",
+    answer: "United States government policy generally recognizes older banknote designs as legal tender at their established face value, although individual businesses and institutions may have their own cash acceptance policies."
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      name: title,
+      description,
+      ...(canonical ? { url: canonical } : {}),
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      about: {
+        "@type": "Thing",
+        name: "Collectible United States paper currency"
+      }
+    },
+    ...(canonical && Astro.site ? [
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          {
+            "@type": "ListItem",
+            position: 1,
+            name: "Home",
+            item: new URL("/", Astro.site).href
+          },
+          {
+            "@type": "ListItem",
+            position: 2,
+            name: "Rare Dollar Bill Checker",
+            item: canonical
+          }
+        ]
+      }
+    ] : [])
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <Header />
+
+  <main id="main-content" class="rare-page">
+
+    <!-- HERO -->
+
+    <section class="rare-hero">
+
+      <div class="container">
+
+        <nav class="rare-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Rare Dollar Bill Checker</span>
+        </nav>
+
+        <div class="rare-hero-grid">
+
+          <div class="rare-hero-copy">
+
+            <span class="rare-eyebrow">Currency inspection laboratory</span>
+
+            <h1>
+              Is your dollar bill
+              <em>something extraordinary?</em>
+            </h1>
+
+            <p>
+              Examine your banknote for collectible serial numbers,
+              historical varieties, replacement markings and possible
+              manufacturing errors.
+            </p>
+
+            <div class="rare-hero-actions">
+
+              <a href="#checker" class="rare-primary">
+                Examine my banknote
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a href="#error-library" class="rare-secondary">
+                Explore printing errors
+              </a>
+
+            </div>
+
+            <div class="rare-hero-note">
+
+              <span class="rare-status-dot"></span>
+
+              Free, private and browser-based
+
+            </div>
+
+          </div>
+
+          <div class="rare-hero-art" aria-hidden="true">
+
+            <div class="rare-art-orbit"></div>
+
+            <div class="rare-specimen">
+
+              <div class="rare-specimen-header">
+                <span>NOTEFOLIO</span>
+                <span>RESEARCH SPECIMEN</span>
+              </div>
+
+              <div class="rare-specimen-body">
+
+                <span class="rare-art-value">$20</span>
+
+                <div class="rare-art-medallion">
+                  <span>NF</span>
+                </div>
+
+                <span class="rare-art-value">$20</span>
+
+              </div>
+
+              <div class="rare-art-serial">00012210</div>
+
+              <div class="rare-specimen-footer">
+                <span>ILLUSTRATIVE DESIGN</span>
+                <span>ARCHIVE STUDY</span>
+              </div>
+
+            </div>
+
+            <div class="rare-magnifier">
+
+              <div>
+                <small>Serial inspection</small>
+                <strong>1221</strong>
+                <span>Pattern example</span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- INTERACTIVE CHECKER -->
+
+    <section id="checker" class="container rare-section">
+
+      <div class="rare-section-heading">
+
+        <div>
+          <span class="rare-eyebrow">Interactive assessment</span>
+          <h2>Examine your dollar bill</h2>
+        </div>
+
+        <p>
+          Complete as many details as possible.
+          Unknown characteristics can be left unanswered.
+        </p>
+
+      </div>
+
+      <div class="rare-workspace">
+
+        <form id="rare-form" class="rare-form">
+
+          <!-- STEP 1 -->
+
+          <section class="rare-form-section">
+
+            <div class="rare-step-heading">
+              <span>01</span>
+              <div>
+                <h3>Banknote identity</h3>
+                <p>Identify the denomination and currency classification.</p>
+              </div>
+            </div>
+
+            <fieldset>
+
+              <legend>Denomination</legend>
+
+              <div class="rare-denominations">
+
+                {denominations.map(note => (
+
+                  <label>
+                    <input
+                      type="radio"
+                      name="denomination"
+                      value={String(note.value)}
+                      checked={note.value === 1}
+                    />
+
+                    <span>${note.value}</span>
+                  </label>
+
+                ))}
+
+              </div>
+
+              <label class="rare-historical-option">
+
+                <input type="radio" name="denomination" value="historical" />
+
+                <span>Historical denomination above $100</span>
+
+              </label>
+
+            </fieldset>
+
+            <div class="rare-field" id="rare-historical-field" hidden>
+
+              <label for="rare-historical-denomination">
+                Historical denomination
+              </label>
+
+              <select
+                id="rare-historical-denomination"
+                name="historical-denomination"
+              >
+
+                {historicalDenominations.map(value => (
+                  <option value={String(value)}>
+                    ${value.toLocaleString("en-US")}
+                  </option>
+                ))}
+
+              </select>
+
+            </div>
+
+            <div class="rare-fields">
+
+              <div class="rare-field">
+
+                <label for="rare-series">Printed series</label>
+
+                <input
+                  id="rare-series"
+                  name="series"
+                  type="text"
+                  placeholder="e.g. 2013 or 1957A"
+                  autocomplete="off"
+                  maxlength="10"
+                  spellcheck="false"
+                />
+
+                <small>The printed series is not an exact printing date.</small>
+
+              </div>
+
+              <div class="rare-field">
+
+                <label for="rare-classification">
+                  Printed banknote classification
+                </label>
+
+                <select id="rare-classification" name="classification">
+
+                  {classifications.map(type => (
+                    <option value={type.value}>{type.label}</option>
+                  ))}
+
+                </select>
+
+              </div>
+
+              <div class="rare-field">
+
+                <label for="rare-seal">Treasury seal color</label>
+
+                <select id="rare-seal" name="seal">
+                  <option value="">Not sure</option>
+                  <option value="green">Green</option>
+                  <option value="blue">Blue</option>
+                  <option value="red">Red</option>
+                  <option value="brown">Brown</option>
+                  <option value="yellow">Yellow</option>
+                  <option value="gold">Gold / orange</option>
+                  <option value="other">Other or unclear</option>
+                </select>
+
+              </div>
+
+              <div class="rare-field">
+
+                <label for="rare-overprint">Special markings</label>
+
+                <select id="rare-overprint" name="overprint">
+                  <option value="">None observed / not sure</option>
+                  <option value="hawaii">HAWAII overprint</option>
+                  <option value="other">Other unusual inscription</option>
+                </select>
+
+              </div>
+
+            </div>
+
+          </section>
+
+          <!-- STEP 2 -->
+
+          <section class="rare-form-section">
+
+            <div class="rare-step-heading">
+              <span>02</span>
+              <div>
+                <h3>Serial number inspection</h3>
+                <p>Compare both numbers printed on the same banknote.</p>
+              </div>
+            </div>
+
+            <div class="rare-serial-diagram">
+
+              <div class="rare-diagram-top">
+                IDENTIFICATION DIAGRAM
+              </div>
+
+              <div class="rare-diagram-body">
+
+                <div>
+                  <small>First serial number</small>
+                  <strong id="rare-preview-first">A00012210A</strong>
+                </div>
+
+                <span class="rare-diagram-center" aria-hidden="true">NF</span>
+
+                <div>
+                  <small>Second serial number</small>
+                  <strong id="rare-preview-second">A00012210A</strong>
+                </div>
+
+              </div>
+
+            </div>
+
+            <div class="rare-fields">
+
+              <div class="rare-field">
+
+                <label for="rare-serial-first">
+                  First serial number
+                </label>
+
+                <input
+                  id="rare-serial-first"
+                  name="serial-first"
+                  type="text"
+                  maxlength="28"
+                  placeholder="A00012210A"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+
+              </div>
+
+              <div class="rare-field">
+
+                <label for="rare-serial-second">
+                  Second serial number
+                  <span class="rare-optional">Optional</span>
+                </label>
+
+                <input
+                  id="rare-serial-second"
+                  name="serial-second"
+                  type="text"
+                  maxlength="28"
+                  placeholder="A00012210A"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+
+              </div>
+
+            </div>
+
+            <p id="rare-serial-status" class="rare-inline-status" aria-live="polite">
+              Enter both numbers to compare them.
+            </p>
+
+            <label class="rare-check">
+
+              <input name="manual-star" type="checkbox" />
+
+              <span>
+                I can see a star symbol associated with the serial number.
+              </span>
+
+            </label>
+
+          </section>
+
+          <!-- STEP 3 -->
+
+          <section class="rare-form-section">
+
+            <div class="rare-step-heading">
+
+              <span>03</span>
+
+              <div>
+                <h3>Possible manufacturing errors</h3>
+                <p>Select only characteristics you have actually observed.</p>
+              </div>
+
+            </div>
+
+            <div class="rare-error-options">
+
+              {errorTypes.map(error => (
+
+                <label class="rare-error-option">
+
+                  <input
+                    type="checkbox"
+                    name="errors"
+                    value={error.id}
+                    data-name={error.name}
+                    data-action={error.action}
+                    data-alternative={error.alternative}
+                    data-source={error.source}
+                  />
+
+                  <span class="rare-error-option-content">
+
+                    <strong>{error.name}</strong>
+
+                    <small>{error.observation}</small>
+
+                  </span>
+
+                </label>
+
+              ))}
+
+            </div>
+
+          </section>
+
+          <!-- STEP 4 -->
+
+          <section class="rare-form-section">
+
+            <div class="rare-step-heading">
+              <span>04</span>
+              <div>
+                <h3>Physical condition</h3>
+                <p>Describe its appearance without assigning a formal grade.</p>
+              </div>
+            </div>
+
+            <div class="rare-condition-grid">
+
+              {conditionOptions.map(condition => (
+
+                <label class="rare-condition">
+
+                  <input
+                    type="radio"
+                    name="condition"
+                    value={condition.value}
+                    checked={condition.value === "unknown"}
+                  />
+
+                  <span>
+                    <strong>{condition.label}</strong>
+                    <small>{condition.description}</small>
+                  </span>
+
+                </label>
+
+              ))}
+
+            </div>
+
+            <fieldset class="rare-damage-fieldset">
+
+              <legend>Visible wear or damage</legend>
+
+              <div class="rare-damage-grid">
+
+                {damageOptions.map(damage => (
+
+                  <label class="rare-check">
+
+                    <input
+                      type="checkbox"
+                      name="damage"
+                      value={damage.id}
+                      data-label={damage.label}
+                    />
+
+                    <span>{damage.label}</span>
+
+                  </label>
+
+                ))}
+
+              </div>
+
+            </fieldset>
+
+          </section>
+
+          <div class="rare-form-actions">
+
+            <button type="submit" class="rare-submit">
+              Generate banknote assessment
+              <span aria-hidden="true">↗</span>
+            </button>
+
+            <button type="reset" class="rare-reset">
+              Reset inspection
+            </button>
+
+          </div>
+
+          <p class="rare-privacy">
+            Your entered banknote details are processed in your browser.
+          </p>
+
+        </form>
+
+        <!-- STICKY INSPECTION SIDEBAR -->
+
+        <aside class="rare-sidebar">
+
+          <div class="rare-summary-card">
+
+            <span class="rare-eyebrow">Live inspection</span>
+
+            <div class="rare-live-value" id="rare-live-value">$1</div>
+
+            <h3 id="rare-live-portrait">George Washington</h3>
+
+            <p id="rare-live-description">
+              Typical modern $1 design
+            </p>
+
+            <dl class="rare-live-details">
+
+              <div>
+                <dt>Printed series</dt>
+                <dd id="rare-live-series">Not entered</dd>
+              </div>
+
+              <div>
+                <dt>Classification</dt>
+                <dd id="rare-live-classification">Not selected</dd>
+              </div>
+
+              <div>
+                <dt>Serial comparison</dt>
+                <dd id="rare-live-serial">Not checked</dd>
+              </div>
+
+              <div>
+                <dt>Possible errors selected</dt>
+                <dd id="rare-live-errors">0</dd>
+              </div>
+
+              <div>
+                <dt>Condition</dt>
+                <dd id="rare-live-condition">Unknown</dd>
+              </div>
+
+            </dl>
+
+          </div>
+
+          <div class="rare-side-card">
+
+            <h3>What this checker examines</h3>
+
+            <div class="rare-side-list">
+
+              <div>
+                <span>01</span>
+                <p>Historical note classification</p>
+              </div>
+
+              <div>
+                <span>02</span>
+                <p>Recognizable serial patterns</p>
+              </div>
+
+              <div>
+                <span>03</span>
+                <p>Replacement-note markings</p>
+              </div>
+
+              <div>
+                <span>04</span>
+                <p>Potential production anomalies</p>
+              </div>
+
+              <div>
+                <span>05</span>
+                <p>Condition and alteration concerns</p>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="rare-side-card rare-side-notice">
+
+            <h3>Identification, not appraisal.</h3>
+
+            <p>
+              This tool cannot authenticate a banknote, establish its
+              production rarity or guarantee a collectible price.
+            </p>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+      <!-- GENERATED REPORT -->
+
+      <section
+        id="rare-result"
+        class="rare-result"
+        tabindex="-1"
+        hidden
+        aria-labelledby="rare-result-title"
+      >
+
+        <div class="rare-result-header">
+
+          <div>
+
+            <span class="rare-eyebrow">Your assessment</span>
+
+            <h2 id="rare-result-title">Banknote research report</h2>
+
+            <p id="rare-result-description"></p>
+
+          </div>
+
+          <button id="rare-copy-report" type="button" class="rare-secondary">
+            Copy report
+          </button>
+
+        </div>
+
+        <div id="rare-result-overview" class="rare-result-overview"></div>
+
+        <div id="rare-findings" class="rare-findings"></div>
+
+        <div class="rare-result-footer">
+
+          <p>
+            Findings are based on your observations and numerical analysis.
+            They represent research leads, not certified discoveries.
+          </p>
+
+          <button id="rare-edit" class="rare-secondary" type="button">
+            Edit banknote details
+          </button>
+
+        </div>
+
+        <p id="rare-copy-status" role="status"></p>
+
+      </section>
+
+      <noscript>
+
+        <p class="rare-noscript">
+          JavaScript is required for the interactive assessment.
+          The complete printing-error reference library is available below.
+        </p>
+
+      </noscript>
+
+    </section>
+
+    <!-- DENOMINATION GUIDE -->
+
+    <section class="container rare-section">
+
+      <div class="rare-section-heading">
+
+        <div>
+          <span class="rare-eyebrow">US Currency</span>
+          <h2>Collectible bills of every denomination</h2>
+        </div>
+
+        <p>
+          Select your denomination to begin an assessment.
+          Most modern designs are not rare solely because of their face value.
+        </p>
+
+      </div>
+
+      <div class="rare-denomination-guide">
+
+        {denominations.map(note => (
+
+          <button
+            type="button"
+            class="rare-denomination-card"
+            data-select-denomination={note.value}
+          >
+
+            <strong>${note.value}</strong>
+
+            <span>{note.portrait}</span>
+
+            <small>Inspect bill ↗</small>
+
+          </button>
+
+        ))}
+
+      </div>
+
+      <div class="rare-historical-panel">
+
+        <div>
+          <span class="rare-eyebrow">Historical currency</span>
+          <h3>Banknotes above $100</h3>
+
+          <p>
+            The $500, $1,000, $5,000 and $10,000 denominations
+            were officially discontinued in 1969.
+            Historical examples require dedicated specialist research.
+          </p>
+
+        </div>
+
+        <div class="rare-high-values">
+
+          {historicalDenominations.map(value => (
+
+            <button
+              type="button"
+              data-select-denomination={value}
+            >
+              ${value.toLocaleString("en-US")}
+              <span aria-hidden="true">↗</span>
+            </button>
+
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- ERROR LIBRARY -->
+
+    <section id="error-library" class="rare-library">
+
+      <div class="container">
+
+        <div class="rare-section-heading">
+
+          <div>
+            <span class="rare-eyebrow">Manufacturing reference library</span>
+            <h2>Dollar bill printing errors</h2>
+          </div>
+
+          <p>
+            Learn to distinguish possible production errors from
+            ordinary wear and post-production modifications.
+          </p>
+
+        </div>
+
+        <div class="rare-library-toolbar">
+
+          <div class="rare-library-filters" aria-label="Filter currency errors">
+
+            {["All", "Numbering", "Printing", "Cutting", "Paper"].map((category, index) => (
+
+              <button
+                type="button"
+                data-error-filter={category}
+                aria-pressed={index === 0 ? "true" : "false"}
+              >
+                {category}
+              </button>
+
+            ))}
+
+          </div>
+
+          <span id="rare-library-count" role="status">
+            {errorTypes.length} error categories
+          </span>
+
+        </div>
+
+        <div class="rare-library-grid">
+
+          {errorTypes.map(error => (
+
+            <article class="rare-library-card" data-category={error.category}>
+
+              <div class="rare-error-visual" aria-hidden="true">
+
+                <span>{error.category}</span>
+
+                <strong>{error.symbol}</strong>
+
+                <small>Illustrative symbol</small>
+
+              </div>
+
+              <div class="rare-library-content">
+
+                <h3>{error.name}</h3>
+
+                <p>{error.explanation}</p>
+
+                <details>
+
+                  <summary>How to investigate</summary>
+
+                  <div class="rare-library-details">
+
+                    <strong>What to look for</strong>
+                    <p>{error.observation}</p>
+
+                    <strong>Possible alternative explanations</strong>
+                    <p>{error.alternative}</p>
+
+                    <strong>Recommended examination</strong>
+                    <p>{error.action}</p>
+
+                  </div>
+
+                </details>
+
+                <a
+                  href={error.source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="rare-source-link"
+                >
+                  Reference material ↗
+                </a>
+
+              </div>
+
+            </article>
+
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SERIAL PATTERNS -->
+
+    <section class="container rare-section">
+
+      <div class="rare-section-heading">
+
+        <div>
+          <span class="rare-eyebrow">Numerical characteristics</span>
+          <h2>Which serial numbers attract collectors?</h2>
+        </div>
+
+        <a
+          class="rare-secondary"
+          href="/fancy-serial-number-checker/"
+        >
+          Full serial analyzer ↗
+        </a>
+
+      </div>
+
+      <div class="rare-pattern-grid">
+
+        {[
+          ["Solid", "77777777", "All eight digits are identical."],
+          ["Radar", "12344321", "Reads the same in both directions."],
+          ["Repeater", "12341234", "A four-digit sequence repeated twice."],
+          ["Super repeater", "12121212", "A two-digit sequence repeated four times."],
+          ["Ascending ladder", "12345678", "Eight consecutive increasing digits."],
+          ["Descending ladder", "87654321", "Eight consecutive decreasing digits."],
+          ["Binary", "11001001", "Exactly two distinct digits."],
+          ["Low serial", "00000007", "A numerically small eight-digit serial."],
+          ["High serial", "99999996", "A numerically high eight-digit serial."]
+        ].map(([name, example, explanation]) => (
+
+          <article class="rare-pattern-card">
+
+            <h3>{name}</h3>
+
+            <div>{example}</div>
+
+            <p>{explanation}</p>
+
+          </article>
+
+        ))}
+
+      </div>
+
+      <p class="rare-section-note">
+        A mathematical pattern does not establish how many examples were printed,
+        how many survive or what a collector would pay.
+      </p>
+
+    </section>
+
+    <!-- COLLECTOR EDUCATION -->
+
+    <section class="container rare-section">
+
+      <div class="rare-section-heading">
+
+        <div>
+          <span class="rare-eyebrow">Collector knowledge</span>
+          <h2>Rarity is more than a serial number.</h2>
+        </div>
+
+      </div>
+
+      <div class="rare-education-grid">
+
+        <article>
+
+          <h3>Historical rarity</h3>
+
+          <p>
+            The actual scarcity of a historical banknote depends on its
+            denomination, issue, signatures, catalog variety and the number
+            of surviving notes. A printed series year is only the beginning
+            of the identification process.
+          </p>
+
+          <a href="/silver-certificate-identifier/" class="rare-source-link">
+            Explore historical certificates →
+          </a>
+
+        </article>
+
+        <article>
+
+          <h3>Production rarity</h3>
+
+          <p>
+            Printing quantities can help establish how frequently an issue
+            was manufactured. However, original production is not the same
+            as the surviving population. Production records may also be
+            incomplete for older notes.
+          </p>
+
+          <a href="/banknote-print-run-lookup/" class="rare-source-link">
+            Explore print run records →
+          </a>
+
+        </article>
+
+        <article>
+
+          <h3>Condition and preservation</h3>
+
+          <p>
+            A visually crisp note may still have damage, repairs or
+            processing that affects its formal grade. Avoid assigning a
+            numerical grade without the necessary physical examination.
+          </p>
+
+        </article>
+
+        <article>
+
+          <h3>Market value</h3>
+
+          <p>
+            Compare authenticated examples of the same denomination,
+            exact variety and comparable condition. Completed sales are
+            more informative than speculative listing prices.
+          </p>
+
+          <a
+            href="https://currency.ha.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rare-source-link"
+          >
+            Research auction records ↗
+          </a>
+
+        </article>
+
+      </div>
+
+    </section>
+
+    <!-- SOURCES -->
+
+    <section class="container rare-section">
+
+      <div class="rare-section-heading">
+
+        <div>
+          <span class="rare-eyebrow">Research transparency</span>
+          <h2>Reference sources</h2>
+        </div>
+
+      </div>
+
+      <div class="rare-source-grid">
+
+        {[
+          ["Bureau of Engraving and Printing", "Official currency manufacturing process", sources.printing],
+          ["BEP Serial Numbers", "Federal Reserve serial formats and replacement notes", sources.serial],
+          ["American Numismatic Association", "Bebee historical error-note collection", sources.ana],
+          ["BEP Historical Currency", "Discontinued high-denomination banknotes", sources.historical],
+          ["Paper Money Guaranty", "Mismatched numbering error research", sources.mismatch],
+          ["US Currency Education Program", "Official currency design and legal tender information", sources.currency]
+        ].map(([name, detail, href]) => (
+
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rare-source-card"
+          >
+
+            <div>
+
+              <strong>{name}</strong>
+
+              <p>{detail}</p>
+
+            </div>
+
+            <span aria-hidden="true">↗</span>
+
+          </a>
+
+        ))}
+
+      </div>
+
+      <p class="rare-section-note">
+        NoteFolio is an independent research utility and is not affiliated
+        with the United States Treasury, the Federal Reserve or the organizations
+        providing the referenced educational materials.
+      </p>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section class="container rare-section">
+
+      <div class="rare-faq-grid">
+
+        <div>
+          <span class="rare-eyebrow">Common questions</span>
+          <h2>Rare dollar bill FAQs</h2>
+
+          <p class="rare-section-note">
+            Understand what makes a banknote worth investigating.
+          </p>
+        </div>
+
+        <div class="rare-faq-list">
+
+          {faqs.map(faq => (
+
+            <details class="rare-faq">
+
+              <summary>
+                {faq.question}
+                <span aria-hidden="true">+</span>
+              </summary>
+
+              <p>{faq.answer}</p>
+
+            </details>
+
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RELATED TOOLS -->
+
+    <section class="container rare-section">
+
+      <div class="rare-section-heading">
+
+        <div>
+          <span class="rare-eyebrow">Continue your research</span>
+          <h2>Explore NoteFolio's other tools</h2>
+        </div>
+
+      </div>
+
+      <div class="rare-related-grid">
+
+        {related.map(tool => (
+
+          <a href={tool.href} class="rare-related-card">
+
+            <div>
+              <h3>{tool.name}</h3>
+              <p>{tool.description}</p>
+            </div>
+
+            <span aria-hidden="true">↗</span>
+
+          </a>
+
+        ))}
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <Footer />
+
+  <!-- CLIENT-SIDE PROCESSING -->
+
+  <script>
+
+    import "../animations.js";
+    import { animate } from "motion";
+
+    const byId = <T extends HTMLElement = HTMLElement>(id: string): T =>
+      document.getElementById(id) as T;
+
+    const form = byId<HTMLFormElement>("rare-form");
+
+    const firstInput = byId<HTMLInputElement>("rare-serial-first");
+    const seriesInput = byId<HTMLInputElement>("rare-series");
+    const historicalSelect = byId<HTMLSelectElement>("rare-historical-denomination");
+    const classificationSelect = byId<HTMLSelectElement>("rare-classification");
+
+    const result = byId("rare-result");
+    const findingsElement = byId("rare-findings");
+
+    const motionReduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    const portraits: Record<string, string> = {
+      "1": "George Washington",
+      "2": "Thomas Jefferson",
+      "5": "Abraham Lincoln",
+      "10": "Alexander Hamilton",
+      "20": "Andrew Jackson",
+      "50": "Ulysses S. Grant",
+      "100": "Benjamin Franklin"
+    };
+
+    const conditionLabels: Record<string, string> = {
+      unknown: "Unknown",
+      crisp: "Crisp appearance",
+      light: "Light circulation",
+      moderate: "Moderate circulation",
+      heavy: "Heavy circulation",
+      damaged: "Visible damage"
+    };
+
+    type Finding = {
+      group: "Historical" | "Serial" | "Possible error" | "Condition" | "Next steps";
+      title: string;
+      description: string;
+      href?: string;
+      linkText?: string;
+    };
+
+    let reportText = "";
+
+    function normalizeSerial(value: string): string {
+
+      return value
+        .trim()
+        .toUpperCase()
+        .replace(/\s+/g, "")
+        .replace(/[★☆✱]/g, "*");
+
+    }
+
+    function normalizeSeries(value: string): string {
+
+      return value
+        .toUpperCase()
+        .trim()
+        .replace(/^SERIES(?:\s+OF)?\s*/i, "")
+        .replace(/\s+/g, "");
+
+    }
+
+    function parseSerial(value: string) {
+
+      const normalized = normalizeSerial(value);
+
+      const match = normalized.match(
+        /^([A-Z]{0,2}|\*)(\d{1,12})([A-Z]|\*)?$/
+      );
+
+      if (!match) {
+
+        return {
+          normalized,
+          valid: false,
+          digits: "",
+          prefix: "",
+          suffix: "",
+          hasStar: false
+        };
+
+      }
+
+      return {
+        normalized,
+        valid: true,
+        prefix: match[1] || "",
+        digits: match[2],
+        suffix: match[3] || "",
+        hasStar: normalized.includes("*")
+      };
+
+    }
+
+    function compareSerials(first: string, second: string) {
+
+      const left = parseSerial(first);
+      const right = parseSerial(second);
+
+      if (!left.normalized || !right.normalized) {
+        return "incomplete";
+      }
+
+      if (!left.valid || !right.valid) {
+        return "unsupported";
+      }
+
+      if (left.digits.length !== right.digits.length) {
+        return "review-format";
+      }
+
+      // Avoid falsely reporting a mismatch if one input omits letters.
+
+      const leftFull = Boolean(left.prefix || left.suffix);
+      const rightFull = Boolean(right.prefix || right.suffix);
+
+      if (
+        leftFull !== rightFull ||
+        Boolean(left.prefix) !== Boolean(right.prefix) ||
+        Boolean(left.suffix) !== Boolean(right.suffix)
+      ) {
+        return "partial";
+      }
+
+      if (left.normalized === right.normalized) {
+        return "match";
+      }
+
+      return "different";
+
+    }
+
+    function detectPatterns(digits: string): string[] {
+
+      if (!/^\d{8}$/.test(digits) || /^0+$/.test(digits)) {
+
+        return [];
+
+      }
+
+      const values = digits.split("").map(Number);
+
+      const unique = new Set(digits);
+
+      const patterns: string[] = [];
+
+      if (unique.size === 1) {
+
+        patterns.push("Solid serial");
+
+      } else {
+
+        if (digits === digits.split("").reverse().join("")) {
+          patterns.push("Radar");
+        }
+
+        if (
+          digits === digits.slice(0, 2).repeat(4)
+        ) {
+          patterns.push("Super repeater");
+        } else if (
+          digits.slice(0, 4) === digits.slice(4)
+        ) {
+          patterns.push("Repeater");
+        }
+
+        if (unique.size === 2) {
+          patterns.push("Binary pattern");
+        }
+
+      }
+
+      const ascending = values.every(
+        (value, index) => index === 0 || value === values[index - 1] + 1
+      );
+
+      const descending = values.every(
+        (value, index) => index === 0 || value === values[index - 1] - 1
+      );
+
+      if (ascending) {
+        patterns.push("Ascending ladder");
+      }
+
+      if (descending) {
+        patterns.push("Descending ladder");
+      }
+
+      const numericValue = Number(digits);
+
+      // These thresholds are research filters, not industry-wide rarity standards.
+
+      if (numericValue >= 1 && numericValue <= 100) {
+        patterns.push("Low serial research candidate");
+      }
+
+      if (numericValue >= 99999900) {
+        patterns.push("High serial research candidate");
+      }
+
+      return patterns;
+
+    }
+
+    function getData() {
+
+      const data = new FormData(form);
+
+      const selectedDenomination = String(
+        data.get("denomination") || "1"
+      );
+
+      const denomination = selectedDenomination === "historical"
+        ? String(data.get("historical-denomination") || "500")
+        : selectedDenomination;
+
+      return {
+        denomination,
+        isHistoricalDenomination: Number(denomination) > 100,
+        series: normalizeSeries(String(data.get("series") || "")),
+        classification: String(data.get("classification") || ""),
+        seal: String(data.get("seal") || ""),
+        overprint: String(data.get("overprint") || ""),
+        first: normalizeSerial(String(data.get("serial-first") || "")),
+        second: normalizeSerial(String(data.get("serial-second") || "")),
+        condition: String(data.get("condition") || "unknown"),
+        manualStar: data.has("manual-star"),
+        errors: data.getAll("errors").map(String),
+        damage: data.getAll("damage").map(String)
+      };
+
+    }
+
+    function money(value: string): string {
+
+      return "$" + Number(value).toLocaleString("en-US");
+
+    }
+
+    function updateLiveInspection(): void {
+
+      const data = getData();
+
+      const comparison = compareSerials(data.first, data.second);
+
+      byId("rare-historical-field").hidden = !data.isHistoricalDenomination;
+
+      byId("rare-live-value").textContent = money(data.denomination);
+
+      byId("rare-live-portrait").textContent =
+        portraits[data.denomination] || "Historical denomination";
+
+      byId("rare-live-description").textContent =
+        portraits[data.denomination]
+          ? `Typical modern ${money(data.denomination)} design`
+          : "Specialist identification required";
+
+      byId("rare-live-series").textContent =
+        data.series || "Not entered";
+
+      byId("rare-live-classification").textContent =
+        data.classification
+          ? classificationSelect.selectedOptions[0].textContent?.trim() || "Unknown"
+          : "Not selected";
+
+      byId("rare-live-condition").textContent =
+        conditionLabels[data.condition] || "Unknown";
+
+      byId("rare-live-errors").textContent =
+        String(data.errors.length);
+
+      byId("rare-preview-first").textContent =
+        data.first || "A00012210A";
+
+      byId("rare-preview-second").textContent =
+        data.second || "A00012210A";
+
+      const status = byId("rare-serial-status");
+
+      status.classList.remove("rare-status-match", "rare-status-review");
+
+      switch (comparison) {
+
+        case "match":
+
+          status.textContent = "The two entered serial numbers match.";
+          status.classList.add("rare-status-match");
+
+          byId("rare-live-serial").textContent = "Match";
+
+          break;
+
+        case "different":
+
+          status.textContent =
+            "The entered numbers differ. Check the original note carefully.";
+
+          status.classList.add("rare-status-review");
+
+          byId("rare-live-serial").textContent = "Difference found";
+
+          break;
+
+        case "partial":
+        case "review-format":
+        case "unsupported":
+
+          status.textContent =
+            "Check the transcription and include equivalent serial components.";
+
+          byId("rare-live-serial").textContent = "Review inputs";
+
+          break;
+
+        default:
+
+          status.textContent =
+            "Enter both numbers to compare them.";
+
+          byId("rare-live-serial").textContent = "Not checked";
+
+      }
+
+    }
+
+    function makeLink(
+      path: string,
+      data: ReturnType<typeof getData>
+    ): string {
+
+      const params = new URLSearchParams({
+        currency: "USD",
+        denomination: data.denomination
+      });
+
+      if (data.series) {
+        params.set("series", data.series);
+      }
+
+      if (data.first || data.second) {
+        params.set("serial", data.first || data.second);
+      }
+
+      if (data.seal) {
+        params.set("seal", data.seal);
+      }
+
+      return path + "?" + params.toString();
+
+    }
+
+    function analyze(): Finding[] {
+
+      const data = getData();
+
+      const findings: Finding[] = [];
+
+      const serial = parseSerial(data.first || data.second);
+
+      const comparison = compareSerials(data.first, data.second);
+
+      // Historical denominations
+
+      if (data.isHistoricalDenomination) {
+
+        findings.push({
+          group: "Historical",
+          title: "Discontinued high-denomination currency",
+          description:
+            "Banknotes in this denomination belong to a discontinued historical category. Authenticity, specific issue and condition require specialist examination.",
+          href: "https://www.bep.gov/currency/history/historical-currency",
+          linkText: "Official historical currency reference"
+        });
+
+      }
+
+      // Historical classifications
+
+      const historicalTypes: Record<string, string> = {
+        silver: "Silver Certificate",
+        united: "United States Note",
+        gold: "Gold Certificate",
+        national: "National Bank Note",
+        treasury: "Treasury Note",
+        "federal-bank": "Federal Reserve Bank Note",
+        other: "Other historical classification"
+      };
+
+      if (historicalTypes[data.classification]) {
+
+        findings.push({
+          group: "Historical",
+          title: historicalTypes[data.classification] + " research",
+          description:
+            "You selected a historical currency classification. The exact series, signature combination, design and physical characteristics should be compared with authoritative records.",
+          href: data.classification === "silver"
+            ? makeLink("/silver-certificate-identifier/", data)
+            : "https://www.bep.gov/currency/history/historical-currency",
+          linkText: "Research historical classification"
+        });
+
+      }
+
+      if (data.seal === "blue" && !data.classification) {
+
+        findings.push({
+          group: "Historical",
+          title: "Blue Treasury seal observed",
+          description:
+            "Many small-size Silver Certificates use blue Treasury seals. Read the actual printed classification before identifying the banknote.",
+          href: makeLink("/silver-certificate-identifier/", data),
+          linkText: "Explore Silver Certificates"
+        });
+
+      }
+
+      if (data.seal === "red") {
+
+        findings.push({
+          group: "Historical",
+          title: "Red Treasury seal observed",
+          description:
+            "Red seals are associated with certain historical currency issues, including United States Notes. Confirm the printed title and series; color alone is insufficient.",
+          href: data.denomination === "2"
+            ? makeLink("/two-dollar-bill-lookup/", data)
+            : "https://www.bep.gov/currency/history/historical-currency",
+          linkText: "Research historical notes"
+        });
+
+      }
+
+      if (data.overprint === "hawaii") {
+
+        const isDollar = data.denomination === "1";
+
+        findings.push({
+          group: "Historical",
+          title: "Hawaii emergency currency markings",
+          description: isDollar
+            ? "The wartime $1 Hawaii issue was a Silver Certificate. Confirm the overprints, seal color and printed classification."
+            : "The wartime $5, $10 and $20 Hawaii issues were Federal Reserve Notes. Other selected denominations require additional investigation.",
+          href: "https://www.bep.gov/media/1056/download",
+          linkText: "Official wartime currency history"
+        });
+
+      }
+
+      if (data.seal === "yellow") {
+
+        findings.push({
+          group: "Historical",
+          title: "Yellow seal research candidate",
+          description:
+            "A distinctive yellow Treasury seal may indicate a wartime Silver Certificate. Verify the exact design and historical series; discoloration or alteration can resemble unusual seal colors.",
+          href: "https://www.bep.gov/media/1056/download",
+          linkText: "BEP wartime currency guide"
+        });
+
+      }
+
+      if (data.seal === "brown" && data.overprint !== "hawaii") {
+
+        findings.push({
+          group: "Historical",
+          title: "Brown seal requires classification",
+          description:
+            "Brown seals appear on certain historical currency types. Confirm the printed classification and look for special overprints rather than identifying the note by color alone.",
+          href: "https://www.bep.gov/currency/history/historical-currency",
+          linkText: "Historical currency references"
+        });
+
+      }
+
+      if (data.seal === "gold") {
+
+        findings.push({
+          group: "Historical",
+          title: "Gold or orange seal observed",
+          description:
+            "Research the actual printed title. Lighting, aging, discoloration and historic seal variations prevent reliable classification from color alone.",
+          href: "https://www.bep.gov/currency/history/historical-currency",
+          linkText: "Historical currency references"
+        });
+
+      }
+
+      if (data.overprint === "other") {
+
+        findings.push({
+          group: "Historical",
+          title: "Unusual inscription reported",
+          description:
+            "Determine whether the inscription belongs to an officially issued variety or was added after production. The entered information cannot establish which explanation is correct."
+        });
+
+      }
+
+      // Serial pattern processing
+
+      if (serial.valid && serial.digits.length === 8) {
+
+        if (/^0+$/.test(serial.digits)) {
+
+          findings.push({
+            group: "Serial",
+            title: "All-zero numerical component",
+            description:
+              "An all-zero entry is excluded from ordinary serial pattern screening. Recheck the transcription and investigate the specific specimen."
+          });
+
+        } else {
+
+          const patterns = detectPatterns(serial.digits);
+
+          if (patterns.length) {
+
+            findings.push({
+              group: "Serial",
+              title: patterns.join(" · "),
+              description:
+                `The numerical component ${serial.digits} matches ${patterns.length === 1 ? "a mathematical research pattern" : "multiple mathematical research patterns"}. Low and high serial thresholds are screening definitions, not proven rarity standards.`,
+              href:
+                "/fancy-serial-number-checker/?" +
+                new URLSearchParams({
+                  currency: "USD",
+                  serial: serial.digits
+                }).toString(),
+              linkText: "Open full pattern analysis"
+            });
+
+          } else {
+
+            findings.push({
+              group: "Serial",
+              title: "No screened numerical pattern detected",
+              description:
+                "The numerical component does not match the selected pattern rules used here. Additional collecting patterns may be available in the dedicated checker.",
+              href:
+                "/fancy-serial-number-checker/?" +
+                new URLSearchParams({
+                  currency: "USD",
+                  serial: serial.digits
+                }).toString(),
+              linkText: "Explore more serial patterns"
+            });
+
+          }
+
+        }
+
+      } else if (serial.normalized) {
+
+        findings.push({
+          group: "Serial",
+          title: "Serial format requires additional review",
+          description:
+            "The entered serial is outside the supported eight-digit mathematical screening format. Historical serial formats can differ; this is not evidence that the note is invalid.",
+          href: "/money-serial-number-lookup/",
+          linkText: "Open general serial lookup"
+        });
+
+      }
+
+      // Replacement notes
+
+      if (
+        parseSerial(data.first).hasStar ||
+        parseSerial(data.second).hasStar ||
+        data.manualStar
+      ) {
+
+        const isFederal = data.classification === "federal";
+
+        findings.push({
+          group: "Serial",
+          title: "Possible replacement-note marking",
+          description: isFederal
+            ? "A star in the expected suffix position of a Federal Reserve Note ordinarily identifies a replacement issue. Rarity requires production and surviving-population evidence."
+            : "A star marking may identify a replacement issue depending on the note classification and historical format. Modern Federal Reserve print-run records should not be automatically applied to older notes.",
+          href: isFederal
+            ? makeLink("/star-note-lookup/", data)
+            : "https://www.bep.gov/currency/serial-numbers",
+          linkText: isFederal
+            ? "Research supported star note records"
+            : "Read official serial number information"
+        });
+
+      }
+
+      // Compare serial entries
+
+      if (comparison === "different") {
+
+        findings.push({
+          group: "Possible error",
+          title: "Entered serial numbers differ",
+          description:
+            "A confirmed difference between the two serial numbers on the same note could warrant research as a numbering error. Recheck both full numbers and rule out transcription mistakes or alterations.",
+          href: "https://www.pmgnotes.com/news/article/9976/error-note-chronicles-mismatched-serial-number-error/",
+          linkText: "Mismatched serial number reference"
+        });
+
+      } else if (comparison === "match") {
+
+        findings.push({
+          group: "Serial",
+          title: "Entered serial numbers agree",
+          description:
+            "The two entered strings match. This is a normal observation and is not an authenticity test."
+        });
+
+      } else if (
+        ["unsupported", "review-format", "partial"].includes(comparison)
+      ) {
+
+        findings.push({
+          group: "Serial",
+          title: "Serial comparison is inconclusive",
+          description:
+            "The entries use inconsistent or unsupported serial formats. Compare equivalent components, including all visible letters and symbols."
+        });
+
+      }
+
+      // Selected manufacturing observations
+
+      const selectedErrors = form.querySelectorAll<HTMLInputElement>(
+        'input[name="errors"]:checked'
+      );
+
+      selectedErrors.forEach(input => {
+
+        // Avoid duplicating the automatic comparison finding.
+
+        if (input.value === "mismatch" && comparison === "different") {
+
+          return;
+
+        }
+
+        const description =
+          `${input.dataset.action || ""} Possible alternative explanations include: ${input.dataset.alternative || "post-production alteration"}`;
+
+        findings.push({
+          group: "Possible error",
+          title: input.dataset.name || "Observed anomaly",
+          description,
+          href: input.dataset.source,
+          linkText: "Read the error reference"
+        });
+
+      });
+
+      // Condition screening
+
+      if (data.condition !== "unknown") {
+
+        findings.push({
+          group: "Condition",
+          title: conditionLabels[data.condition] || "Condition observation",
+          description:
+            "This is a self-reported physical description, not a certified numerical grade. Formal grading requires direct examination of the original banknote."
+        });
+
+      }
+
+      if (data.damage.length) {
+
+        const damageLabels = Array.from(
+          form.querySelectorAll<HTMLInputElement>(
+            'input[name="damage"]:checked'
+          )
+        ).map(input => input.dataset.label || input.value);
+
+        findings.push({
+          group: "Condition",
+          title: "Wear or damage reported",
+          description:
+            `${damageLabels.join("; ")}. These observations can affect condition and may imitate manufacturing errors. Do not clean, repair or modify the note for identification purposes.`
+        });
+
+      }
+
+      // Research follow-up for denominations with a dedicated tool.
+
+      if (data.denomination === "1" || data.denomination === "2") {
+
+        findings.push({
+          group: "Next steps",
+          title: `Explore the ${money(data.denomination)} bill archive`,
+          description:
+            "Compare your selected denomination against the dedicated historical and modern currency research tool.",
+          href: makeLink(
+            data.denomination === "1"
+              ? "/one-dollar-bill-lookup/"
+              : "/two-dollar-bill-lookup/",
+            data
+          ),
+          linkText: "Open denomination lookup"
+        });
+
+      }
+
+      if (!findings.some(finding => finding.group !== "Next steps")) {
+
+        findings.push({
+          group: "Next steps",
+          title: "More information is needed",
+          description:
+            "Enter the printed classification, series, serial numbers or observed characteristics to generate a more useful banknote assessment.",
+          href: "/money-serial-number-lookup/",
+          linkText: "Explore the general lookup"
+        });
+
+      }
+
+      return findings;
+
+    }
+
+    function createFinding(finding: Finding): HTMLElement {
+
+      const article = document.createElement("article");
+
+      article.className = "rare-finding";
+
+      const category = document.createElement("span");
+
+      category.className = "rare-finding-category";
+
+      category.textContent = finding.group;
+
+      if (finding.group === "Possible error") {
+        article.classList.add("rare-finding-error");
+      }
+
+      if (finding.group === "Condition") {
+        article.classList.add("rare-finding-condition");
+      }
+
+      const title = document.createElement("h3");
+
+      title.textContent = finding.title;
+
+      const description = document.createElement("p");
+
+      description.textContent = finding.description;
+
+      article.append(category, title, description);
+
+      if (finding.href) {
+
+        const anchor = document.createElement("a");
+
+        anchor.className = "rare-source-link";
+
+        anchor.href = finding.href;
+
+        anchor.textContent =
+          (finding.linkText || "Continue research") + " ↗";
+
+        if (finding.href.startsWith("https://")) {
+
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+
+        }
+
+        article.append(anchor);
+
+      }
+
+      return article;
+
+    }
+
+    function populateReport(): void {
+
+      const data = getData();
+
+      const findings = analyze();
+
+      findingsElement.replaceChildren();
+
+      byId("rare-result-title").textContent =
+        `${money(data.denomination)} banknote assessment`;
+
+      byId("rare-result-description").textContent =
+        "Your observations organized into separate research categories.";
+
+      const groups = [
+        "Historical",
+        "Serial",
+        "Possible error",
+        "Condition"
+      ] as const;
+
+      const overview = byId("rare-result-overview");
+
+      overview.replaceChildren();
+
+      groups.forEach(group => {
+
+        const box = document.createElement("div");
+
+        box.className = "rare-result-stat";
+
+        const number = document.createElement("strong");
+        const label = document.createElement("span");
+
+        number.textContent = String(
+          findings.filter(item => item.group === group).length
+        );
+
+        label.textContent = group + " findings";
+
+        box.append(number, label);
+
+        overview.append(box);
+
+      });
+
+      findings.forEach(finding => {
+
+        findingsElement.append(createFinding(finding));
+
+      });
+
+      reportText = [
+        "NOTEFOLIO — BANKNOTE RESEARCH REPORT",
+        "",
+        `Denomination: ${money(data.denomination)}`,
+        `Series: ${data.series || "Not entered"}`,
+        `Classification: ${data.classification || "Unknown"}`,
+        `Seal: ${data.seal || "Unknown"}`,
+        `First serial: ${data.first || "Not entered"}`,
+        `Second serial: ${data.second || "Not entered"}`,
+        "",
+        ...findings.flatMap(finding => [
+          `[${finding.group}] ${finding.title}`,
+          finding.description,
+          finding.href ? `Reference: ${new URL(finding.href, window.location.origin).href}` : "",
+          ""
+        ]),
+        "Informational only. Not an authentication, formal grade or monetary appraisal."
+      ].join("\n");
+
+      result.hidden = false;
+
+      byId("rare-copy-status").textContent = "";
+
+      if (!motionReduced.matches) {
+
+        animate(
+          result,
+          {
+            opacity: [0, 1],
+            transform: ["translateY(14px)", "translateY(0)"]
+          },
+          {
+            duration: 0.4,
+            ease: "easeOut"
+          }
+        );
+
+      }
+
+      result.focus({ preventScroll: true });
+
+      result.scrollIntoView({
+        behavior: motionReduced.matches ? "auto" : "smooth",
+        block: "start"
+      });
+
+    }
+
+    form.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      const series = normalizeSeries(seriesInput.value);
+
+      if (series && !/^\d{4}[A-Z]?$/.test(series)) {
+
+        seriesInput.setCustomValidity(
+          "Enter a four-digit series year with an optional letter."
+        );
+
+        seriesInput.reportValidity();
+
+        return;
+
+      }
+
+      seriesInput.setCustomValidity("");
+
+      populateReport();
+
+    });
+
+    form.addEventListener("input", () => {
+
+      seriesInput.setCustomValidity("");
+
+      updateLiveInspection();
+
+      result.hidden = true;
+
+      reportText = "";
+
+    });
+
+    form.addEventListener("change", () => {
+
+      updateLiveInspection();
+
+      result.hidden = true;
+
+      reportText = "";
+
+    });
+
+    form.addEventListener("reset", () => {
+
+      requestAnimationFrame(() => {
+
+        seriesInput.setCustomValidity("");
+
+        result.hidden = true;
+
+        reportText = "";
+
+        updateLiveInspection();
+
+      });
+
+    });
+
+    // Report copying
+
+    byId("rare-copy-report").addEventListener("click", async () => {
+
+      if (!reportText) return;
+
+      try {
+
+        await navigator.clipboard.writeText(reportText);
+
+        byId("rare-copy-status").textContent =
+          "Research report copied.";
+
+      } catch {
+
+        byId("rare-copy-status").textContent =
+          "Clipboard access is unavailable. You can select and copy the visible report manually.";
+
+      }
+
+    });
+
+    byId("rare-edit").addEventListener("click", () => {
+
+      byId("checker").scrollIntoView({
+        behavior: motionReduced.matches ? "auto" : "smooth"
+      });
+
+      seriesInput.focus({ preventScroll: true });
+
+    });
+
+    // Denomination selection shortcuts
+
+    function setDenomination(value: string): void {
+
+      const historical = Number(value) > 100;
+
+      if (historical) {
+
+        const option = Array.from(historicalSelect.options)
+          .find(item => item.value === value);
+
+        if (!option) return;
+
+        historicalSelect.value = value;
+
+      }
+
+      const radio = Array.from(
+        form.querySelectorAll<HTMLInputElement>(
+          'input[name="denomination"]'
+        )
+      ).find(
+        input => input.value === (historical ? "historical" : value)
+      );
+
+      if (radio) radio.checked = true;
+
+      result.hidden = true;
+
+      updateLiveInspection();
+
+    }
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-select-denomination]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          setDenomination(button.dataset.selectDenomination || "1");
+
+          byId("checker").scrollIntoView({
+            behavior: motionReduced.matches ? "auto" : "smooth"
+          });
+
+        });
+
+      });
+
+    // Error library filtering
+
+    const libraryCards = Array.from(
+      document.querySelectorAll<HTMLElement>(".rare-library-card")
+    );
+
+    const filterButtons = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-error-filter]")
+    );
+
+    filterButtons.forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        const category = button.dataset.errorFilter || "All";
+
+        filterButtons.forEach(item => {
+
+          item.setAttribute(
+            "aria-pressed",
+            item === button ? "true" : "false"
+          );
+
+        });
+
+        let visible = 0;
+
+        libraryCards.forEach(card => {
+
+          const match =
+            category === "All" ||
+            card.dataset.category === category;
+
+          card.hidden = !match;
+
+          if (match) visible++;
+
+        });
+
+        byId("rare-library-count").textContent =
+          `${visible} error ${visible === 1 ? "category" : "categories"}`;
+
+      });
+
+    });
+
+    // Incoming URL parameters from other NoteFolio utilities
+
+    const params = new URLSearchParams(window.location.search);
+
+    const incomingDenomination = params.get("denomination");
+    const incomingSerial = params.get("serial");
+    const incomingSeries = params.get("series");
+
+    if (incomingDenomination) {
+
+      setDenomination(incomingDenomination);
+
+    }
+
+    if (incomingSerial) {
+
+      firstInput.value = incomingSerial.slice(0, 28);
+
+    }
+
+    if (incomingSeries) {
+
+      seriesInput.value = incomingSeries.slice(0, 10);
+
+    }
+
+    updateLiveInspection();
+
+  </script>
+
+  <!-- PAGE-SPECIFIC INTERFACE -->
+
+  <style>
+
+    .rare-page {
+      --rare-dark: #102e26;
+      --rare-green: #21483c;
+      --rare-gold: #b39459;
+      --rare-border: #dce2d8;
+      --rare-muted: #53655c;
+      --rare-paper: #fffefa;
+    }
+
+    .rare-page [hidden] {
+      display: none !important;
+    }
+
+    .rare-page :focus-visible {
+      outline: 3px solid #668b79;
+      outline-offset: 4px;
+    }
+
+    .rare-page h1,
+    .rare-page h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+    }
+
+    .rare-page h2 {
+      font-size: clamp(2rem, 3.8vw, 3.3rem);
+      margin: 8px 0 0;
+    }
+
+    .rare-page h3 {
+      letter-spacing: -0.025em;
+      line-height: 1.35;
+    }
+
+    .rare-page p {
+      line-height: 1.75;
+    }
+
+    .rare-section {
+      padding-block: 65px;
+      scroll-margin-top: 95px;
+    }
+
+    .rare-eyebrow {
+      display: inline-block;
+      font-size: 0.7rem;
+      color: #52705e;
+      text-transform: uppercase;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+    }
+
+    /* HERO */
+
+    .rare-hero {
+      background:
+        radial-gradient(
+          ellipse at 90% 40%,
+          #345c48,
+          transparent 55%
+        ),
+        #102e26;
+      color: #fffaf0;
+      overflow: hidden;
+      padding: 22px 0 70px;
+    }
+
+    .rare-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.77rem;
+      color: #bfcec3;
+      margin-bottom: 43px;
+    }
+
+    .rare-breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .rare-hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 45px;
+      align-items: center;
+    }
+
+    .rare-hero .rare-eyebrow {
+      color: #d7c18e;
+    }
+
+    .rare-hero h1 {
+      color: #fffdf4;
+      font-size: clamp(3rem, 5.4vw, 5.4rem);
+      margin: 18px 0 22px;
+    }
+
+    .rare-hero h1 em {
+      display: block;
+      color: #d3be87;
+      font-weight: 400;
+    }
+
+    .rare-hero-copy > p {
+      max-width: 570px;
+      font-size: 0.99rem;
+      color: #c9d9ce;
+      margin-bottom: 27px;
+    }
+
+    .rare-hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .rare-primary,
+    .rare-secondary,
+    .rare-submit,
+    .rare-reset {
+      min-height: 47px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 12px 19px;
+      border-radius: 9px;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.81rem;
+      font-weight: 750;
+      text-decoration: none;
+      transition:
+        background 180ms ease,
+        transform 180ms ease;
+    }
+
+    .rare-primary,
+    .rare-submit {
+      border: 1px solid #21483c;
+      background: #21483c;
+      color: #fff;
+    }
+
+    .rare-primary:hover,
+    .rare-submit:hover {
+      background: #32634f;
+      transform: translateY(-2px);
+      color: #fff;
+    }
+
+    .rare-secondary,
+    .rare-reset {
+      border: 1px solid #cbd7ce;
+      background: transparent;
+      color: #315b48;
+    }
+
+    .rare-secondary:hover,
+    .rare-reset:hover {
+      background: #eef2e9;
+    }
+
+    .rare-hero .rare-primary {
+      background: #d6c18f;
+      border-color: #d6c18f;
+      color: #19372c;
+    }
+
+    .rare-hero .rare-primary:hover {
+      background: #e9dab3;
+      color: #19372c;
+    }
+
+    .rare-hero .rare-secondary {
+      border-color: #ffffff35;
+      color: #edf3e8;
+    }
+
+    .rare-hero .rare-secondary:hover {
+      background: #ffffff12;
+    }
+
+    .rare-hero-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #c3d2c6;
+      font-size: 0.75rem;
+      margin-top: 26px;
+    }
+
+    .rare-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a8cf9e;
+      box-shadow: 0 0 0 4px #a8cf9e15;
+    }
+
+    /* ABSTRACT SPECIMEN ART */
+
+    .rare-hero-art {
+      min-height: 320px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      isolation: isolate;
+    }
+
+    .rare-art-orbit {
+      width: 330px;
+      height: 330px;
+      border-radius: 50%;
+      position: absolute;
+      z-index: -1;
+      background:
+        repeating-radial-gradient(
+          transparent 0 16px,
+          #d8e9cb14 16px 17px
+        );
+    }
+
+    .rare-specimen {
+      width: min(100%, 420px);
+      padding: 18px;
+      border: 5px double #788f72;
+      border-radius: 8px;
+      color: #3c604b;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          transparent 0 6px,
+          #2548320a 6px 7px
+        ),
+        linear-gradient(145deg, #f3f0da, #c7d6b6);
+      box-shadow: 0 25px 70px #0004;
+      transform: rotate(-7deg);
+      transition: transform 400ms ease;
+    }
+
+    .rare-specimen:hover {
+      transform: rotate(-2deg);
+    }
+
+    .rare-specimen-header,
+    .rare-specimen-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font: 8px monospace;
+      letter-spacing: 0.08em;
+    }
+
+    .rare-specimen-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 5px;
+      margin-top: 8px;
+      border-top: 1px solid #8fa38a;
+    }
+
+    .rare-art-value {
+      font-family: var(--font-display);
+      font-size: 2.7rem;
+      font-weight: 500;
+      letter-spacing: -0.06em;
+    }
+
+    .rare-art-medallion {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      border: 5px double #7b9475;
+      border-radius: 50%;
+      background:
+        repeating-conic-gradient(
+          #366b4914 0deg 4deg,
+          transparent 4deg 8deg
+        );
+    }
+
+    .rare-art-medallion span {
+      border: 1px solid #7b9475;
+      border-radius: 50%;
+      background: #dde5ce;
+      width: 75px;
+      height: 75px;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+    }
+
+    .rare-art-serial {
+      font: 700 1.15rem monospace;
+      letter-spacing: 0.17em;
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .rare-specimen-footer {
+      border-top: 1px solid #8fa38a;
+      padding-top: 12px;
+    }
+
+    .rare-magnifier {
+      position: absolute;
+      bottom: 5px;
+      right: 0;
+      width: 148px;
+      height: 148px;
+      display: grid;
+      place-items: center;
+      border: 5px double #d9c79b;
+      background: #f2f3e9;
+      border-radius: 50%;
+      box-shadow: 0 17px 35px #0003;
+      transform: rotate(8deg);
+      color: #274c38;
+      text-align: center;
+    }
+
+    .rare-magnifier strong {
+      display: block;
+      font: 700 2rem monospace;
+      letter-spacing: -0.07em;
+    }
+
+    .rare-magnifier small,
+    .rare-magnifier span {
+      display: block;
+      font-size: 0.6rem;
+    }
+
+    /* SECTION HEADINGS */
+
+    .rare-section-heading {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 25px;
+      margin-bottom: 27px;
+    }
+
+    .rare-section-heading > p {
+      max-width: 390px;
+      color: var(--rare-muted);
+      font-size: 0.86rem;
+      margin: 0;
+    }
+
+    /* INTERACTIVE WORKSPACE */
+
+    .rare-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .rare-form {
+      background: var(--rare-paper);
+      border: 1px solid var(--rare-border);
+      border-radius: 19px;
+      padding: clamp(20px, 3vw, 32px);
+      min-width: 0;
+    }
+
+    .rare-form-section {
+      border-bottom: 1px solid var(--rare-border);
+      padding-bottom: 30px;
+      margin-bottom: 30px;
+    }
+
+    .rare-step-heading {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+      margin-bottom: 23px;
+    }
+
+    .rare-step-heading > span {
+      width: 35px;
+      height: 35px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid #cedbcf;
+      color: #416b50;
+      background: #edf3e9;
+      border-radius: 50%;
+      font: 0.75rem monospace;
+    }
+
+    .rare-step-heading h3 {
+      font-size: 1.15rem;
+      margin: 0 0 4px;
+    }
+
+    .rare-step-heading p {
+      font-size: 0.76rem;
+      color: var(--rare-muted);
+      margin: 0;
+    }
+
+    .rare-form fieldset {
+      min-width: 0;
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .rare-form legend,
+    .rare-field label {
+      font-size: 0.81rem;
+      font-weight: 750;
+      margin-bottom: 10px;
+    }
+
+    .rare-denominations {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .rare-denominations label,
+    .rare-condition {
+      position: relative;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .rare-denominations input,
+    .rare-condition input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .rare-denominations label > span {
+      display: grid;
+      place-items: center;
+      border: 1px solid #d9e1d8;
+      border-radius: 8px;
+      min-height: 45px;
+      background: #f8faf5;
+      font-size: 0.85rem;
+      font-weight: 750;
+    }
+
+    .rare-denominations input:checked + span,
+    .rare-condition input:checked + span {
+      border-color: #6f9479;
+      background: #e5eee1;
+      box-shadow: inset 0 0 0 1px #6f9479;
+    }
+
+    .rare-denominations input:focus-visible + span,
+    .rare-condition input:focus-visible + span {
+      outline: 3px solid #668b79;
+      outline-offset: 3px;
+    }
+
+    .rare-historical-option,
+    .rare-check {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      cursor: pointer;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: #3a5545;
+    }
+
+    .rare-historical-option {
+      padding: 15px 0;
+    }
+
+    .rare-form input[type="checkbox"],
+    .rare-form input[type="radio"] {
+      accent-color: #35654a;
+    }
+
+    .rare-check input,
+    .rare-historical-option input {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .rare-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px 15px;
+    }
+
+    .rare-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    #rare-historical-field {
+      margin-bottom: 16px;
+    }
+
+    .rare-field input,
+    .rare-field select {
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      border: 1px solid #d5ded3;
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text-primary);
+      background: #fafbf7;
+      font: inherit;
+      font-size: 0.82rem;
+      box-sizing: border-box;
+    }
+
+    #rare-series,
+    #rare-serial-first,
+    #rare-serial-second {
+      text-transform: uppercase;
+      font-family: monospace;
+      font-size: 0.94rem;
+      letter-spacing: 0.04em;
+    }
+
+    .rare-field small {
+      margin-top: 6px;
+      font-size: 0.7rem;
+      color: var(--rare-muted);
+      line-height: 1.5;
+    }
+
+    .rare-optional {
+      color: var(--rare-muted);
+      font-size: 0.66rem;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    /* SERIAL COMPARISON */
+
+    .rare-serial-diagram {
+      background:
+        repeating-linear-gradient(
+          45deg,
+          transparent 0 7px,
+          #234b3608 7px 8px
+        ),
+        #eef2e5;
+      border: 4px double #a6b99d;
+      border-radius: 6px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .rare-diagram-top {
+      color: #667d69;
+      font: 8px monospace;
+      text-align: center;
+      letter-spacing: 0.12em;
+    }
+
+    .rare-diagram-body {
+      display: grid;
+      grid-template-columns: 1fr 55px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 22px 0;
+      text-align: center;
+    }
+
+    .rare-diagram-body strong {
+      display: block;
+      font: 700 clamp(0.8rem, 1.5vw, 1.05rem) monospace;
+      color: #32644b;
+      overflow-wrap: anywhere;
+    }
+
+    .rare-diagram-body small {
+      color: #5a6d5d;
+      font-size: 0.62rem;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    .rare-diagram-center {
+      width: 50px;
+      height: 50px;
+      display: grid;
+      place-items: center;
+      border: 4px double #91a687;
+      border-radius: 50%;
+      font-family: var(--font-display);
+      color: #5d7857;
+    }
+
+    .rare-inline-status {
+      font-size: 0.77rem;
+      color: var(--rare-muted);
+      background: #f0f3ed;
+      border-radius: 7px;
+      padding: 11px;
+      margin: 14px 0;
+    }
+
+    .rare-status-match {
+      background: #e3f0e0;
+      color: #2e6940;
+    }
+
+    .rare-status-review {
+      color: #805816;
+      background: #fff1d3;
+    }
+
+    /* PRINT ERROR OPTIONS */
+
+    .rare-error-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .rare-error-option {
+      display: flex;
+      align-items: start;
+      gap: 10px;
+      padding: 13px;
+      border: 1px solid var(--rare-border);
+      border-radius: 9px;
+      cursor: pointer;
+      background: #fbfcf8;
+      min-width: 0;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+
+    .rare-error-option:has(input:checked) {
+      border-color: #a8b690;
+      background: #edf2e4;
+    }
+
+    .rare-error-option input {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .rare-error-option-content {
+      display: grid;
+      gap: 5px;
+    }
+
+    .rare-error-option strong {
+      font-size: 0.79rem;
+    }
+
+    .rare-error-option small {
+      font-size: 0.69rem;
+      line-height: 1.55;
+      color: var(--rare-muted);
+    }
+
+    /* CONDITION ASSESSMENT */
+
+    .rare-condition-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .rare-condition > span {
+      display: grid;
+      gap: 5px;
+      border: 1px solid var(--rare-border);
+      padding: 13px;
+      border-radius: 8px;
+      height: 100%;
+      background: #fbfcf8;
+    }
+
+    .rare-condition strong {
+      font-size: 0.8rem;
+    }
+
+    .rare-condition small {
+      font-size: 0.68rem;
+      color: var(--rare-muted);
+      line-height: 1.5;
+    }
+
+    .rare-damage-fieldset {
+      margin-top: 22px !important;
+    }
+
+    .rare-damage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .rare-form-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .rare-submit {
+      min-height: 54px;
+      justify-content: space-between;
+      font-size: 0.87rem;
+    }
+
+    .rare-privacy {
+      color: var(--rare-muted);
+      margin: 14px 0 0;
+      text-align: center;
+      font-size: 0.7rem;
+    }
+
+    /* LIVE SIDEBAR */
+
+    .rare-sidebar {
+      position: sticky;
+      top: 100px;
+      display: grid;
+      gap: 15px;
+    }
+
+    .rare-summary-card {
+      border-radius: 15px;
+      padding: 23px;
+      background:
+        radial-gradient(
+          ellipse at top right,
+          #e1e9d9,
+          transparent 80%
+        ),
+        #f3f5ec;
+      border: 1px solid #d3e0cf;
+    }
+
+    .rare-live-value {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 4vw, 4.5rem);
+      line-height: 1;
+      letter-spacing: -0.06em;
+      color: #284f3b;
+      margin: 18px 0 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .rare-summary-card h3 {
+      font-size: 1rem;
+      margin: 0 0 5px;
+    }
+
+    .rare-summary-card > p {
+      color: var(--rare-muted);
+      font-size: 0.72rem;
+    }
+
+    .rare-live-details {
+      border-top: 1px solid #d3ddd0;
+      padding-top: 15px;
+      margin: 18px 0 0;
+      display: grid;
+      gap: 13px;
+    }
+
+    .rare-live-details > div {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: start;
+    }
+
+    .rare-live-details dt {
+      font-size: 0.7rem;
+      color: var(--rare-muted);
+    }
+
+    .rare-live-details dd {
+      font-size: 0.74rem;
+      font-weight: 750;
+      text-align: right;
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .rare-side-card {
+      padding: 20px;
+      border: 1px solid var(--rare-border);
+      background: var(--rare-paper);
+      border-radius: 13px;
+    }
+
+    .rare-side-card h3 {
+      font-size: 0.91rem;
+      margin: 0 0 12px;
+    }
+
+    .rare-side-list {
+      display: grid;
+      gap: 13px;
+    }
+
+    .rare-side-list > div {
+      display: flex;
+      gap: 10px;
+    }
+
+    .rare-side-list span {
+      font: 0.7rem monospace;
+      color: #698973;
+      margin-top: 4px;
+    }
+
+    .rare-side-list p,
+    .rare-side-notice p {
+      font-size: 0.75rem;
+      color: var(--rare-muted);
+      margin: 0;
+    }
+
+    .rare-side-notice {
+      background: #f3eee1;
+      border-color: #e0d7c4;
+    }
+
+    /* RESEARCH REPORT */
+
+    .rare-result {
+      margin-top: 27px;
+      scroll-margin-top: 95px;
+      border: 1px solid #becfba;
+      background: #f0f4ec;
+      border-radius: 18px;
+      padding: clamp(20px, 4vw, 34px);
+    }
+
+    .rare-result-header {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+
+    .rare-result-header h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.7rem);
+    }
+
+    .rare-result-header p {
+      color: var(--rare-muted);
+      font-size: 0.82rem;
+      margin: 10px 0 0;
+    }
+
+    .rare-result-overview {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .rare-result-stat {
+      display: grid;
+      gap: 6px;
+      padding: 18px;
+      background: #e3ebdc;
+      border: 1px solid #d1dec9;
+      border-radius: 10px;
+    }
+
+    .rare-result-stat strong {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .rare-result-stat span {
+      color: #4b6550;
+      font-size: 0.71rem;
+    }
+
+    .rare-findings {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .rare-finding {
+      padding: 21px;
+      border: 1px solid var(--rare-border);
+      border-left: 3px solid #7f9c75;
+      background: #fffefa;
+      border-radius: 10px;
+      min-width: 0;
+    }
+
+    .rare-finding-error {
+      border-left-color: #ba934d;
+    }
+
+    .rare-finding-condition {
+      border-left-color: #82979b;
+    }
+
+    .rare-finding-category {
+      display: inline-block;
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #55745d;
+    }
+
+    .rare-finding h3 {
+      font-size: 1rem;
+      margin: 9px 0;
+    }
+
+    .rare-finding p {
+      font-size: 0.8rem;
+      color: var(--rare-muted);
+      margin-bottom: 13px;
+    }
+
+    .rare-result-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-top: 22px;
+      border-top: 1px solid #d1dec9;
+      padding-top: 18px;
+    }
+
+    .rare-result-footer p,
+    #rare-copy-status {
+      font-size: 0.74rem;
+      color: var(--rare-muted);
+      margin: 0;
+    }
+
+    #rare-copy-status:not(:empty) {
+      margin-top: 14px;
+    }
+
+    /* DENOMINATION SHORTCUTS */
+
+    .rare-denomination-guide {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .rare-denomination-card {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 18px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--rare-border);
+      background: var(--rare-paper);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 200ms ease, background 200ms ease;
+    }
+
+    .rare-denomination-card:hover {
+      background: #e9f0e4;
+      transform: translateY(-4px);
+    }
+
+    .rare-denomination-card strong {
+      font-family: var(--font-display);
+      font-size: 2.3rem;
+      font-weight: 500;
+      line-height: 1.1;
+      letter-spacing: -0.07em;
+    }
+
+    .rare-denomination-card span {
+      color: var(--rare-muted);
+      font-size: 0.72rem;
+    }
+
+    .rare-denomination-card small {
+      margin-top: 10px;
+      font-size: 0.65rem;
+      color: #3f654c;
+      font-weight: 750;
+    }
+
+    .rare-historical-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 25px;
+      border: 1px solid #ded8c6;
+      background: #f3f0e5;
+      padding: 25px;
+      border-radius: 13px;
+      margin-top: 20px;
+    }
+
+    .rare-historical-panel h3 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 1.8rem;
+      margin: 7px 0 10px;
+    }
+
+    .rare-historical-panel p {
+      font-size: 0.8rem;
+      color: var(--rare-muted);
+      margin: 0;
+    }
+
+    .rare-high-values {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .rare-high-values button {
+      padding: 14px;
+      border: 1px solid #ded8c6;
+      border-radius: 8px;
+      background: #fffefa;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .rare-high-values button span {
+      font: 0.8rem var(--font-sans);
+      color: #638570;
+    }
+
+    .rare-high-values button:hover {
+      background: #e5ecd9;
+    }
+
+    /* ERROR REFERENCE LIBRARY */
+
+    .rare-library {
+      padding: 65px 0;
+      background: #edf1ea;
+      border-block: 1px solid var(--rare-border);
+      scroll-margin-top: 90px;
+    }
+
+    .rare-library-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .rare-library-filters {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .rare-library-filters button {
+      border: 1px solid #ccd9c9;
+      border-radius: 30px;
+      min-height: 37px;
+      padding: 7px 15px;
+      background: #f9fbf5;
+      color: #435b47;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .rare-library-filters button[aria-pressed="true"] {
+      color: #fff;
+      background: #21483c;
+      border-color: #21483c;
+    }
+
+    #rare-library-count {
+      font-size: 0.76rem;
+      color: var(--rare-muted);
+    }
+
+    .rare-library-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .rare-library-card {
+      border: 1px solid #d1ddcf;
+      border-radius: 13px;
+      background: var(--rare-paper);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 200ms ease, box-shadow 200ms ease;
+    }
+
+    .rare-library-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 35px -28px #102e26;
+    }
+
+    .rare-error-visual {
+      position: relative;
+      padding: 18px 20px;
+      background:
+        repeating-linear-gradient(
+          135deg,
+          transparent 0 8px,
+          #31634609 8px 9px
+        ),
+        linear-gradient(130deg, #ecf1e0, #dae5d4);
+      color: #385841;
+      border-bottom: 1px solid #d1ddcf;
+    }
+
+    .rare-error-visual > span {
+      display: block;
+      font-size: 0.66rem;
+      font-weight: 750;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+    }
+
+    .rare-error-visual strong {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 3.4rem;
+      font-weight: 500;
+      line-height: 1.3;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .rare-error-visual small {
+      display: block;
+      text-align: right;
+      font-size: 0.6rem;
+    }
+
+    .rare-library-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 21px;
+    }
+
+    .rare-library-content h3 {
+      font-size: 1.02rem;
+      margin: 0 0 10px;
+    }
+
+    .rare-library-content p {
+      font-size: 0.81rem;
+      color: var(--rare-muted);
+    }
+
+    .rare-library-content > details {
+      border-top: 1px solid var(--rare-border);
+      padding-top: 13px;
+      margin: auto 0 15px;
+    }
+
+    .rare-library-content summary {
+      font-weight: 750;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .rare-library-details {
+      margin-top: 15px;
+    }
+
+    .rare-library-details strong {
+      font-size: 0.76rem;
+    }
+
+    .rare-library-details p {
+      margin: 4px 0 13px;
+    }
+
+    .rare-source-link {
+      display: inline-flex;
+      font-weight: 750;
+      font-size: 0.78rem;
+      line-height: 1.55;
+      text-decoration: none;
+      color: #346145;
+    }
+
+    .rare-source-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* PATTERN REFERENCE */
+
+    .rare-pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .rare-pattern-card {
+      padding: 20px;
+      border: 1px solid var(--rare-border);
+      border-radius: 11px;
+      background: var(--rare-paper);
+    }
+
+    .rare-pattern-card h3 {
+      margin: 0 0 13px;
+      font-size: 0.93rem;
+    }
+
+    .rare-pattern-card > div {
+      background: #edf1e7;
+      color: #28563d;
+      padding: 15px 10px;
+      border-radius: 7px;
+      font: 700 clamp(1rem, 2vw, 1.35rem) monospace;
+      letter-spacing: 0.08em;
+      text-align: center;
+    }
+
+    .rare-pattern-card p {
+      font-size: 0.76rem;
+      color: var(--rare-muted);
+      margin: 12px 0 0;
+    }
+
+    .rare-section-note {
+      color: var(--rare-muted);
+      font-size: 0.8rem;
+      margin-top: 19px;
+      max-width: 850px;
+    }
+
+    /* EDITORIAL */
+
+    .rare-education-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 30px;
+    }
+
+    .rare-education-grid article {
+      border-top: 1px solid var(--rare-border);
+      padding-top: 21px;
+    }
+
+    .rare-education-grid h3 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 500;
+      margin: 0 0 12px;
+    }
+
+    .rare-education-grid p {
+      color: var(--rare-muted);
+      font-size: 0.86rem;
+    }
+
+    /* SOURCES AND RELATED LINKS */
+
+    .rare-source-grid,
+    .rare-related-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 13px;
+    }
+
+    .rare-source-card,
+    .rare-related-card {
+      color: var(--text-primary);
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 22px;
+      border: 1px solid var(--rare-border);
+      border-radius: 11px;
+      text-decoration: none;
+      background: var(--rare-paper);
+      transition:
+        background 180ms ease,
+        border-color 180ms ease,
+        transform 180ms ease;
+    }
+
+    .rare-source-card:hover,
+    .rare-related-card:hover {
+      background: #edf2e7;
+      border-color: #a8bba2;
+      transform: translateY(-2px);
+    }
+
+    .rare-source-card strong,
+    .rare-related-card h3 {
+      font-size: 0.91rem;
+      margin: 0;
+    }
+
+    .rare-source-card p,
+    .rare-related-card p {
+      color: var(--rare-muted);
+      font-size: 0.77rem;
+      margin: 6px 0 0;
+    }
+
+    .rare-source-card > span,
+    .rare-related-card > span {
+      color: #4c7658;
+    }
+
+    /* FAQ */
+
+    .rare-faq-grid {
+      display: grid;
+      grid-template-columns: 0.75fr 1.25fr;
+      gap: 40px;
+    }
+
+    .rare-faq {
+      border-bottom: 1px solid var(--rare-border);
+      padding: 17px 0;
+    }
+
+    .rare-faq:first-child {
+      padding-top: 0;
+    }
+
+    .rare-faq summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+      font-weight: 750;
+    }
+
+    .rare-faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .rare-faq summary span {
+      display: grid;
+      place-items: center;
+      border: 1px solid #cad8c7;
+      border-radius: 50%;
+      width: 27px;
+      height: 27px;
+      flex-shrink: 0;
+      color: #54775b;
+      transition: transform 180ms ease;
+    }
+
+    .rare-faq[open] summary span {
+      transform: rotate(45deg);
+    }
+
+    .rare-faq p {
+      color: var(--rare-muted);
+      font-size: 0.85rem;
+      margin: 13px 30px 0 0;
+    }
+
+    .rare-noscript {
+      background: #fff1d4;
+      padding: 15px;
+      border-radius: 9px;
+      font-size: 0.83rem;
+      margin-top: 20px;
+    }
+
+    /* RESPONSIVE */
+
+    @media (max-width: 1050px) {
+
+      .rare-workspace {
+        grid-template-columns: minmax(0, 1fr) 260px;
+        gap: 15px;
+      }
+
+      .rare-denomination-guide {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .rare-library-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+    }
+
+    @media (max-width: 800px) {
+
+      .rare-section {
+        padding-block: 43px;
+      }
+
+      .rare-hero {
+        padding-bottom: 45px;
+      }
+
+      .rare-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 22px;
+      }
+
+      .rare-hero-art {
+        min-height: 280px;
+      }
+
+      .rare-workspace {
+        grid-template-columns: 1fr;
+      }
+
+      .rare-sidebar {
+        position: static;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .rare-summary-card {
+        grid-row: span 2;
+      }
+
+      .rare-section-heading {
+        flex-direction: column;
+        align-items: start;
+        gap: 14px;
+      }
+
+      .rare-library {
+        padding-block: 43px;
+      }
+
+      .rare-faq-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .rare-pattern-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+    }
+
+    @media (max-width: 520px) {
+
+      .rare-hero h1 {
+        font-size: 3rem;
+      }
+
+      .rare-hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .rare-hero-art {
+        min-height: 245px;
+      }
+
+      .rare-art-orbit {
+        width: 260px;
+        height: 260px;
+      }
+
+      .rare-magnifier {
+        width: 110px;
+        height: 110px;
+        bottom: -5px;
+        right: -2px;
+      }
+
+      .rare-magnifier strong {
+        font-size: 1.5rem;
+      }
+
+      .rare-art-medallion {
+        width: 90px;
+        height: 90px;
+      }
+
+      .rare-art-medallion span {
+        width: 59px;
+        height: 59px;
+        font-size: 1.7rem;
+      }
+
+      .rare-art-value {
+        font-size: 2rem;
+      }
+
+      .rare-form {
+        padding: 17px;
+      }
+
+      .rare-denominations {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .rare-fields,
+      .rare-error-options,
+      .rare-findings,
+      .rare-library-grid,
+      .rare-education-grid,
+      .rare-source-grid,
+      .rare-related-grid,
+      .rare-historical-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .rare-condition-grid {
+        gap: 7px;
+      }
+
+      .rare-condition > span {
+        padding: 11px;
+      }
+
+      .rare-damage-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .rare-diagram-body {
+        grid-template-columns: 1fr;
+        gap: 11px;
+        padding: 15px 0;
+      }
+
+      .rare-diagram-center {
+        display: none;
+      }
+
+      .rare-form-actions {
+        grid-template-columns: 1fr;
+      }
+
+      .rare-sidebar {
+        grid-template-columns: 1fr;
+      }
+
+      .rare-summary-card {
+        grid-row: auto;
+      }
+
+      .rare-result-header,
+      .rare-result-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .rare-result-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .rare-denomination-guide {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .rare-denomination-card strong {
+        font-size: 2rem;
+      }
+
+      .rare-pattern-grid {
+        gap: 9px;
+      }
+
+      .rare-pattern-card {
+        padding: 13px;
+      }
+
+      .rare-pattern-card > div {
+        font-size: 0.95rem;
+        letter-spacing: 0;
+        padding: 13px 5px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .rare-page *,
+      .rare-page *::before,
+      .rare-page *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .rare-primary:hover,
+      .rare-submit:hover,
+      .rare-library-card:hover,
+      .rare-denomination-card:hover,
+      .rare-source-card:hover,
+      .rare-related-card:hover {
+        transform: none;
+      }
+
+    }
+
+  </style>
+
+</body>
+</html>

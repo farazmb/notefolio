@@ -1,0 +1,79 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const title = "Banknote Research Disclaimer";
+const description =
+  "Important limitations on NoteFolio serial checks, production records, authenticity and banknote value.";
+---
+
+<Layout title={title} description={description}>
+  <main id="main-content" class="info-page">
+    <div class="container">
+      <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Disclaimer" }]} />
+      <h1>Banknote Research Disclaimer</h1>
+      <p class="info-lead">
+        NoteFolio provides educational and reference tools. Results are not
+        authentication, grading, appraisal or financial advice.
+      </p>
+
+      <h2>Serial patterns are indicators, not valuations</h2>
+      <p>
+        A pattern checker describes numeric arrangements under the definitions
+        shown by the tool. A result does not establish rarity, a market premium or a
+        sale price. Value depends on the exact note, denomination, issue, condition,
+        demand and comparable transactions. NoteFolio does not provide a monetary
+        valuation.
+      </p>
+
+      <h2>Production records have limits</h2>
+      <p>
+        Data availability varies by issuer and period. Official serial-range
+        sources can be incomplete and may state their own limitations. A missing
+        match is not evidence that a note is counterfeit or was never issued.
+        Published production quantities are not the same as confirmed circulation
+        or surviving population.
+      </p>
+
+      <h2>Authenticity and expert advice</h2>
+      <p>
+        Serial numbers alone cannot authenticate a banknote. Check the issuing
+        authority's security features and seek a qualified specialist when an
+        authentication or valuation decision is important. NoteFolio does not
+        replace official guidance or professional services.
+      </p>
+
+      <h2>Third-party sources</h2>
+      <p>
+        Source links are provided for research context. External pages may change,
+        move or become unavailable, and their content is controlled by their
+        publishers. Verify time-sensitive or consequential information directly
+        with the relevant authority.
+      </p>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .info-page {
+    min-height: 65vh;
+    padding: clamp(36px, 7vw, 88px) 0;
+  }
+
+  .info-page h1 {
+    margin: 32px 0 16px;
+  }
+
+  .info-page h2 {
+    margin-top: 40px;
+  }
+
+  .info-page p {
+    max-width: 76ch;
+    line-height: 1.75;
+  }
+
+  .info-lead {
+    font-size: clamp(18px, 2.4vw, 23px);
+  }
+</style>

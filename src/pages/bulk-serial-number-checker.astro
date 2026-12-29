@@ -1,0 +1,5330 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const title =
+  "Bulk Banknote Serial Number Checker";
+
+const description =
+  "Analyze multiple banknote serials, filter detected patterns and export CSV results while preserving serial text and leading zeros.";
+
+const pagePath = "/bulk-serial-number-checker/";
+
+const canonical = Astro.site
+  ? new URL(pagePath, Astro.site).href
+  : undefined;
+
+const currencies = [
+  { code: "USD", name: "US Dollar", example: "B12344321*" },
+  { code: "GBP", name: "British Pound", example: "AA01123456" },
+  { code: "EUR", name: "Euro", example: "U12345678901" },
+  { code: "CAD", name: "Canadian Dollar", example: "ABC1234567" },
+  { code: "AUD", name: "Australian Dollar", example: "AA230123456" },
+  { code: "NZD", name: "New Zealand Dollar", example: "AA18123456" },
+  { code: "INR", name: "Indian Rupee", example: "1AB*123456" },
+  { code: "JPY", name: "Japanese Yen", example: "AB123456CD" },
+  { code: "SGD", name: "Singapore Dollar", example: "1AB123456" }
+];
+
+const patterns = [
+  {
+    id: "solid",
+    name: "Solid",
+    example: "77777777",
+    description: "Every digit is identical."
+  },
+  {
+    id: "radar",
+    name: "Radar",
+    example: "12344321",
+    description: "Reads identically forwards and backwards."
+  },
+  {
+    id: "repeater",
+    name: "Repeater",
+    example: "12341234",
+    description: "A complete digit block repeats."
+  },
+  {
+    id: "super-repeater",
+    name: "Super Repeater",
+    example: "12121212",
+    description: "A two-digit block repeats throughout."
+  },
+  {
+    id: "ascending",
+    name: "Ascending Ladder",
+    example: "12345678",
+    description: "Every digit increases consecutively."
+  },
+  {
+    id: "descending",
+    name: "Descending Ladder",
+    example: "87654321",
+    description: "Every digit decreases consecutively."
+  },
+  {
+    id: "binary",
+    name: "Binary",
+    example: "10011001",
+    description: "Contains exactly two digits: zero and one."
+  },
+  {
+    id: "two-digit",
+    name: "Two-Digit Serial",
+    example: "77733773",
+    description: "Contains exactly two distinct digits."
+  },
+  {
+    id: "low",
+    name: "Low Serial",
+    example: "00000007",
+    description: "Numeric serial between 1 and 100."
+  },
+  {
+    id: "high",
+    name: "High Serial",
+    example: "99999995",
+    description: "Within the highest 100 possible digit sequences."
+  },
+  {
+    id: "seven-kind",
+    name: "Seven of a Kind",
+    example: "77777772",
+    description: "Seven identical digits in an eight-digit serial."
+  },
+  {
+    id: "six-kind",
+    name: "Six of a Kind",
+    example: "77772773",
+    description: "Six identical digits in an eight-digit serial."
+  },
+  {
+    id: "birthday",
+    name: "Birthday",
+    example: "01012000",
+    description: "An eight-digit sequence representing a valid date."
+  },
+  {
+    id: "consecutive-pairs",
+    name: "Consecutive Pairs",
+    example: "11223344",
+    description: "Every adjacent two-digit group is identical."
+  }
+];
+
+const relatedTools = [
+  {
+    name: "Fancy Serial Number Checker",
+    href: "/fancy-serial-number-checker/",
+    description: "Explore individual banknote patterns in greater detail.",
+    symbol: "◎"
+  },
+  {
+    name: "Star Note Lookup",
+    href: "/star-note-lookup/",
+    description: "Research replacement notes and production information.",
+    symbol: "☆"
+  },
+  {
+    name: "Duplicate Star Note Checker",
+    href: "/duplicate-star-note-checker/",
+    description: "Check documented 2013 B duplicate production ranges.",
+    symbol: "▤"
+  },
+  {
+    name: "Birthday Serial Checker",
+    href: "/birthday-serial-number-checker/",
+    description: "Discover valid calendar dates hidden in serial numbers.",
+    symbol: "◷"
+  },
+  {
+    name: "Money Serial Number Lookup",
+    href: "/money-serial-number-lookup/",
+    description: "Research supported international serial formats.",
+    symbol: "$"
+  },
+  {
+    name: "Banknote Print Run Lookup",
+    href: "/banknote-print-run-lookup/",
+    description: "Explore available historical production records.",
+    symbol: "≡"
+  }
+];
+
+const faqs = [
+  {
+    question: "How many banknote serial numbers can I check at once?",
+    answer:
+      "You can analyze up to 5,000 serial entries per batch. Enter them manually or import a supported CSV or plain-text file."
+  },
+  {
+    question: "Can I check international banknotes?",
+    answer:
+      "Yes. The workspace supports numeric pattern analysis for nine currencies. International serial formats vary by series, so pattern extraction is not equivalent to official banknote identification."
+  },
+  {
+    question: "Can I upload an Excel spreadsheet?",
+    answer:
+      "Export your spreadsheet as a CSV file first. The importer accepts a single serial column or a CSV containing a recognized serial-number column header."
+  },
+  {
+    question: "Does the checker preserve leading zeros?",
+    answer:
+      "Yes. Serial numbers are processed as text, preserving leading zeros. Spreadsheet applications may remove leading zeros during CSV import, so configure the serial column as text when opening exported files."
+  },
+  {
+    question: "What happens when a serial matches several patterns?",
+    answer:
+      "All detected patterns are included in the results. For example, a solid serial can also satisfy the radar definition. Pattern totals can therefore overlap."
+  },
+  {
+    question: "Does the interest score represent banknote value?",
+    answer:
+      "No. The interest score is a transparent sorting heuristic based on detected patterns. It is not a monetary valuation, statistical probability or official collector grading."
+  },
+  {
+    question: "Can the tool detect duplicate serial numbers?",
+    answer:
+      "Yes. It identifies repeated normalized serial identifiers within the current batch. Repeated entries do not establish a physical duplicate production error."
+  },
+  {
+    question: "Can I find star notes in a large collection?",
+    answer:
+      "The workspace recognizes supported star symbols in US and Indian serial formats. Use the star-note filter to isolate those entries and investigate them using the dedicated star note lookup."
+  },
+  {
+    question: "Are my uploaded serial numbers stored online?",
+    answer:
+      "The workspace processes files and serial numbers locally in your browser. Its analysis engine does not upload your collection to a server."
+  },
+  {
+    question: "Can I export only the interesting serial numbers?",
+    answer:
+      "Yes. Apply the desired filters and choose Export filtered CSV. You can also export the complete analysis."
+  }
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "Bulk Banknote Serial Number Checker",
+      description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "JavaScript enabled",
+      isAccessibleForFree: true,
+      inLanguage: "en",
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD"
+      },
+      ...(canonical
+        ? {
+            "@id": `${canonical}#application`,
+            url: canonical
+          }
+        : {})
+    },
+    ...(Astro.site
+      ? [
+          {
+            "@type": "BreadcrumbList",
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: new URL("/", Astro.site).href
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Bulk Serial Number Checker",
+                item: canonical
+              }
+            ]
+          }
+        ]
+      : [])
+  ]
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to content
+  </a>
+
+  <!-- Navigation -->
+
+  <Header />
+
+  <main id="main-content">
+
+    <!-- Editorial hero -->
+
+    <section class="bulk-hero">
+
+      <div class="container">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+
+          <a href="/">Home</a>
+
+          <span aria-hidden="true">/</span>
+
+          <span aria-current="page">
+            Bulk Serial Number Checker
+          </span>
+
+        </nav>
+
+        <div class="bulk-hero-grid">
+
+          <div class="bulk-hero-content">
+
+            <span class="eyebrow">
+              The Collector Workspace
+            </span>
+
+            <h1>
+              Your collection.
+              <em>Decoded.</em>
+            </h1>
+
+            <p>
+              Analyze thousands of banknote serial numbers
+              in seconds. Discover remarkable patterns,
+              organize your findings and uncover interesting
+              notes hiding within your collection.
+            </p>
+
+            <div class="bulk-hero-actions">
+
+              <a
+                href="#workspace"
+                class="button button-primary"
+              >
+                Open Analysis Workspace ↘
+              </a>
+
+              <a
+                href="#pattern-library"
+                class="button button-outline"
+              >
+                Explore Patterns
+              </a>
+
+            </div>
+
+            <div class="bulk-benefits">
+
+              <span>5,000 entries per batch</span>
+              <span>9 currencies</span>
+              <span>Private browser analysis</span>
+
+            </div>
+
+          </div>
+
+          <div class="dashboard-preview" aria-hidden="true">
+
+            <div class="preview-header">
+
+              <div class="preview-dots">
+                <i></i><i></i><i></i>
+              </div>
+
+              <span>Collection overview</span>
+
+              <span class="preview-live">● DEMO</span>
+
+            </div>
+
+            <div class="preview-metrics">
+
+              <div>
+                <span>Analyzed</span>
+                <strong>248</strong>
+              </div>
+
+              <div>
+                <span>Patterns</span>
+                <strong>36</strong>
+              </div>
+
+              <div>
+                <span>Star notes</span>
+                <strong>12</strong>
+              </div>
+
+            </div>
+
+            <div class="preview-chart">
+
+              {
+                [25, 46, 34, 72, 48, 88, 56, 95, 65, 78, 43, 90]
+                  .map(height => (
+                    <span style={`--bar-height:${height}%`}></span>
+                  ))
+              }
+
+            </div>
+
+            <div class="preview-row">
+
+              <strong>12344321</strong>
+
+              <span>Radar</span>
+
+              <small>Pattern detected</small>
+
+            </div>
+
+            <div class="preview-row">
+
+              <strong>77777777</strong>
+
+              <span>Solid</span>
+
+              <small>Pattern detected</small>
+
+            </div>
+
+            <div class="preview-row">
+
+              <strong>00000007</strong>
+
+              <span>Low serial</span>
+
+              <small>Pattern detected</small>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Main application -->
+
+    <section class="section workspace-section" id="workspace">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">Batch Analysis</span>
+
+          <h2>Banknote serial number workspace.</h2>
+
+          <p>
+            Import your collection, select its currency
+            and analyze numeric serial patterns.
+          </p>
+
+        </div>
+
+        <noscript>
+          <p class="notice">
+            Enable JavaScript to use the interactive
+            bulk analysis workspace.
+          </p>
+        </noscript>
+
+        <div class="workspace-shell">
+
+          <div class="workspace-toolbar">
+
+            <div class="workspace-title">
+
+              <span class="workspace-icon" aria-hidden="true">
+
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                >
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="3" width="7" height="7" rx="1" />
+                  <rect x="3" y="14" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                </svg>
+
+              </span>
+
+              <div>
+
+                <strong>Collection Analyzer</strong>
+
+                <small>Local processing workspace</small>
+
+              </div>
+
+            </div>
+
+            <span class="privacy-indicator">
+
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                aria-hidden="true"
+              >
+                <rect x="5" y="10" width="14" height="11" rx="2" />
+                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+              </svg>
+
+              Private by design
+
+            </span>
+
+          </div>
+
+          <div class="workspace-body">
+
+            <!-- Input workspace -->
+
+            <div class="workspace-input">
+
+              <div class="workspace-step">
+
+                <span>01</span>
+
+                <h3>Prepare your collection</h3>
+
+              </div>
+
+              <form id="bulk-form">
+
+                <div class="form-group">
+
+                  <label for="bulk-currency">
+                    Collection currency
+                  </label>
+
+                  <select id="bulk-currency">
+
+                    {
+                      currencies.map(currency => (
+                        <option value={currency.code}>
+                          {currency.code} — {currency.name}
+                        </option>
+                      ))
+                    }
+
+                    <option value="NUMERIC">
+                      Numeric serials only
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <div class="input-label-row">
+
+                  <label for="bulk-input">
+                    Banknote serial numbers
+                  </label>
+
+                  <span id="entry-counter">
+                    0 entries
+                  </span>
+
+                </div>
+
+                <div class="editor-shell">
+
+                  <div class="editor-header">
+
+                    <span>collection.txt</span>
+
+                    <span>Plain text</span>
+
+                  </div>
+
+                  <textarea
+                    id="bulk-input"
+                    rows="12"
+                    placeholder={"B12344321*\nA77777777A\nC00000007B\nD12341234C"}
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    aria-describedby="bulk-input-help"
+                    maxlength="250000"
+                  ></textarea>
+
+                  <div class="editor-footer">
+
+                    <span>One serial per line</span>
+
+                    <span>Maximum 5,000</span>
+
+                  </div>
+
+                </div>
+
+                <p class="form-hint" id="bulk-input-help">
+                  Separate serials using new lines, commas,
+                  semicolons or tabs. Use a single currency
+                  for each batch.
+                </p>
+
+                <div class="workspace-quick-actions">
+
+                  <button
+                    type="button"
+                    class="mini-button"
+                    id="load-sample"
+                  >
+                    Load example
+                  </button>
+
+                  <button
+                    type="button"
+                    class="mini-button"
+                    id="paste-clipboard"
+                  >
+                    Paste clipboard
+                  </button>
+
+                  <button
+                    type="button"
+                    class="mini-button"
+                    id="clear-input"
+                  >
+                    Clear
+                  </button>
+
+                </div>
+
+                <!-- File import -->
+
+                <div class="file-dropzone" id="file-dropzone">
+
+                  <svg
+                    width="30"
+                    height="30"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.4"
+                    stroke-linecap="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 16V3M7 8l5-5 5 5" />
+                    <path d="M4 16v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4" />
+                  </svg>
+
+                  <strong>Import your collection</strong>
+
+                  <span>Drop a CSV or TXT file here</span>
+
+                  <label
+                    for="file-input"
+                    class="button button-outline"
+                  >
+                    Browse Files
+                  </label>
+
+                  <input
+                    id="file-input"
+                    type="file"
+                    accept=".csv,.txt,text/csv,text/plain"
+                    class="visually-hidden"
+                  />
+
+                  <small>Maximum file size: 1 MB</small>
+
+                </div>
+
+                <p
+                  id="import-feedback"
+                  class="workspace-feedback"
+                  role="status"
+                ></p>
+
+                <details class="advanced-options">
+
+                  <summary>Analysis preferences</summary>
+
+                  <label class="check-option">
+
+                    <input
+                      type="checkbox"
+                      id="remove-duplicates"
+                    />
+
+                    <span>
+                      Remove repeated serial entries
+                    </span>
+
+                  </label>
+
+                  <label class="check-option">
+
+                    <input
+                      type="checkbox"
+                      id="detect-birthdays"
+                      checked
+                    />
+
+                    <span>
+                      Detect calendar-date patterns
+                    </span>
+
+                  </label>
+
+                  <label class="check-option">
+
+                    <input
+                      type="checkbox"
+                      id="sort-by-interest"
+                      checked
+                    />
+
+                    <span>
+                      Sort interesting patterns first
+                    </span>
+
+                  </label>
+
+                </details>
+
+                <button
+                  type="submit"
+                  id="analyze-button"
+                  class="button button-primary button-full analyze-button"
+                >
+                  <span>Analyze Collection</span>
+
+                  <span aria-hidden="true">↗</span>
+                </button>
+
+                <p
+                  id="analysis-feedback"
+                  class="workspace-feedback"
+                  role="status"
+                ></p>
+
+              </form>
+
+            </div>
+
+            <!-- Dashboard -->
+
+            <div class="workspace-dashboard">
+
+              <div class="workspace-step">
+
+                <span>02</span>
+
+                <h3>Collection intelligence</h3>
+
+              </div>
+
+              <div class="dashboard-summary">
+
+                <div class="summary-tile primary-tile">
+
+                  <span>Serial entries</span>
+
+                  <strong id="stat-total">0</strong>
+
+                  <small>Processed in this batch</small>
+
+                </div>
+
+                <div class="summary-tile">
+
+                  <span>Pattern matches</span>
+
+                  <strong id="stat-interesting">0</strong>
+
+                  <small>Entries with detected patterns</small>
+
+                </div>
+
+                <div class="summary-tile">
+
+                  <span>Star notes</span>
+
+                  <strong id="stat-stars">0</strong>
+
+                  <small>Supported replacement symbols</small>
+
+                </div>
+
+                <div class="summary-tile">
+
+                  <span>Repeated entries</span>
+
+                  <strong id="stat-duplicates">0</strong>
+
+                  <small>Additional identical entries</small>
+
+                </div>
+
+              </div>
+
+              <!-- Dynamic distribution chart -->
+
+              <div class="distribution-card">
+
+                <div class="distribution-heading">
+
+                  <div>
+
+                    <h3>Collection distribution</h3>
+
+                    <p>Classification of analyzed entries</p>
+
+                  </div>
+
+                  <span class="distribution-label">
+                    Live results
+                  </span>
+
+                </div>
+
+                <div class="distribution-content">
+
+                  <div
+                    id="distribution-ring"
+                    class="distribution-ring"
+                    role="img"
+                    aria-label="No analyzed entries"
+                  >
+
+                    <div class="ring-center">
+
+                      <strong id="pattern-percentage">
+                        0%
+                      </strong>
+
+                      <span>With patterns</span>
+
+                    </div>
+
+                  </div>
+
+                  <div class="distribution-legend">
+
+                    <div>
+
+                      <span class="legend-dot matched-dot"></span>
+
+                      <span>Pattern detected</span>
+
+                      <strong id="legend-matched">0</strong>
+
+                    </div>
+
+                    <div>
+
+                      <span class="legend-dot ordinary-dot"></span>
+
+                      <span>No pattern</span>
+
+                      <strong id="legend-ordinary">0</strong>
+
+                    </div>
+
+                    <div>
+
+                      <span class="legend-dot invalid-dot"></span>
+
+                      <span>Unrecognized format</span>
+
+                      <strong id="legend-invalid">0</strong>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+              <!-- Pattern frequency -->
+
+              <div class="frequency-card">
+
+                <div class="distribution-heading">
+
+                  <div>
+
+                    <h3>Pattern frequency</h3>
+
+                    <p>Most common detected patterns</p>
+
+                  </div>
+
+                </div>
+
+                <div id="frequency-list">
+
+                  <div class="frequency-empty">
+                    Analyze your collection to reveal
+                    its pattern distribution.
+                  </div>
+
+                </div>
+
+                <p class="form-hint">
+                  One serial may match multiple patterns.
+                </p>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Results workspace -->
+
+    <section
+      class="section section-alternate results-section"
+      id="results"
+    >
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">Collection Explorer</span>
+
+          <h2>Explore your findings.</h2>
+
+          <p>
+            Search, filter and sort your analyzed collection.
+            Export the complete report or selected results.
+          </p>
+
+        </div>
+
+        <div class="results-shell">
+
+          <div class="results-toolbar">
+
+            <div>
+
+              <h3>Analysis results</h3>
+
+              <p id="results-count">
+                No entries analyzed yet
+              </p>
+
+            </div>
+
+            <div class="export-actions">
+
+              <button
+                type="button"
+                id="export-filtered"
+                class="button button-outline"
+                disabled
+              >
+                Export filtered
+              </button>
+
+              <button
+                type="button"
+                id="export-all"
+                class="button button-primary"
+                disabled
+              >
+                Export all CSV ↓
+              </button>
+
+            </div>
+
+          </div>
+
+          <div class="filter-tabs" aria-label="Result categories">
+
+            {
+              [
+                ["all", "All entries"],
+                ["interesting", "Pattern matches"],
+                ["stars", "Star notes"],
+                ["duplicates", "Repeated entries"],
+                ["ordinary", "No pattern"],
+                ["invalid", "Unrecognized"]
+              ].map(([id, label], index) => (
+
+                <button
+                  type="button"
+                  class="filter-tab"
+                  data-filter={id}
+                  aria-pressed={index === 0 ? "true" : "false"}
+                >
+
+                  {label}
+
+                  <span data-filter-count={id}>0</span>
+
+                </button>
+
+              ))
+            }
+
+          </div>
+
+          <div class="filter-controls">
+
+            <div class="search-control">
+
+              <svg
+                width="19"
+                height="19"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <circle cx="10.5" cy="10.5" r="6.5" />
+                <path d="M16 16l5 5" />
+              </svg>
+
+              <input
+                type="search"
+                id="result-search"
+                placeholder="Search serial numbers..."
+                aria-label="Search serial numbers"
+              />
+
+            </div>
+
+            <select
+              id="pattern-filter"
+              aria-label="Filter by serial pattern"
+            >
+
+              <option value="all">All patterns</option>
+
+              {
+                patterns.map(pattern => (
+                  <option value={pattern.id}>
+                    {pattern.name}
+                  </option>
+                ))
+              }
+
+            </select>
+
+            <select
+              id="result-sort"
+              aria-label="Sort analysis results"
+            >
+
+              <option value="interest">
+                Interest score
+              </option>
+
+              <option value="original">
+                Original order
+              </option>
+
+              <option value="serial-asc">
+                Serial A–Z
+              </option>
+
+              <option value="serial-desc">
+                Serial Z–A
+              </option>
+
+              <option value="patterns">
+                Most patterns
+              </option>
+
+            </select>
+
+          </div>
+
+          <div class="results-table-wrapper">
+
+            <table class="bulk-results-table">
+
+              <thead>
+
+                <tr>
+
+                  <th scope="col">#</th>
+
+                  <th scope="col">Banknote serial</th>
+
+                  <th scope="col">Detected patterns</th>
+
+                  <th scope="col">Interest score</th>
+
+                  <th scope="col">Status</th>
+
+                  <th scope="col">Explore</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody id="results-body"></tbody>
+
+            </table>
+
+            <div class="results-empty" id="results-empty">
+
+              <svg
+                width="54"
+                height="54"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1"
+                aria-hidden="true"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <path d="M3 9h18M9 9v11M15 9v11" />
+              </svg>
+
+              <h3 id="empty-title">
+                Your collection awaits.
+              </h3>
+
+              <p id="empty-description">
+                Analyze serial numbers to populate
+                your interactive results table.
+              </p>
+
+              <a
+                href="#workspace"
+                class="button button-outline"
+              >
+                Return to Workspace ↑
+              </a>
+
+            </div>
+
+          </div>
+
+          <div class="pagination">
+
+            <div>
+
+              <label for="page-size">Rows per page</label>
+
+              <select id="page-size">
+
+                <option value="25">25</option>
+
+                <option value="50">50</option>
+
+                <option value="100">100</option>
+
+              </select>
+
+            </div>
+
+            <span id="pagination-info">
+              0 results
+            </span>
+
+            <div class="pagination-buttons">
+
+              <button
+                type="button"
+                id="previous-page"
+                aria-label="Previous page"
+                disabled
+              >
+                ←
+              </button>
+
+              <button
+                type="button"
+                id="next-page"
+                aria-label="Next page"
+                disabled
+              >
+                →
+              </button>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <p class="form-hint score-disclaimer">
+
+          Interest scores are pattern-based sorting heuristics,
+          not valuations, rarity probabilities or authentication
+          results. Unrecognized formats require manual review.
+
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- Serial detail dialog -->
+
+    <dialog
+      id="serial-dialog"
+      class="serial-dialog"
+      aria-labelledby="dialog-title"
+    >
+
+      <div class="dialog-header">
+
+        <div>
+
+          <span class="eyebrow">Serial Analysis</span>
+
+          <h2 id="dialog-title">Banknote details</h2>
+
+        </div>
+
+        <button
+          type="button"
+          id="close-dialog"
+          class="dialog-close"
+          aria-label="Close serial details"
+        >
+          ×
+        </button>
+
+      </div>
+
+      <div class="dialog-serial">
+
+        <span id="dialog-currency"></span>
+
+        <strong id="dialog-serial"></strong>
+
+      </div>
+
+      <div class="dialog-digit-grid" id="dialog-digits"></div>
+
+      <div id="dialog-patterns" class="dialog-patterns"></div>
+
+      <p id="dialog-note" class="form-hint"></p>
+
+      <div class="dialog-actions">
+
+        <a
+          href="/fancy-serial-number-checker/"
+          id="dialog-fancy-link"
+          class="button button-primary button-full"
+        >
+          Open Fancy Serial Checker ↗
+        </a>
+
+        <a
+          href="/star-note-lookup/"
+          id="dialog-star-link"
+          class="button button-outline button-full"
+          hidden
+        >
+          Research Star Note ↗
+        </a>
+
+        <a
+          href="/duplicate-star-note-checker/"
+          id="dialog-duplicate-link"
+          class="button button-outline button-full"
+          hidden
+        >
+          Check 2013 B Eligibility ↗
+        </a>
+
+      </div>
+
+    </dialog>
+
+    <!-- Pattern library -->
+
+    <section class="section" id="pattern-library">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">Pattern Intelligence</span>
+
+          <h2>Fourteen patterns. Endless discoveries.</h2>
+
+          <p>
+            Understand the numerical arrangements
+            recognized by the analysis engine.
+            Select a pattern to add its example to the workspace.
+          </p>
+
+        </div>
+
+        <div class="bulk-pattern-grid">
+
+          {
+            patterns.map((pattern, index) => (
+
+              <button
+                type="button"
+                class="bulk-pattern-card"
+                data-pattern-example={pattern.example}
+              >
+
+                <div class="pattern-card-header">
+
+                  <span class="pattern-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+
+                  <span class="pattern-add" aria-hidden="true">
+                    +
+                  </span>
+
+                </div>
+
+                <div class="pattern-digit-row">
+
+                  {
+                    pattern.example.split("").map(digit => (
+                      <span>{digit}</span>
+                    ))
+                  }
+
+                </div>
+
+                <h3>{pattern.name}</h3>
+
+                <p>{pattern.description}</p>
+
+                <span class="pattern-action">
+                  Add example ↗
+                </span>
+
+              </button>
+
+            ))
+          }
+
+        </div>
+
+        <p
+          class="form-hint"
+          id="pattern-feedback"
+          role="status"
+        ></p>
+
+      </div>
+
+    </section>
+
+    <!-- Currency support -->
+
+    <section class="section section-alternate">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">International Support</span>
+
+          <h2>One workspace. Nine currencies.</h2>
+
+          <p>
+            Analyze the numeric portions of supported
+            international banknote serial formats.
+          </p>
+
+        </div>
+
+        <div class="table-wrapper">
+
+          <table class="data-table">
+
+            <thead>
+
+              <tr>
+
+                <th scope="col">Currency</th>
+
+                <th scope="col">Example identifier</th>
+
+                <th scope="col">Extracted digits</th>
+
+                <th scope="col">Support</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {
+                [
+                  ["USD", "B12344321*", "12344321"],
+                  ["GBP", "AA01123456", "01123456"],
+                  ["EUR", "U12345678901", "12345678901"],
+                  ["CAD", "ABC1234567", "1234567"],
+                  ["AUD", "AA230123456", "0123456"],
+                  ["NZD", "AA18123456", "123456"],
+                  ["INR", "1AB*123456", "123456"],
+                  ["JPY", "AB123456CD", "123456"],
+                  ["SGD", "1AB123456", "123456"]
+                ].map(([code, example, digits]) => (
+
+                  <tr>
+
+                    <td>
+                      <strong>{code}</strong>
+                      {" — "}
+                      {currencies.find(c => c.code === code)?.name}
+                    </td>
+
+                    <td class="monospace">{example}</td>
+
+                    <td class="monospace">{digits}</td>
+
+                    <td>Numeric pattern analysis</td>
+
+                  </tr>
+
+                ))
+              }
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="notice currency-notice">
+
+          These are supported example formats, not an exhaustive
+          catalogue of historical banknotes. Australian and
+          New Zealand examples use modern year-prefixed formats.
+          Unsupported series should be checked using the
+          numeric-only mode or the dedicated currency lookup.
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- How it works -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">Getting Started</span>
+
+          <h2>From a stack of notes to an organized collection.</h2>
+
+        </div>
+
+        <div class="steps-grid">
+
+          <article class="step-card">
+
+            <span class="step-number">1</span>
+
+            <h3>Prepare your serials</h3>
+
+            <p>
+              Record complete printed identifiers in a text
+              document or spreadsheet. Preserve leading zeros
+              and replacement symbols.
+            </p>
+
+          </article>
+
+          <article class="step-card">
+
+            <span class="step-number">2</span>
+
+            <h3>Run batch analysis</h3>
+
+            <p>
+              Select the currency, paste or import the
+              collection and run the pattern detection engine.
+            </p>
+
+          </article>
+
+          <article class="step-card">
+
+            <span class="step-number">3</span>
+
+            <h3>Explore and export</h3>
+
+            <p>
+              Filter the results, inspect individual patterns
+              and export a CSV report for your collection records.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Methodology -->
+
+    <section class="section section-alternate">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">Transparent Methodology</span>
+
+          <h2>How the analysis engine works.</h2>
+
+          <p>
+            The bulk serial checker uses deterministic
+            string-processing rules rather than artificial
+            intelligence or speculative market estimates.
+          </p>
+
+          <h3>Serial normalization</h3>
+
+          <p>
+            Letters are converted to uppercase, whitespace
+            is removed and supported star symbols are
+            normalized. Leading zeros are preserved.
+          </p>
+
+          <h3>Currency-specific extraction</h3>
+
+          <p>
+            Supported currency formats determine which
+            numeric characters belong to the serial portion.
+            Where applicable, year identifiers and prefix
+            digits are excluded from the analysis.
+          </p>
+
+          <h3>Pattern classification</h3>
+
+          <p>
+            The engine compares numeric sequences against
+            fourteen defined pattern categories. Multiple
+            classifications may apply to the same sequence.
+          </p>
+
+          <h3>Repeated identifiers</h3>
+
+          <p>
+            Repeated normalized identifiers are flagged
+            within the selected currency batch. This does
+            not establish that the entries represent separate
+            physical banknotes or a manufacturing error.
+          </p>
+
+          <h3>Interest scoring</h3>
+
+          <p>
+            Each recognized pattern receives a predefined
+            heuristic weight. The highest applicable weight
+            becomes the entry's interest score, preventing
+            overlapping patterns from artificially inflating
+            the score.
+          </p>
+
+        </article>
+
+        <aside class="panel scoring-panel">
+
+          <h3>Interest score methodology</h3>
+
+          <p>
+            Scores are designed exclusively to help
+            prioritize manual inspection.
+          </p>
+
+          {
+            [
+              ["Solid", 100],
+              ["Ascending / descending ladder", 95],
+              ["Super repeater", 90],
+              ["Low serial", 85],
+              ["High serial", 80],
+              ["Radar", 75],
+              ["Seven of a kind", 70],
+              ["Repeater", 65],
+              ["Binary", 60],
+              ["Six of a kind", 50],
+              ["Two-digit serial", 45],
+              ["Consecutive pairs", 40],
+              ["Birthday", 30]
+            ].map(([name, score]) => (
+
+              <div class="score-method-row">
+
+                <span>{name}</span>
+
+                <div class="method-score-track">
+
+                  <span style={`width:${score}%`}></span>
+
+                </div>
+
+                <strong>{score}</strong>
+
+              </div>
+
+            ))
+          }
+
+          <div class="notice">
+
+            These weights are editorial choices, not
+            empirical rarity measurements. A higher score
+            does not establish a higher market value.
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section class="section">
+
+      <div class="container faq-container">
+
+        <div class="section-heading">
+
+          <h2>Frequently asked questions</h2>
+
+          <p>
+            Learn how to analyze, organize and export
+            banknote serial number collections.
+          </p>
+
+        </div>
+
+        <div class="faq-list">
+
+          {
+            faqs.map(faq => (
+
+              <details class="faq-item">
+
+                <summary>{faq.question}</summary>
+
+                <p>{faq.answer}</p>
+
+              </details>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Related tools -->
+
+    <section class="section section-alternate">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">Continue Exploring</span>
+
+          <h2>More tools for your collection.</h2>
+
+        </div>
+
+        <div class="tools-grid">
+
+          {
+            relatedTools.map(tool => (
+
+              <a href={tool.href} class="tool-card">
+
+                <div class="tool-card-top">
+
+                  <span class="tool-icon" aria-hidden="true">
+                    {tool.symbol}
+                  </span>
+
+                </div>
+
+                <h3>{tool.name}</h3>
+
+                <p>{tool.description}</p>
+
+                <span class="tool-link">
+                  Open tool ↗
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+
+  <Footer />
+
+</body>
+
+</html>
+
+<!-- =======================================================
+     PAGE-SPECIFIC DESIGN SYSTEM
+     ======================================================= -->
+
+<style>
+
+  .bulk-hero {
+    overflow: hidden;
+    padding: 42px 0 76px;
+    background:
+      radial-gradient(
+        ellipse at 85% 25%,
+        rgba(179,148,89,.15),
+        transparent 45%
+      ),
+      linear-gradient(135deg,#f7f5ef,#e9eee7);
+  }
+
+  .bulk-hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+    padding-top: 45px;
+  }
+
+  .bulk-hero h1 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(3.3rem,6vw,6rem);
+    font-weight: 500;
+    line-height: .98;
+    letter-spacing: -.055em;
+    color: #102e26;
+    margin: 20px 0;
+  }
+
+  .bulk-hero h1 em {
+    display: block;
+    color: #927645;
+    font-weight: 400;
+  }
+
+  .bulk-hero-content > p {
+    max-width: 570px;
+    line-height: 1.8;
+    color: #52645b;
+  }
+
+  .bulk-hero-actions,
+  .bulk-benefits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .bulk-benefits {
+    gap: 16px;
+    font-size: .72rem;
+    color: #52645b;
+  }
+
+  .bulk-benefits span::before {
+    content: "✓";
+    color: #396554;
+    margin-right: 6px;
+  }
+
+  /* Decorative dashboard */
+
+  .dashboard-preview {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid rgba(179,148,89,.4);
+    border-radius: 20px;
+    background: #102e26;
+    color: #f7f5ef;
+    box-shadow: 0 30px 65px rgba(16,46,38,.2);
+    transform: perspective(1200px) rotateY(-5deg) rotateX(2deg);
+    transition: transform .5s ease;
+  }
+
+  .dashboard-preview:hover {
+    transform: perspective(1200px) rotateY(0) rotateX(0);
+  }
+
+  .preview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .7rem;
+    color: #b5c5ba;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+  }
+
+  .preview-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .preview-dots i {
+    width: 7px;
+    height: 7px;
+    background: #728b7c;
+    border-radius: 50%;
+  }
+
+  .preview-live {
+    color: #d5bf8a;
+    font-size: .6rem;
+    letter-spacing: .1em;
+  }
+
+  .preview-metrics {
+    display: grid;
+    grid-template-columns: repeat(3,1fr);
+    gap: 10px;
+    margin: 20px 0;
+  }
+
+  .preview-metrics > div {
+    padding: 14px 12px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.09);
+  }
+
+  .preview-metrics span {
+    display: block;
+    font-size: .65rem;
+    color: #b5c5ba;
+  }
+
+  .preview-metrics strong {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 500;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .preview-chart {
+    display: flex;
+    align-items: end;
+    gap: 8px;
+    height: 110px;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,.15);
+  }
+
+  .preview-chart span {
+    flex: 1;
+    height: var(--bar-height);
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(#c5aa70,#547c67);
+    transform-origin: bottom;
+    animation: preview-grow .9s ease both;
+  }
+
+  @keyframes preview-grow {
+    from { transform: scaleY(.1); opacity: .2; }
+    to { transform: scaleY(1); opacity: 1; }
+  }
+
+  .preview-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    font-size: .7rem;
+  }
+
+  .preview-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .preview-row strong {
+    font-family: monospace;
+    letter-spacing: .06em;
+  }
+
+  .preview-row span {
+    color: #d5bf8a;
+  }
+
+  .preview-row small {
+    color: #b5c5ba;
+    font-size: .6rem;
+  }
+
+  /* Workspace */
+
+  .workspace-shell,
+  .results-shell {
+    min-width: 0;
+    background: #fff;
+    border: 1px solid #dce3da;
+    border-radius: 18px;
+    box-shadow: 0 12px 45px rgba(16,46,38,.045);
+    overflow: hidden;
+  }
+
+  .workspace-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 28px;
+    border-bottom: 1px solid #e0e5df;
+    background: #f8faf6;
+  }
+
+  .workspace-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .workspace-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    background: #e5ece3;
+    border-radius: 10px;
+    color: #21483c;
+    flex-shrink: 0;
+  }
+
+  .workspace-title strong,
+  .workspace-title small {
+    display: block;
+  }
+
+  .workspace-title strong {
+    font-size: .9rem;
+  }
+
+  .workspace-title small {
+    font-size: .7rem;
+    color: #68776e;
+    margin-top: 4px;
+  }
+
+  .privacy-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: .72rem;
+    color: #396554;
+  }
+
+  .workspace-body {
+    display: grid;
+    grid-template-columns: .95fr 1.05fr;
+  }
+
+  .workspace-input,
+  .workspace-dashboard {
+    padding: clamp(20px,3vw,32px);
+    min-width: 0;
+  }
+
+  .workspace-dashboard {
+    border-left: 1px solid #e0e5df;
+    background: #f8faf6;
+  }
+
+  .workspace-step {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .workspace-step > span {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 1.8rem;
+    color: #927645;
+  }
+
+  .workspace-step h3 {
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  .input-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 18px 0 8px;
+  }
+
+  .input-label-row label {
+    font-size: .85rem;
+    font-weight: 650;
+  }
+
+  #entry-counter {
+    font-size: .72rem;
+    color: #68776e;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editor-shell {
+    border: 1px solid #d9e1d7;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .editor-header,
+  .editor-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: #f0f3ed;
+    font-size: .68rem;
+    color: #68776e;
+  }
+
+  #bulk-input {
+    display: block;
+    width: 100%;
+    min-height: 250px;
+    resize: vertical;
+    border: 0;
+    border-radius: 0;
+    padding: 16px;
+    background: #fcfdfa;
+    color: #102e26;
+    font-family: monospace;
+    font-size: .9rem;
+    line-height: 1.9;
+    box-sizing: border-box;
+  }
+
+  #bulk-input:focus {
+    outline: 2px solid #927645;
+    outline-offset: -2px;
+  }
+
+  .workspace-quick-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 15px 0 22px;
+  }
+
+  .mini-button {
+    font: inherit;
+    font-size: .75rem;
+    padding: 8px 11px;
+    border: 1px solid #dce3da;
+    border-radius: 7px;
+    color: #21483c;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .mini-button:hover {
+    background: #e8eee7;
+  }
+
+  /* File upload */
+
+  .file-dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 24px 14px;
+    border: 1px dashed #a9bbad;
+    border-radius: 12px;
+    background: #f8faf6;
+    color: #396554;
+    text-align: center;
+    transition: background .2s,border-color .2s;
+  }
+
+  .file-dropzone.is-dragging {
+    background: #e0ede0;
+    border-color: #396554;
+  }
+
+  .file-dropzone strong {
+    font-size: .9rem;
+  }
+
+  .file-dropzone > span,
+  .file-dropzone > small {
+    font-size: .72rem;
+    color: #68776e;
+  }
+
+  .file-dropzone .button {
+    min-height: 36px;
+    padding: 8px 14px;
+    font-size: .75rem;
+    cursor: pointer;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .file-dropzone:focus-within {
+    outline: 2px solid #927645;
+    outline-offset: 3px;
+  }
+
+  .workspace-feedback {
+    margin: 10px 0;
+    font-size: .78rem;
+    color: #396554;
+    line-height: 1.6;
+  }
+
+  .workspace-feedback:empty {
+    display: none;
+  }
+
+  .workspace-feedback[data-error="true"] {
+    color: #a23d2d;
+  }
+
+  .advanced-options {
+    padding: 16px 0;
+    border-bottom: 1px solid #e0e5df;
+    margin-bottom: 20px;
+  }
+
+  .advanced-options summary {
+    font-size: .85rem;
+    font-weight: 650;
+    cursor: pointer;
+    color: #21483c;
+  }
+
+  .check-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: .8rem;
+    margin-top: 14px;
+  }
+
+  .check-option input {
+    width: 16px;
+    height: 16px;
+    accent-color: #21483c;
+  }
+
+  .analyze-button {
+    display: flex;
+    justify-content: space-between;
+    min-height: 52px;
+  }
+
+  /* Dashboard statistics */
+
+  .dashboard-summary {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 12px;
+  }
+
+  .summary-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px;
+    min-width: 0;
+    border: 1px solid #dce3da;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .summary-tile > span {
+    font-size: .73rem;
+    color: #68776e;
+  }
+
+  .summary-tile strong {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(2rem,4vw,3rem);
+    font-weight: 500;
+    line-height: 1;
+    color: #102e26;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .summary-tile small {
+    font-size: .65rem;
+    line-height: 1.5;
+    color: #68776e;
+  }
+
+  .primary-tile {
+    background: #102e26;
+    border-color: #102e26;
+  }
+
+  .primary-tile strong {
+    color: #f7f5ef;
+  }
+
+  .primary-tile > span,
+  .primary-tile small {
+    color: #c1d0c5;
+  }
+
+  .distribution-card,
+  .frequency-card {
+    margin-top: 16px;
+    padding: 20px;
+    border: 1px solid #dce3da;
+    border-radius: 12px;
+    background: #fff;
+  }
+
+  .distribution-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .distribution-heading h3 {
+    font-size: .9rem;
+    margin: 0 0 6px;
+  }
+
+  .distribution-heading p {
+    margin: 0;
+    font-size: .7rem;
+    color: #68776e;
+  }
+
+  .distribution-label {
+    color: #396554;
+    font-size: .65rem;
+    white-space: nowrap;
+  }
+
+  .distribution-content {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .distribution-ring {
+    --matched: 0%;
+    --ordinary: 0%;
+    width: 138px;
+    aspect-ratio: 1;
+    flex-shrink: 0;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(
+      #21483c 0 var(--matched),
+      #b39459 var(--matched) var(--ordinary),
+      #e2e7df var(--ordinary) 100%
+    );
+  }
+
+  .ring-center {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    width: 78%;
+    aspect-ratio: 1;
+    background: #fff;
+    border-radius: 50%;
+  }
+
+  .ring-center strong {
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: #102e26;
+  }
+
+  .ring-center span {
+    font-size: .6rem;
+    color: #68776e;
+  }
+
+  .distribution-legend {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .distribution-legend > div {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .7rem;
+    padding: 10px 0;
+  }
+
+  .distribution-legend strong {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .matched-dot { background: #21483c; }
+  .ordinary-dot { background: #b39459; }
+  .invalid-dot { background: #e2e7df; }
+
+  .frequency-empty {
+    padding: 24px 8px;
+    color: #68776e;
+    font-size: .8rem;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  :global(.frequency-row) {
+    margin-bottom: 14px;
+  }
+
+  :global(.frequency-row-label) {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: .72rem;
+    margin-bottom: 7px;
+  }
+
+  :global(.frequency-track) {
+    height: 6px;
+    background: #edf0e9;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  :global(.frequency-fill) {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg,#21483c,#72917d);
+    border-radius: 10px;
+    transition: width .4s ease;
+  }
+
+  /* Results */
+
+  .results-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 24px;
+  }
+
+  .results-toolbar h3 {
+    margin: 0 0 5px;
+  }
+
+  .results-toolbar p {
+    font-size: .8rem;
+    color: #68776e;
+    margin: 0;
+  }
+
+  .export-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .export-actions .button {
+    font-size: .78rem;
+  }
+
+  button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+  }
+
+  .filter-tabs {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 0 24px;
+    border-bottom: 1px solid #e0e5df;
+  }
+
+  .filter-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 14px 12px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: #68776e;
+    font: inherit;
+    font-size: .75rem;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .filter-tab[aria-pressed="true"] {
+    color: #102e26;
+    border-bottom-color: #21483c;
+    font-weight: 700;
+  }
+
+  .filter-tab span {
+    background: #edf0e9;
+    padding: 3px 6px;
+    border-radius: 20px;
+    font-size: .65rem;
+  }
+
+  .filter-controls {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 12px;
+    padding: 20px 24px;
+  }
+
+  .search-control {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid #dce3da;
+    border-radius: 8px;
+    padding: 0 12px;
+    color: #68776e;
+    min-width: 0;
+  }
+
+  .search-control input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    padding: 12px 0;
+    font: inherit;
+    font-size: .8rem;
+  }
+
+  .search-control:focus-within {
+    outline: 2px solid #927645;
+  }
+
+  .filter-controls select {
+    min-width: 0;
+    width: 100%;
+    font-size: .78rem;
+  }
+
+  .results-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .bulk-results-table {
+    width: 100%;
+    min-width: 790px;
+    border-collapse: collapse;
+    font-size: .8rem;
+  }
+
+  .bulk-results-table th {
+    padding: 15px;
+    text-align: left;
+    font-size: .7rem;
+    color: #68776e;
+    font-weight: 650;
+    background: #f2f5ef;
+    white-space: nowrap;
+  }
+
+  :global(.bulk-results-table td) {
+    padding: 16px 15px;
+    border-bottom: 1px solid #edf0e9;
+    vertical-align: middle;
+  }
+
+  :global(.bulk-results-table tbody tr:hover) {
+    background: #f8faf6;
+  }
+
+  :global(.result-number) {
+    color: #849087;
+    font-size: .72rem;
+  }
+
+  :global(.table-serial) {
+    font-family: monospace;
+    font-weight: 650;
+    letter-spacing: .045em;
+    color: #102e26;
+    white-space: nowrap;
+  }
+
+  :global(.table-digits) {
+    display: block;
+    color: #68776e;
+    font-size: .65rem;
+    margin-top: 5px;
+  }
+
+  :global(.pattern-chip-list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 310px;
+  }
+
+  :global(.pattern-chip) {
+    display: inline-flex;
+    padding: 4px 7px;
+    border-radius: 5px;
+    background: #e8eee7;
+    color: #21483c;
+    font-size: .65rem;
+    white-space: nowrap;
+  }
+
+  :global(.pattern-chip.gold) {
+    background: #f1e8d3;
+    color: #785e2e;
+  }
+
+  :global(.pattern-chip.neutral) {
+    background: #f0f1ed;
+    color: #68776e;
+  }
+
+  :global(.table-score) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 95px;
+  }
+
+  :global(.table-score-track) {
+    width: 62px;
+    height: 5px;
+    background: #e8ede5;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  :global(.table-score-track span) {
+    display: block;
+    height: 100%;
+    background: #396554;
+    border-radius: 10px;
+  }
+
+  :global(.table-score strong) {
+    font-size: .7rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :global(.status-text) {
+    display: block;
+    font-size: .7rem;
+    color: #68776e;
+  }
+
+  :global(.status-text.matched) {
+    color: #396554;
+    font-weight: 650;
+  }
+
+  :global(.status-text.invalid) {
+    color: #a23d2d;
+  }
+
+  :global(.row-explore) {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #dce3da;
+    border-radius: 7px;
+    background: #fff;
+    color: #21483c;
+    cursor: pointer;
+  }
+
+  :global(.row-explore:hover) {
+    background: #e8eee7;
+  }
+
+  .results-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 65px 20px;
+    text-align: center;
+    color: #68776e;
+  }
+
+  .results-empty h3 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 500;
+    color: #102e26;
+    margin: 0;
+  }
+
+  .results-empty p {
+    max-width: 350px;
+    font-size: .85rem;
+    line-height: 1.7;
+  }
+
+  .pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 24px;
+    border-top: 1px solid #e0e5df;
+    font-size: .75rem;
+    color: #68776e;
+  }
+
+  .pagination > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pagination select {
+    padding: 6px 10px;
+    min-width: 60px;
+  }
+
+  .pagination-buttons button {
+    width: 34px;
+    height: 34px;
+    border: 1px solid #dce3da;
+    border-radius: 7px;
+    background: #fff;
+    color: #21483c;
+    cursor: pointer;
+  }
+
+  .score-disclaimer {
+    margin-top: 16px;
+  }
+
+  /* Detail dialog */
+
+  .serial-dialog {
+    width: min(540px,calc(100% - 32px));
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    border: 1px solid #dce3da;
+    border-radius: 18px;
+    background: #fdfefa;
+    color: #102e26;
+    box-shadow: 0 30px 100px rgba(0,0,0,.2);
+  }
+
+  .serial-dialog::backdrop {
+    background: rgba(10,30,23,.65);
+    backdrop-filter: blur(5px);
+  }
+
+  .dialog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .dialog-header h2 {
+    margin: 8px 0 0;
+    font-size: 1.6rem;
+  }
+
+  .dialog-close {
+    width: 36px;
+    height: 36px;
+    border: 1px solid #dce3da;
+    border-radius: 50%;
+    background: transparent;
+    color: #102e26;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+
+  .dialog-serial {
+    margin: 24px 0;
+    padding: 25px 16px;
+    border-radius: 12px;
+    background: #102e26;
+    color: #f7f5ef;
+    text-align: center;
+  }
+
+  .dialog-serial span {
+    display: block;
+    color: #d5bf8a;
+    font-size: .75rem;
+    margin-bottom: 12px;
+  }
+
+  .dialog-serial strong {
+    font-family: monospace;
+    font-size: clamp(1.1rem,5vw,1.8rem);
+    letter-spacing: .08em;
+    overflow-wrap: anywhere;
+  }
+
+  .dialog-digit-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    justify-content: center;
+  }
+
+  :global(.dialog-digit) {
+    display: grid;
+    place-items: center;
+    min-width: 27px;
+    height: 38px;
+    border: 1px solid #dce3da;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 1.1rem;
+    background: #e8eee7;
+    color: #21483c;
+  }
+
+  :global(.dialog-pattern-item) {
+    padding: 14px 0;
+    border-bottom: 1px solid #e0e5df;
+  }
+
+  :global(.dialog-pattern-item strong) {
+    font-size: .85rem;
+  }
+
+  :global(.dialog-pattern-item p) {
+    font-size: .75rem;
+    color: #68776e;
+    margin: 6px 0 0;
+    line-height: 1.6;
+  }
+
+  .dialog-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* Interactive pattern cards */
+
+  .bulk-pattern-grid {
+    display: grid;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 18px;
+  }
+
+  .bulk-pattern-card {
+    display: block;
+    min-width: 0;
+    text-align: left;
+    font: inherit;
+    color: #102e26;
+    padding: 22px;
+    border: 1px solid #dce3da;
+    border-radius: 14px;
+    background: #fff;
+    cursor: pointer;
+    transition: transform .25s,box-shadow .25s,border-color .25s;
+  }
+
+  .bulk-pattern-card:hover {
+    transform: translateY(-5px);
+    border-color: #b39459;
+    box-shadow: 0 15px 35px rgba(16,46,38,.08);
+  }
+
+  .pattern-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .pattern-index {
+    color: #927645;
+    font-size: .75rem;
+  }
+
+  .pattern-add {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid #dce3da;
+    border-radius: 50%;
+    color: #396554;
+  }
+
+  .pattern-digit-row {
+    display: flex;
+    gap: 4px;
+    margin: 20px 0;
+  }
+
+  .pattern-digit-row span {
+    display: grid;
+    place-items: center;
+    flex: 1;
+    min-width: 0;
+    height: 36px;
+    border-radius: 5px;
+    background: #edf1e9;
+    color: #21483c;
+    font-family: monospace;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .bulk-pattern-card h3 {
+    font-size: .95rem;
+    margin: 0 0 8px;
+  }
+
+  .bulk-pattern-card p {
+    font-size: .8rem;
+    line-height: 1.7;
+    color: #68776e;
+    margin-bottom: 18px;
+  }
+
+  .pattern-action {
+    font-size: .72rem;
+    color: #396554;
+    font-weight: 650;
+  }
+
+  .monospace {
+    font-family: monospace;
+    white-space: nowrap;
+  }
+
+  .currency-notice {
+    margin-top: 20px;
+  }
+
+  /* Methodology */
+
+  .scoring-panel {
+    padding: 28px;
+    align-self: start;
+  }
+
+  .scoring-panel > p {
+    font-size: .82rem;
+    line-height: 1.7;
+    color: #68776e;
+  }
+
+  .score-method-row {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 30px;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 0;
+    border-bottom: 1px solid #e0e5df;
+    font-size: .73rem;
+  }
+
+  .method-score-track {
+    height: 5px;
+    border-radius: 10px;
+    background: #e8ede5;
+    overflow: hidden;
+  }
+
+  .method-score-track span {
+    display: block;
+    height: 100%;
+    background: #396554;
+    border-radius: 10px;
+  }
+
+  .score-method-row strong {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scoring-panel .notice {
+    margin-top: 20px;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  select:focus-visible {
+    outline: 3px solid #927645;
+    outline-offset: 3px;
+  }
+
+  @media (max-width: 950px) {
+
+    .bulk-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 35px;
+    }
+
+    .dashboard-preview {
+      width: min(100%,600px);
+      margin: 0 auto;
+      transform: none;
+    }
+
+    .workspace-body {
+      grid-template-columns: 1fr;
+    }
+
+    .workspace-dashboard {
+      border-left: 0;
+      border-top: 1px solid #e0e5df;
+    }
+
+    .bulk-pattern-grid {
+      grid-template-columns: repeat(2,minmax(0,1fr));
+    }
+
+  }
+
+  @media (max-width: 600px) {
+
+    .bulk-hero {
+      padding: 24px 0 42px;
+    }
+
+    .bulk-hero-grid {
+      padding-top: 25px;
+    }
+
+    .dashboard-preview {
+      padding: 15px;
+    }
+
+    .preview-metrics > div {
+      padding: 12px 8px;
+    }
+
+    .preview-metrics strong {
+      font-size: 1.5rem;
+    }
+
+    .preview-row small {
+      display: none;
+    }
+
+    .preview-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .workspace-toolbar {
+      padding: 15px;
+    }
+
+    .privacy-indicator {
+      font-size: .6rem;
+    }
+
+    .workspace-input,
+    .workspace-dashboard {
+      padding: 16px;
+    }
+
+    .summary-tile {
+      padding: 14px;
+    }
+
+    .distribution-content {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .distribution-ring {
+      align-self: center;
+    }
+
+    .filter-controls {
+      grid-template-columns: 1fr;
+      padding: 15px;
+    }
+
+    .filter-tabs {
+      padding-inline: 15px;
+    }
+
+    .results-toolbar {
+      padding: 15px;
+    }
+
+    .export-actions {
+      width: 100%;
+    }
+
+    .export-actions .button {
+      flex: 1;
+    }
+
+    .pagination {
+      flex-wrap: wrap;
+      padding: 15px;
+    }
+
+    .pagination label {
+      display: none;
+    }
+
+    .bulk-pattern-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .serial-dialog {
+      padding: 20px;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .dashboard-preview,
+    .bulk-pattern-card {
+      transition: none;
+      transform: none;
+    }
+
+    .preview-chart span {
+      animation: none;
+    }
+
+    :global(.frequency-fill) {
+      transition: none;
+    }
+
+  }
+
+</style>
+
+<!-- =======================================================
+     CLIENT-SIDE BATCH ANALYSIS ENGINE
+     ======================================================= -->
+
+<script>
+  import { analyzeSerialPatterns } from "../lib/serial-patterns";
+  import { escapeCsvCell as csvCell } from "../lib/csv";
+
+  import "../animations.js";
+
+  import { animate } from "motion";
+
+  type Pattern = {
+    id: string;
+    name: string;
+    score: number;
+    description: string;
+  };
+
+  type ParsedSerial = {
+    normalized: string;
+    digits: string;
+    valid: boolean;
+    star: boolean;
+    reason: string;
+  };
+
+  type AnalysisRow = ParsedSerial & {
+    id: number;
+    original: string;
+    currency: string;
+    patterns: Pattern[];
+    score: number;
+    repeated: boolean;
+    occurrence: number;
+  };
+
+  const MAX_ENTRIES = 5000;
+
+  const MAX_FILE_SIZE = 1024 * 1024;
+
+  const PATTERNS: Record<string, Pattern> = {
+
+    solid: {
+      id: "solid",
+      name: "Solid",
+      score: 100,
+      description: "All digits are identical."
+    },
+
+    radar: {
+      id: "radar",
+      name: "Radar",
+      score: 75,
+      description: "Reads identically in both directions."
+    },
+
+    repeater: {
+      id: "repeater",
+      name: "Repeater",
+      score: 65,
+      description: "A complete digit block repeats."
+    },
+
+    "super-repeater": {
+      id: "super-repeater",
+      name: "Super Repeater",
+      score: 90,
+      description: "A two-digit block repeats throughout."
+    },
+
+    ascending: {
+      id: "ascending",
+      name: "Ascending Ladder",
+      score: 95,
+      description: "Digits increase consecutively without wrapping."
+    },
+
+    descending: {
+      id: "descending",
+      name: "Descending Ladder",
+      score: 95,
+      description: "Digits decrease consecutively without wrapping."
+    },
+
+    binary: {
+      id: "binary",
+      name: "Binary",
+      score: 60,
+      description: "Contains exactly the digits zero and one."
+    },
+
+    "two-digit": {
+      id: "two-digit",
+      name: "Two-Digit Serial",
+      score: 45,
+      description: "Contains exactly two distinct digits."
+    },
+
+    low: {
+      id: "low",
+      name: "Low Serial",
+      score: 85,
+      description: "Numeric serial is between 1 and 100."
+    },
+
+    high: {
+      id: "high",
+      name: "High Serial",
+      score: 80,
+      description: "Within the highest 100 possible sequences."
+    },
+
+    "seven-kind": {
+      id: "seven-kind",
+      name: "Seven of a Kind",
+      score: 70,
+      description: "Seven identical digits in an eight-digit sequence."
+    },
+
+    "six-kind": {
+      id: "six-kind",
+      name: "Six of a Kind",
+      score: 50,
+      description: "Six identical digits in an eight-digit sequence."
+    },
+
+    birthday: {
+      id: "birthday",
+      name: "Birthday",
+      score: 30,
+      description: "Represents a valid supported calendar date."
+    },
+
+    "consecutive-pairs": {
+      id: "consecutive-pairs",
+      name: "Consecutive Pairs",
+      score: 40,
+      description: "Each adjacent two-digit group is identical."
+    }
+
+  };
+
+  /* DOM utilities */
+
+  function get<T extends HTMLElement>(
+    id: string
+  ): T | null {
+
+    return document.getElementById(id) as T | null;
+
+  }
+
+  function text(id: string, value: string): void {
+
+    const target = get(id);
+
+    if (target) target.textContent = value;
+
+  }
+
+  function inputValue(id: string): string {
+
+    return get<
+      HTMLInputElement |
+      HTMLSelectElement |
+      HTMLTextAreaElement
+    >(id)?.value ?? "";
+
+  }
+
+  function checked(id: string): boolean {
+
+    return get<HTMLInputElement>(id)?.checked ?? false;
+
+  }
+
+  function feedback(
+    id: string,
+    message: string,
+    error = false
+  ): void {
+
+    const target = get(id);
+
+    if (!target) return;
+
+    target.textContent = message;
+
+    target.dataset.error = String(error);
+
+  }
+
+  function make<K extends keyof HTMLElementTagNameMap>(
+    tag: K,
+    className = "",
+    content = ""
+  ): HTMLElementTagNameMap[K] {
+
+    const node = document.createElement(tag);
+
+    if (className) node.className = className;
+
+    if (content) node.textContent = content;
+
+    return node;
+
+  }
+
+  const formatNumber = (number: number) =>
+    number.toLocaleString("en-US");
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+  /* Application state */
+
+  let rows: AnalysisRow[] = [];
+
+  let filteredRows: AnalysisRow[] = [];
+
+  let currentFilter = "all";
+
+  let currentPage = 1;
+
+  let pageSize = 25;
+
+  let duplicateCount = 0;
+
+  let duplicateRemoved = 0;
+
+  let hasAnalyzed = false;
+
+  let lastCurrency = "USD";
+
+  let analysisBusy = false;
+
+  const textarea =
+    get<HTMLTextAreaElement>("bulk-input");
+
+  /* Input parsing */
+
+  function splitEntries(input: string): string[] {
+
+    return input
+      .replace(/^\uFEFF/, "")
+      .split(/[\r\n,;\t]+/)
+      .map(value => value.trim())
+      .filter(Boolean);
+
+  }
+
+  function normalize(input: string): string {
+
+    return input
+      .normalize("NFKC")
+      .toUpperCase()
+      .replace(/\s+/g, "")
+      .replace(/[★☆✩✪✫✭✯✰∗]/g, "*");
+
+  }
+
+  function parseSerial(
+    original: string,
+    currency: string
+  ): ParsedSerial {
+
+    const normalized = normalize(original);
+
+    const result: ParsedSerial = {
+      normalized,
+      digits: "",
+      valid: false,
+      star: false,
+      reason: ""
+    };
+
+    let match: RegExpMatchArray | null = null;
+
+    switch (currency) {
+
+      case "USD":
+
+        match = normalized.match(
+          /^[A-Z]{1,2}(\d{8})([A-Z]|\*)$/
+        );
+
+        if (match) {
+
+          result.digits = match[1];
+
+          result.star = match[2] === "*";
+
+        }
+
+        break;
+
+      case "GBP":
+
+        match = normalized.match(
+          /^[A-Z]{1,2}(\d{6,8})$/
+        );
+
+        if (match) result.digits = match[1];
+
+        break;
+
+      case "EUR":
+
+        match = normalized.match(
+          /^(?:[A-Z](\d{11})|[A-Z]{2}(\d{10}))$/
+        );
+
+        if (match) {
+
+          result.digits = match[1] || match[2];
+
+        }
+
+        break;
+
+      case "CAD":
+
+        match = normalized.match(
+          /^[A-Z]{2,3}(\d{7})$/
+        );
+
+        if (match) result.digits = match[1];
+
+        break;
+
+      case "AUD":
+
+        match = normalized.match(
+          /^[A-Z]{2}\d{2}(\d{7})$/
+        );
+
+        if (match) result.digits = match[1];
+
+        break;
+
+      case "NZD":
+
+        match = normalized.match(
+          /^[A-Z]{2}\d{2}(\d{6})$/
+        );
+
+        if (match) result.digits = match[1];
+
+        break;
+
+      case "INR":
+
+        match = normalized.match(
+          /^[0-9][A-Z]{2}(\*?)(\d{6})$/
+        );
+
+        if (match) {
+
+          result.star = match[1] === "*";
+
+          result.digits = match[2];
+
+        }
+
+        break;
+
+      case "JPY":
+
+        match = normalized.match(
+          /^[A-Z]{1,2}(\d{6})[A-Z]{1,2}$/
+        );
+
+        if (match) result.digits = match[1];
+
+        break;
+
+      case "SGD":
+
+        match = normalized.match(
+          /^[0-9][A-Z]{2}(\d{6})$/
+        );
+
+        if (match) result.digits = match[1];
+
+        break;
+
+      case "NUMERIC":
+
+        match = normalized.match(/^(\d{6,12})$/);
+
+        if (match) result.digits = match[1];
+
+        break;
+
+    }
+
+    if (!match || !result.digits) {
+
+      result.reason =
+        "Format not recognized by the selected currency parser. Verify the series or use numeric-only mode.";
+
+      return result;
+
+    }
+
+    result.valid = true;
+
+    result.reason =
+      "Supported pattern-analysis format. Authenticity and official serial validity have not been established.";
+
+    return result;
+
+  }
+
+  function detectPatterns(
+    digits: string,
+    includeBirthday: boolean
+  ): Pattern[] {
+
+    if (!/^\d{6,12}$/.test(digits)) return [];
+
+    const found: Pattern[] = [];
+
+    const add = (id: string) => {
+
+      if (PATTERNS[id] && !found.some(pattern => pattern.id === id)) {
+        found.push(PATTERNS[id]);
+      }
+
+    };
+
+    for (const id of analyzeSerialPatterns(digits)) {
+      if (id !== "birthday" || includeBirthday) add(id);
+    }
+
+    const chars = digits.split("");
+    const unique = new Set(chars);
+
+    const counts: Record<string, number> = {};
+
+    chars.forEach(digit => {
+
+      counts[digit] = (counts[digit] ?? 0) + 1;
+
+    });
+
+    const highestFrequency = Math.max(
+      ...Object.values(counts)
+    );
+
+    if (
+      digits.length === 8 &&
+      highestFrequency === 7
+    ) {
+
+      add("seven-kind");
+
+    }
+
+    if (
+      digits.length === 8 &&
+      highestFrequency === 6
+    ) {
+
+      add("six-kind");
+
+    }
+
+    if (
+      digits.length % 2 === 0 &&
+      unique.size > 1 &&
+      chars.every(
+        (digit, index) =>
+          index % 2 === 0 ||
+          digit === chars[index - 1]
+      )
+    ) {
+
+      add("consecutive-pairs");
+
+    }
+
+    return found.sort((a, b) => b.score - a.score);
+
+  }
+
+  /* Batch analysis */
+
+  async function analyzeCollection(): Promise<void> {
+
+    if (analysisBusy) return;
+
+    const entries = splitEntries(
+      textarea?.value ?? ""
+    );
+
+    if (!entries.length) {
+
+      feedback(
+        "analysis-feedback",
+        "Enter or import at least one serial number.",
+        true
+      );
+
+      textarea?.focus();
+
+      return;
+
+    }
+
+    if (entries.length > MAX_ENTRIES) {
+
+      feedback(
+        "analysis-feedback",
+        "This batch exceeds 5,000 entries. Split your collection into smaller batches.",
+        true
+      );
+
+      return;
+
+    }
+
+    const button =
+      get<HTMLButtonElement>("analyze-button");
+
+    analysisBusy = true;
+
+    if (button) button.disabled = true;
+
+    feedback(
+      "analysis-feedback",
+      "Analyzing your collection..."
+    );
+
+    try {
+
+      await new Promise<void>(resolve =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => resolve())
+        )
+      );
+
+      const currency = inputValue("bulk-currency");
+
+      const removeDuplicates = checked(
+        "remove-duplicates"
+      );
+
+      const includeBirthday = checked(
+        "detect-birthdays"
+      );
+
+      const seen = new Map<string, number>();
+
+      const nextRows: AnalysisRow[] = [];
+
+      duplicateCount = 0;
+
+      duplicateRemoved = 0;
+
+      entries.forEach((original, index) => {
+
+        const parsed = parseSerial(
+          original,
+          currency
+        );
+
+        const key = parsed.normalized;
+
+        const occurrence =
+          (seen.get(key) ?? 0) + 1;
+
+        seen.set(key, occurrence);
+
+        if (occurrence > 1) {
+
+          duplicateCount++;
+
+          if (removeDuplicates) {
+
+            duplicateRemoved++;
+
+            return;
+
+          }
+
+        }
+
+        const detected = parsed.valid
+          ? detectPatterns(
+              parsed.digits,
+              includeBirthday
+            )
+          : [];
+
+        const score = detected.length
+          ? Math.max(...detected.map(p => p.score))
+          : 0;
+
+        nextRows.push({
+
+          ...parsed,
+
+          id: index + 1,
+
+          original,
+
+          currency,
+
+          patterns: detected,
+
+          score,
+
+          repeated: false,
+
+          occurrence
+
+        });
+
+      });
+
+      nextRows.forEach(row => {
+
+        row.repeated =
+          (seen.get(row.normalized) ?? 0) > 1;
+
+      });
+
+      rows = nextRows;
+
+      lastCurrency = currency;
+
+      hasAnalyzed = true;
+
+      currentPage = 1;
+
+      currentFilter = "all";
+
+      const sort =
+        get<HTMLSelectElement>("result-sort");
+
+      if (sort) {
+
+        sort.value = checked("sort-by-interest")
+          ? "interest"
+          : "original";
+
+      }
+
+      const search =
+        get<HTMLInputElement>("result-search");
+
+      if (search) search.value = "";
+
+      const patternFilter =
+        get<HTMLSelectElement>("pattern-filter");
+
+      if (patternFilter) patternFilter.value = "all";
+
+      updateDashboard();
+
+      updateFilters();
+
+      applyFilters();
+
+      feedback(
+        "analysis-feedback",
+        `Analysis complete: ${formatNumber(rows.length)} entries processed.` +
+        (
+          duplicateRemoved
+            ? ` ${formatNumber(duplicateRemoved)} repeated entries removed.`
+            : ""
+        )
+      );
+
+    } catch {
+
+      feedback(
+        "analysis-feedback",
+        "Analysis could not be completed. Try a smaller batch.",
+        true
+      );
+
+    } finally {
+
+      analysisBusy = false;
+
+      if (button) button.disabled = false;
+
+    }
+
+  }
+
+  /* Animated metrics */
+
+  const metricAnimations = new Map<
+    string,
+    ReturnType<typeof animate>
+  >();
+
+  function updateMetric(
+    id: string,
+    target: number
+  ): void {
+
+    const node = get(id);
+
+    if (!node) return;
+
+    metricAnimations.get(id)?.stop();
+
+    const previous = Number(
+      node.textContent?.replace(/,/g, "") ?? 0
+    ) || 0;
+
+    if (reducedMotion.matches) {
+
+      node.textContent = formatNumber(target);
+
+      return;
+
+    }
+
+    const animation = animate(
+      previous,
+      target,
+      {
+        duration: .4,
+
+        onUpdate: latest => {
+
+          node.textContent = formatNumber(
+            Math.round(latest)
+          );
+
+        }
+      }
+    );
+
+    metricAnimations.set(id, animation);
+
+  }
+
+  function updateDashboard(): void {
+
+    const total = rows.length;
+
+    const interesting = rows.filter(
+      row => row.valid && row.patterns.length > 0
+    ).length;
+
+    const ordinary = rows.filter(
+      row => row.valid && row.patterns.length === 0
+    ).length;
+
+    const invalid = rows.filter(
+      row => !row.valid
+    ).length;
+
+    const stars = rows.filter(
+      row => row.valid && row.star
+    ).length;
+
+    updateMetric("stat-total", total);
+
+    updateMetric("stat-interesting", interesting);
+
+    updateMetric("stat-stars", stars);
+
+    updateMetric("stat-duplicates", duplicateCount);
+
+    text("legend-matched", formatNumber(interesting));
+
+    text("legend-ordinary", formatNumber(ordinary));
+
+    text("legend-invalid", formatNumber(invalid));
+
+    const percentage = total
+      ? interesting / total * 100
+      : 0;
+
+    const ordinaryEnd = total
+      ? (interesting + ordinary) / total * 100
+      : 0;
+
+    text(
+      "pattern-percentage",
+      `${Math.round(percentage)}%`
+    );
+
+    const ring = get("distribution-ring");
+
+    if (ring) {
+
+      ring.style.setProperty(
+        "--matched",
+        `${percentage}%`
+      );
+
+      ring.style.setProperty(
+        "--ordinary",
+        `${ordinaryEnd}%`
+      );
+
+      ring.setAttribute(
+        "aria-label",
+        `${interesting} pattern matches, ${ordinary} ordinary entries and ${invalid} unrecognized entries`
+      );
+
+    }
+
+    renderFrequency();
+
+  }
+
+  function renderFrequency(): void {
+
+    const target = get("frequency-list");
+
+    if (!target) return;
+
+    target.replaceChildren();
+
+    const counts = new Map<string, number>();
+
+    rows.forEach(row => {
+
+      row.patterns.forEach(pattern => {
+
+        counts.set(
+          pattern.id,
+          (counts.get(pattern.id) ?? 0) + 1
+        );
+
+      });
+
+    });
+
+    const sorted = [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 7);
+
+    if (!sorted.length) {
+
+      target.append(
+        make(
+          "div",
+          "frequency-empty",
+          hasAnalyzed
+            ? "No supported patterns were detected in this batch."
+            : "Analyze your collection to reveal its pattern distribution."
+        )
+      );
+
+      return;
+
+    }
+
+    const maximum = sorted[0][1];
+
+    sorted.forEach(([id, count]) => {
+
+      const row = make("div", "frequency-row");
+
+      const label = make(
+        "div",
+        "frequency-row-label"
+      );
+
+      label.append(
+
+        make("span", "", PATTERNS[id].name),
+
+        make("strong", "", formatNumber(count))
+
+      );
+
+      const track = make(
+        "div",
+        "frequency-track"
+      );
+
+      const fill = make(
+        "span",
+        "frequency-fill"
+      );
+
+      fill.style.width =
+        `${count / maximum * 100}%`;
+
+      track.append(fill);
+
+      row.append(label, track);
+
+      target.append(row);
+
+    });
+
+  }
+
+  /* Filtering and sorting */
+
+  function matchesCategory(
+    row: AnalysisRow,
+    category: string
+  ): boolean {
+
+    switch (category) {
+
+      case "interesting":
+        return row.valid && row.patterns.length > 0;
+
+      case "stars":
+        return row.valid && row.star;
+
+      case "duplicates":
+        return row.repeated;
+
+      case "ordinary":
+        return row.valid && row.patterns.length === 0;
+
+      case "invalid":
+        return !row.valid;
+
+      default:
+        return true;
+
+    }
+
+  }
+
+  function updateFilters(): void {
+
+    document.querySelectorAll<HTMLElement>(
+      "[data-filter-count]"
+    ).forEach(node => {
+
+      const category =
+        node.dataset.filterCount ?? "all";
+
+      const count = rows.filter(
+        row => matchesCategory(row, category)
+      ).length;
+
+      node.textContent = formatNumber(count);
+
+    });
+
+    document.querySelectorAll<HTMLButtonElement>(
+      ".filter-tab"
+    ).forEach(button => {
+
+      button.setAttribute(
+        "aria-pressed",
+        String(button.dataset.filter === currentFilter)
+      );
+
+    });
+
+  }
+
+  function applyFilters(): void {
+
+    const search = normalize(
+      inputValue("result-search")
+    );
+
+    const pattern = inputValue("pattern-filter");
+
+    const sort = inputValue("result-sort");
+
+    filteredRows = rows.filter(row => {
+
+      if (!matchesCategory(row, currentFilter)) {
+
+        return false;
+
+      }
+
+      if (
+        search &&
+        !row.normalized.includes(search) &&
+        !row.digits.includes(search)
+      ) {
+
+        return false;
+
+      }
+
+      if (
+        pattern &&
+        pattern !== "all" &&
+        !row.patterns.some(item => item.id === pattern)
+      ) {
+
+        return false;
+
+      }
+
+      return true;
+
+    });
+
+    filteredRows.sort((a, b) => {
+
+      switch (sort) {
+
+        case "serial-asc":
+          return a.normalized.localeCompare(b.normalized);
+
+        case "serial-desc":
+          return b.normalized.localeCompare(a.normalized);
+
+        case "patterns":
+          return b.patterns.length - a.patterns.length ||
+            a.id - b.id;
+
+        case "original":
+          return a.id - b.id;
+
+        default:
+          return b.score - a.score || a.id - b.id;
+
+      }
+
+    });
+
+    currentPage = Math.min(
+      currentPage,
+      Math.max(
+        1,
+        Math.ceil(filteredRows.length / pageSize)
+      )
+    );
+
+    renderResults();
+
+  }
+
+  /* Results table */
+
+  function renderResults(): void {
+
+    const tbody = get("results-body");
+
+    if (!tbody) return;
+
+    tbody.replaceChildren();
+
+    const start = (currentPage - 1) * pageSize;
+
+    const pageRows = filteredRows.slice(
+      start,
+      start + pageSize
+    );
+
+    const fragment = document.createDocumentFragment();
+
+    pageRows.forEach(row => {
+
+      const tr = make("tr");
+
+      const number = make(
+        "td",
+        "result-number",
+        String(row.id)
+      );
+
+      const serial = make("td");
+
+      serial.append(
+
+        make(
+          "strong",
+          "table-serial",
+          row.normalized.replace(/\*/g, "★")
+        )
+
+      );
+
+      if (row.digits) {
+
+        serial.append(
+          make("small", "table-digits", row.digits)
+        );
+
+      }
+
+      const patternCell = make("td");
+
+      const chips = make("div", "pattern-chip-list");
+
+      row.patterns.forEach(pattern => {
+
+        chips.append(
+
+          make(
+            "span",
+            pattern.score >= 85
+              ? "pattern-chip gold"
+              : "pattern-chip",
+            pattern.name
+          )
+
+        );
+
+      });
+
+      if (row.star) {
+
+        chips.append(
+          make("span", "pattern-chip gold", "Star note")
+        );
+
+      }
+
+      if (row.repeated) {
+
+        chips.append(
+          make("span", "pattern-chip neutral", "Repeated")
+        );
+
+      }
+
+      if (!chips.children.length) {
+
+        chips.append(
+
+          make(
+            "span",
+            "pattern-chip neutral",
+            row.valid ? "None" : "Not analyzed"
+          )
+
+        );
+
+      }
+
+      patternCell.append(chips);
+
+      const scoreCell = make("td");
+
+      const score = make("div", "table-score");
+
+      const track = make("div", "table-score-track");
+
+      const fill = make("span");
+
+      fill.style.width = `${row.score}%`;
+
+      track.append(fill);
+
+      score.append(
+        track,
+        make("strong", "", row.valid ? String(row.score) : "—")
+      );
+
+      scoreCell.append(score);
+
+      const status = make("td");
+
+      status.append(
+
+        make(
+          "span",
+          !row.valid
+            ? "status-text invalid"
+            : row.patterns.length
+              ? "status-text matched"
+              : "status-text",
+          !row.valid
+            ? "Review format"
+            : row.patterns.length
+              ? "Pattern detected"
+              : "No pattern"
+        )
+
+      );
+
+      const action = make("td");
+
+      const explore = make(
+        "button",
+        "row-explore",
+        "↗"
+      );
+
+      explore.type = "button";
+
+      explore.setAttribute(
+        "aria-label",
+        `Explore serial ${row.normalized}`
+      );
+
+      explore.addEventListener(
+        "click",
+        () => openSerialDetails(row)
+      );
+
+      action.append(explore);
+
+      tr.append(
+        number,
+        serial,
+        patternCell,
+        scoreCell,
+        status,
+        action
+      );
+
+      fragment.append(tr);
+
+    });
+
+    tbody.append(fragment);
+
+    const empty = get("results-empty");
+
+    if (empty) {
+
+      empty.hidden = filteredRows.length > 0;
+
+    }
+
+    if (!filteredRows.length && hasAnalyzed) {
+
+      text("empty-title", "No matching entries.");
+
+      text(
+        "empty-description",
+        "Try a different search or adjust your result filters."
+      );
+
+    } else {
+
+      text(
+        "empty-title",
+        "Your collection awaits."
+      );
+
+      text(
+        "empty-description",
+        "Analyze serial numbers to populate your interactive results table."
+      );
+
+    }
+
+    text(
+      "results-count",
+      hasAnalyzed
+        ? `${formatNumber(filteredRows.length)} of ${formatNumber(rows.length)} entries`
+        : "No entries analyzed yet"
+    );
+
+    const end = Math.min(
+      start + pageSize,
+      filteredRows.length
+    );
+
+    text(
+      "pagination-info",
+      filteredRows.length
+        ? `${start + 1}–${end} of ${formatNumber(filteredRows.length)}`
+        : "0 results"
+    );
+
+    const previous =
+      get<HTMLButtonElement>("previous-page");
+
+    const next =
+      get<HTMLButtonElement>("next-page");
+
+    const exportAll =
+      get<HTMLButtonElement>("export-all");
+
+    const exportFiltered =
+      get<HTMLButtonElement>("export-filtered");
+
+    if (previous) {
+
+      previous.disabled = currentPage <= 1;
+
+    }
+
+    if (next) {
+
+      next.disabled =
+        currentPage * pageSize >= filteredRows.length;
+
+    }
+
+    if (exportAll) {
+
+      exportAll.disabled = rows.length === 0;
+
+    }
+
+    if (exportFiltered) {
+
+      exportFiltered.disabled =
+        filteredRows.length === 0;
+
+    }
+
+  }
+
+  /* Individual serial inspection */
+
+  function openSerialDetails(
+    row: AnalysisRow
+  ): void {
+
+    const dialog =
+      get<HTMLDialogElement>("serial-dialog");
+
+    if (!dialog) return;
+
+    text("dialog-currency", row.currency);
+
+    text(
+      "dialog-serial",
+      row.normalized.replace(/\*/g, "★")
+    );
+
+    const digits = get("dialog-digits");
+
+    if (digits) {
+
+      digits.replaceChildren();
+
+      row.digits.split("").forEach(digit => {
+
+        digits.append(
+          make("span", "dialog-digit", digit)
+        );
+
+      });
+
+    }
+
+    const patternList = get("dialog-patterns");
+
+    if (patternList) {
+
+      patternList.replaceChildren();
+
+      row.patterns.forEach(pattern => {
+
+        const item = make(
+          "div",
+          "dialog-pattern-item"
+        );
+
+        item.append(
+
+          make("strong", "", pattern.name),
+
+          make("p", "", pattern.description)
+
+        );
+
+        patternList.append(item);
+
+      });
+
+      if (!row.patterns.length) {
+
+        patternList.append(
+
+          make(
+            "p",
+            "form-hint",
+            row.valid
+              ? "No supported fancy patterns were detected."
+              : "This serial format requires manual review."
+          )
+
+        );
+
+      }
+
+    }
+
+    text("dialog-note", row.reason);
+
+    const fancy =
+      get<HTMLAnchorElement>("dialog-fancy-link");
+
+    if (fancy) {
+
+      fancy.hidden = !row.valid;
+
+      fancy.href =
+        `/fancy-serial-number-checker/?serial=${encodeURIComponent(row.digits)}`;
+
+    }
+
+    const star =
+      get<HTMLAnchorElement>("dialog-star-link");
+
+    if (star) {
+
+      star.hidden = !row.star;
+
+      star.href =
+        `/star-note-lookup/?currency=${encodeURIComponent(row.currency)}&serial=${encodeURIComponent(row.normalized)}`;
+
+    }
+
+    const duplicate =
+      get<HTMLAnchorElement>("dialog-duplicate-link");
+
+    if (duplicate) {
+
+      duplicate.hidden = !(
+        row.currency === "USD" &&
+        /^B\d{8}\*$/.test(row.normalized)
+      );
+
+      duplicate.href =
+        `/duplicate-star-note-checker/?serial=${encodeURIComponent(row.normalized)}`;
+
+    }
+
+    dialog.showModal();
+
+  }
+
+  get("close-dialog")?.addEventListener(
+    "click",
+    () => get<HTMLDialogElement>("serial-dialog")?.close()
+  );
+
+  /* CSV parser */
+
+  function parseCSV(
+    input: string,
+    delimiter: string
+  ): string[][] {
+
+    const output: string[][] = [];
+
+    let row: string[] = [];
+
+    let field = "";
+
+    let quoted = false;
+
+    const source = input.replace(/^\uFEFF/, "");
+
+    for (let index = 0; index < source.length; index++) {
+
+      const char = source[index];
+
+      if (char === '"') {
+
+        if (quoted && source[index + 1] === '"') {
+
+          field += '"';
+
+          index++;
+
+        } else {
+
+          quoted = !quoted;
+
+        }
+
+      } else if (char === delimiter && !quoted) {
+
+        row.push(field);
+
+        field = "";
+
+      } else if (
+        (char === "\n" || char === "\r") &&
+        !quoted
+      ) {
+
+        if (
+          char === "\r" &&
+          source[index + 1] === "\n"
+        ) {
+
+          index++;
+
+        }
+
+        row.push(field);
+
+        if (row.some(value => value.trim())) {
+
+          output.push(row);
+
+        }
+
+        row = [];
+
+        field = "";
+
+      } else {
+
+        field += char;
+
+      }
+
+    }
+
+    if (quoted) {
+
+      throw new Error(
+        "The CSV contains an incomplete quoted field."
+      );
+
+    }
+
+    row.push(field);
+
+    if (row.some(value => value.trim())) {
+
+      output.push(row);
+
+    }
+
+    return output;
+
+  }
+
+  function extractCSVSerials(
+    input: string
+  ): string[] {
+
+    const firstLine =
+      input.replace(/^\uFEFF/, "").split(/\r?\n/)[0];
+
+    const delimiters = [",", ";", "\t"];
+
+    const delimiter = delimiters.sort(
+      (a, b) =>
+        firstLine.split(b).length -
+        firstLine.split(a).length
+    )[0];
+
+    const records = parseCSV(input, delimiter);
+
+    if (!records.length) return [];
+
+    const headers = records[0].map(header =>
+
+      header
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_-]+/g, "")
+
+    );
+
+    const accepted = [
+
+      "serial",
+
+      "serialnumber",
+
+      "banknoteserial",
+
+      "banknoteserialnumber",
+
+      "noteserial"
+
+    ];
+
+    const serialColumn = headers.findIndex(
+      header => accepted.includes(header)
+    );
+
+    if (serialColumn >= 0) {
+
+      return records
+        .slice(1)
+        .map(record => record[serialColumn]?.trim() ?? "")
+        .filter(Boolean);
+
+    }
+
+    if (records.every(record => record.length === 1)) {
+
+      return records
+        .map(record => record[0].trim())
+        .filter(Boolean);
+
+    }
+
+    throw new Error(
+      "For multi-column CSV files, include a column named Serial or Serial Number."
+    );
+
+  }
+
+  /* File importing */
+
+  async function importFile(
+    file: File
+  ): Promise<void> {
+
+    if (!/\.(csv|txt)$/i.test(file.name)) {
+
+      feedback(
+        "import-feedback",
+        "Please select a CSV or TXT file.",
+        true
+      );
+
+      return;
+
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+
+      feedback(
+        "import-feedback",
+        "The selected file exceeds the 1 MB limit.",
+        true
+      );
+
+      return;
+
+    }
+
+    try {
+
+      const content = await file.text();
+
+      const imported = /\.csv$/i.test(file.name)
+        ? extractCSVSerials(content)
+        : splitEntries(content);
+
+      if (!imported.length) {
+
+        throw new Error(
+          "No serial entries were found."
+        );
+
+      }
+
+      if (imported.length > MAX_ENTRIES) {
+
+        throw new Error(
+          "The file contains more than 5,000 entries."
+        );
+
+      }
+
+      const combined = imported.join("\n");
+
+      if (combined.length > 250000) {
+
+        throw new Error(
+          "The imported text exceeds the workspace character limit."
+        );
+
+      }
+
+      if (textarea) textarea.value = combined;
+
+      updateEntryCount();
+
+      feedback(
+        "import-feedback",
+        `Imported ${formatNumber(imported.length)} entries from ${file.name}. Select Analyze Collection to continue.`
+      );
+
+    } catch (error) {
+
+      feedback(
+        "import-feedback",
+        error instanceof Error
+          ? error.message
+          : "The selected file could not be imported.",
+        true
+      );
+
+    }
+
+  }
+
+  const fileInput =
+    get<HTMLInputElement>("file-input");
+
+  fileInput?.addEventListener(
+    "change",
+    () => {
+
+      const file = fileInput.files?.[0];
+
+      if (file) void importFile(file);
+
+      fileInput.value = "";
+
+    }
+  );
+
+  const dropzone = get("file-dropzone");
+
+  dropzone?.addEventListener(
+    "dragover",
+    event => {
+
+      event.preventDefault();
+
+      dropzone.classList.add("is-dragging");
+
+    }
+  );
+
+  dropzone?.addEventListener(
+    "dragleave",
+    () => dropzone.classList.remove("is-dragging")
+  );
+
+  dropzone?.addEventListener(
+    "drop",
+    event => {
+
+      event.preventDefault();
+
+      dropzone.classList.remove("is-dragging");
+
+      const file = event.dataTransfer?.files[0];
+
+      if (file) void importFile(file);
+
+    }
+  );
+
+  function exportCSV(
+    source: AnalysisRow[],
+    filtered: boolean
+  ): void {
+
+    if (!source.length) return;
+
+    const headers = [
+
+      "Entry",
+
+      "Currency",
+
+      "Serial Number",
+
+      "Numeric Serial",
+
+      "Detected Patterns",
+
+      "Interest Score",
+
+      "Star Note",
+
+      "Repeated Identifier",
+
+      "Format Recognized",
+
+      "Analysis Notes"
+
+    ];
+
+    const lines = [
+
+      headers.map(csvCell).join(","),
+
+      ...source.map(row => [
+
+        row.id,
+
+        row.currency,
+
+        row.normalized,
+
+        row.digits,
+
+        row.patterns.map(pattern => pattern.name).join("; "),
+
+        row.valid ? row.score : "",
+
+        row.star ? "Yes" : "No",
+
+        row.repeated ? "Yes" : "No",
+
+        row.valid ? "Yes" : "No",
+
+        row.reason
+
+      ].map(csvCell).join(","))
+
+    ];
+
+    const blob = new Blob(
+
+      ["\uFEFF" + lines.join("\r\n")],
+
+      { type: "text/csv;charset=utf-8;" }
+
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = url;
+
+    link.download =
+      `notefolio-${lastCurrency.toLowerCase()}-${filtered ? "filtered" : "collection"}-${new Date().toISOString().slice(0,10)}.csv`;
+
+    document.body.append(link);
+
+    link.click();
+
+    link.remove();
+
+    window.setTimeout(
+      () => URL.revokeObjectURL(url),
+      1000
+    );
+
+  }
+
+  get("export-all")?.addEventListener(
+    "click",
+    () => exportCSV(rows, false)
+  );
+
+  get("export-filtered")?.addEventListener(
+    "click",
+    () => exportCSV(filteredRows, true)
+  );
+
+  /* Sample collection */
+
+  const sampleDigits = [
+
+    "12344321",
+
+    "77777777",
+
+    "12345678",
+
+    "87654321",
+
+    "12341234",
+
+    "12121212",
+
+    "00000007",
+
+    "10011001",
+
+    "77733773",
+
+    "99999995",
+
+    "77777772",
+
+    "77772773",
+
+    "01012000",
+
+    "11223344",
+
+    "57392618",
+
+    "84629173",
+
+    "12344321"
+
+  ];
+
+  function currencyExample(
+    digits: string,
+    currency: string,
+    index = 0
+  ): string {
+
+    switch (currency) {
+
+      case "USD":
+
+        return `B${digits.padStart(8, "0").slice(-8)}${index % 4 === 0 ? "*" : "A"}`;
+
+      case "GBP":
+
+        return `AA${digits.padStart(8, "0").slice(-8)}`;
+
+      case "EUR":
+
+        return `U${digits.padStart(11, "0").slice(-11)}`;
+
+      case "CAD":
+
+        return `ABC${digits.padStart(7, "0").slice(-7)}`;
+
+      case "AUD":
+
+        return `AA23${digits.padStart(7, "0").slice(-7)}`;
+
+      case "NZD":
+
+        return `AA18${digits.padStart(6, "0").slice(-6)}`;
+
+      case "INR":
+
+        return `1AB${index % 4 === 0 ? "*" : ""}${digits.padStart(6, "0").slice(-6)}`;
+
+      case "JPY":
+
+        return `AB${digits.padStart(6, "0").slice(-6)}CD`;
+
+      case "SGD":
+
+        return `1AB${digits.padStart(6, "0").slice(-6)}`;
+
+      default:
+
+        return digits;
+
+    }
+
+  }
+
+  function updateEntryCount(): void {
+
+    const count = splitEntries(
+      textarea?.value ?? ""
+    ).length;
+
+    text(
+      "entry-counter",
+      `${formatNumber(count)} ${count === 1 ? "entry" : "entries"}`
+    );
+
+  }
+
+  textarea?.addEventListener(
+    "input",
+    updateEntryCount
+  );
+
+  get("load-sample")?.addEventListener(
+    "click",
+    () => {
+
+      const currency = inputValue("bulk-currency");
+
+      if (textarea) {
+
+        textarea.value = sampleDigits
+          .map((digits, index) =>
+            currencyExample(digits, currency, index)
+          )
+          .join("\n");
+
+      }
+
+      updateEntryCount();
+
+      feedback(
+        "import-feedback",
+        "Illustrative example collection loaded."
+      );
+
+    }
+  );
+
+  get("clear-input")?.addEventListener(
+    "click",
+    () => {
+
+      if (textarea) textarea.value = "";
+
+      updateEntryCount();
+
+      feedback("import-feedback", "");
+
+      feedback(
+        "analysis-feedback",
+        "Input cleared. Previous analysis remains available until the next batch."
+      );
+
+      textarea?.focus();
+
+    }
+  );
+
+  get("paste-clipboard")?.addEventListener(
+    "click",
+    async () => {
+
+      try {
+
+        const content =
+          await navigator.clipboard.readText();
+
+        if (content.length > 250000) {
+
+          throw new Error(
+            "Clipboard content exceeds the character limit."
+          );
+
+        }
+
+        if (textarea) textarea.value = content;
+
+        updateEntryCount();
+
+        feedback(
+          "import-feedback",
+          "Clipboard content pasted."
+        );
+
+      } catch (error) {
+
+        feedback(
+          "import-feedback",
+          error instanceof Error &&
+          error.message.includes("character limit")
+            ? error.message
+            : "Clipboard access is unavailable. Paste directly into the text area.",
+          true
+        );
+
+      }
+
+    }
+  );
+
+  /* Interactive pattern examples */
+
+  document.querySelectorAll<HTMLButtonElement>(
+    "[data-pattern-example]"
+  ).forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      const digits =
+        button.dataset.patternExample ?? "";
+
+      if (!textarea || !digits) return;
+
+      const currency = get<HTMLSelectElement>(
+        "bulk-currency"
+      );
+
+      const existing = splitEntries(textarea.value);
+
+      /*
+        Numeric mode preserves the exact eight-digit
+        demonstration pattern across all currencies.
+      */
+
+      if (
+        existing.length > 0 &&
+        currency?.value !== "NUMERIC"
+      ) {
+
+        text(
+          "pattern-feedback",
+          "Clear the existing currency batch or switch to numeric-only mode before adding an exact pattern example."
+        );
+
+        return;
+
+      }
+
+      if (existing.length >= MAX_ENTRIES) {
+
+        text(
+          "pattern-feedback",
+          "The workspace has reached its 5,000-entry limit."
+        );
+
+        return;
+
+      }
+
+      if (currency) currency.value = "NUMERIC";
+
+      textarea.value = [
+
+        ...existing,
+
+        digits
+
+      ].join("\n");
+
+      updateEntryCount();
+
+      text(
+        "pattern-feedback",
+        `${digits} added to the numeric-only workspace.`
+      );
+
+      get("workspace")?.scrollIntoView({
+
+        behavior: reducedMotion.matches
+          ? "auto"
+          : "smooth",
+
+        block: "start"
+
+      });
+
+      textarea.focus({ preventScroll: true });
+
+    });
+
+  });
+
+  /* Form and filter events */
+
+  get<HTMLFormElement>("bulk-form")
+    ?.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      void analyzeCollection();
+
+    });
+
+  document.querySelectorAll<HTMLButtonElement>(
+    ".filter-tab"
+  ).forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      currentFilter = button.dataset.filter ?? "all";
+
+      currentPage = 1;
+
+      updateFilters();
+
+      applyFilters();
+
+    });
+
+  });
+
+  get("result-search")?.addEventListener(
+    "input",
+    () => {
+
+      currentPage = 1;
+
+      applyFilters();
+
+    }
+  );
+
+  ["pattern-filter", "result-sort"].forEach(id => {
+
+    get(id)?.addEventListener(
+      "change",
+      () => {
+
+        currentPage = 1;
+
+        applyFilters();
+
+      }
+    );
+
+  });
+
+  get("page-size")?.addEventListener(
+    "change",
+    () => {
+
+      pageSize = Number(inputValue("page-size")) || 25;
+
+      currentPage = 1;
+
+      renderResults();
+
+    }
+  );
+
+  get("previous-page")?.addEventListener(
+    "click",
+    () => {
+
+      if (currentPage > 1) {
+
+        currentPage--;
+
+        renderResults();
+
+      }
+
+    }
+  );
+
+  get("next-page")?.addEventListener(
+    "click",
+    () => {
+
+      if (currentPage * pageSize < filteredRows.length) {
+
+        currentPage++;
+
+        renderResults();
+
+      }
+
+    }
+  );
+
+  /* Initial workspace state */
+
+  updateEntryCount();
+
+  updateFilters();
+
+  renderResults();
+
+</script>

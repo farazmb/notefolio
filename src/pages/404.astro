@@ -1,0 +1,47 @@
+---
+import Layout from "../layouts/Layout.astro";
+const title = "Page not found";
+const description = "The NoteFolio page you requested could not be found.";
+---
+
+<Layout title={title} description={description} noindex>
+  <main id="main-content" class="not-found">
+    <div class="container">
+      <p class="not-found-code">404</p>
+      <h1>This page is not in the collection.</h1>
+      <p>The address may have changed, or the page may no longer be available.</p>
+      <div class="not-found-actions">
+        <a class="button button-primary" href="/">Return to NoteFolio</a>
+        <a class="button button-secondary" href="/#tools">Browse all tools</a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .not-found {
+    display: grid;
+    min-height: 65vh;
+    align-items: center;
+    padding: 48px 0;
+  }
+
+  .not-found-code {
+    margin: 0;
+    color: var(--accent);
+    font-family: var(--font-display);
+    font-size: clamp(60px, 14vw, 120px);
+    line-height: 1;
+  }
+
+  .not-found h1 {
+    max-width: 16ch;
+  }
+
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+</style>

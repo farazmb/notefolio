@@ -1,0 +1,61 @@
+---
+interface BreadcrumbItem {
+  name: string;
+  href?: string;
+}
+
+const { items, showNavigation = true } = Astro.props as {
+  items: BreadcrumbItem[];
+  showNavigation?: boolean;
+};
+const breadcrumbs = items.map((item, index) => ({
+  ...item,
+  href: item.href ?? (index === items.length - 1 ? Astro.url.pathname : undefined),
+}));
+const schema = Astro.site
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbs.map((item, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: item.name,
+        item: new URL(item.href ?? Astro.url.pathname, Astro.site).href,
+      })),
+    }
+  : undefined;
+---
+
+{showNavigation && (
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {breadcrumbs.map((item, index) => (
+        <li>
+          {index < breadcrumbs.length - 1 && item.href ? (
+            <a href={item.href}>{item.name}</a>
+          ) : (
+            <span aria-current="page">{item.name}</span>
+          )}
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+{schema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
+
+<style>
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .breadcrumbs li + li::before {
+    content: "/";
+    margin-right: 8px;
+    color: var(--text-muted);
+  }
+</style>

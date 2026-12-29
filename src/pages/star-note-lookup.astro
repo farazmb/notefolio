@@ -1,0 +1,2317 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+/* =========================================================
+   NOTEFOLIO — STAR NOTE LOOKUP
+   USD AND INR
+   ========================================================= */
+
+const title = "Star Note Lookup: US Dollar & Indian Rupee";
+
+const description =
+  "Check US star-note formats and available production records, or identify the Indian Rupee replacement-star format.";
+
+const canonical = Astro.site
+  ? new URL("/star-note-lookup/", Astro.site).href
+  : undefined;
+
+
+/* =========================================================
+   1. DATA SOURCES
+   ========================================================= */
+
+const BEP_REPORTS =
+  "https://www.bep.gov/currency/production-figures/monthly-production-reports";
+
+const BEP_SERIALS =
+  "https://www.bep.gov/currency/serial-numbers";
+
+const RBI_STAR_NOTES =
+  "https://www.rbi.org.in/Scripts/rbi_clarification.aspx";
+
+const RBI_CURRENCY_FAQ =
+  "https://rbi.org.in/CommonPerson/english/Scripts/FAQs.aspx?Id=3158";
+
+function bepDocument(filename: string) {
+  return "https://www.bep.gov/system/files/documents/" +
+    encodeURIComponent(filename);
+}
+
+function olderDocument(filename: string) {
+  return "https://www.bep.gov/system/files/2022-02/" +
+    encodeURIComponent(filename);
+}
+
+function newerDocument(filename: string) {
+  return "https://www.bep.gov/sites/default/files/100/" +
+    encodeURIComponent(filename);
+}
+
+
+/* =========================================================
+   2. FEDERAL RESERVE DISTRICTS
+   ========================================================= */
+
+const districts = {
+  A: "Boston",
+  B: "New York",
+  C: "Philadelphia",
+  D: "Cleveland",
+  E: "Richmond",
+  F: "Atlanta",
+  G: "Chicago",
+  H: "St. Louis",
+  I: "Minneapolis",
+  J: "Kansas City",
+  K: "Dallas",
+  L: "San Francisco"
+};
+
+const seriesCodes = {
+  A: "1996",
+  B: "1999",
+  C: "2001",
+  D: "2003",
+  E: "2004",
+  F: "2003A",
+  G: "2004A",
+  H: "2006",
+  I: "2006",
+  J: "2009",
+  K: "2006A",
+  L: "2009A",
+  M: "2013",
+  N: "2017",
+  P: "2017A",
+  Q: "2021",
+  R: "2025"
+};
+
+
+/* =========================================================
+   3. VERIFIED BEP PRODUCTION RECORDS
+
+   Record format:
+
+   denomination | report series | printed prefix |
+   start serial | end serial | published quantity |
+   facility | quantity unit
+
+   DC = Washington DC
+   FW = Western Currency Facility
+
+   Quantity unit is marked unverified where the original
+   PDF text does not establish its column unambiguously.
+
+   These are published report rows, not a complete
+   historical print-run database.
+   ========================================================= */
+
+type ReportGroup = [
+  string,
+  string,
+  string
+];
+
+const reportGroups: ReportGroup[] = [
+
+  // March 2019
+  [
+    "2019-03",
+    olderDocument("mar-fy19-federal-reserve-notes-printed-federal-reserve-notes.pdf"),
+    `
+20|2017G|NE|6400001|9600000|3200000|DC
+20|2017G|NF|1|320000|10000|DC
+100|2013G|MD|1|3200000|3200000|FW
+20|2017G|NK|6400001|9600000|3200000|FW
+    `
+  ],
+
+  // August 2019
+  [
+    "2019-08",
+    olderDocument("aug-fy19-federal-reserve-notes-printed-federal-reserve-notes.pdf"),
+    `
+50|2013G|MA|3200001|4736000|1536000|FW
+2|2017SA|C|1|960000|960000|FW
+20|2017GA|PK|1|640000|20000|FW
+100|2017GA|PL|3200001|3840000|20000|FW
+    `
+  ],
+
+  // October 2020
+  [
+    "2020-10",
+    bepDocument("mpr_octoberfy21.pdf"),
+    `
+50|2017GA|PA|1|640000|20000|FW|sheets
+    `
+  ],
+
+  // March 2021
+  [
+    "2021-03",
+    olderDocument("mpr-marchfy2021.pdf"),
+    `
+20|2017GA|PL|6400001|6720000|10000|FW|sheets
+    `
+  ],
+
+  // August 2021
+  [
+    "2021-08",
+    bepDocument("11-aug-fy21-end-of-the-month-report-9-7-2021.pdf"),
+    `
+20|2017GA|PD|3200001|3520000|10000|DC|sheets
+    `
+  ],
+
+  // October 2022
+  [
+    "2022-10",
+    bepDocument("1-October FY23 End of the Month Report 11-21-2022_0.pdf"),
+    `
+10|2017GA|PC|1|320000|10000|DC
+1|2017SA|G|6400001|6900000|10000|DC
+100|2017GA|PB|6400001|7040000|20000|FW
+50|2017GA|PD|1|3200000|3200000|FW
+5|2017GA|PL|1|500000|10000|FW
+    `
+  ],
+
+  // November 2022
+  [
+    "2022-11",
+    bepDocument("2-November FY23 End of the Month Report 12.6.22.pdf"),
+    `
+1|2017SA|G|9600001|10880000|1280000|DC
+5|2021G|QA|1|500000|10000|FW
+5|2021G|QA|3200001|4800000|1600000|FW
+50|2017GA|PD|3200001|6400000|3200000|FW
+1|2017SA|F|12800001|16000000|3200000|FW
+    `
+  ],
+
+  // December 2022
+  [
+    "2022-12",
+    bepDocument("3-December FY23 End of the Month Report 1.6.23.pdf"),
+    `
+100|2017GA|PG|1|320000|10000|DC
+1|2017SA|F|16000001|16250000|5000|FW
+50|2017GA|PI|3200001|6400000|3200000|FW
+20|2017GA|PJ|3200001|6400000|3200000|FW
+    `
+  ],
+
+  // January 2023
+  [
+    "2023-01",
+    bepDocument("4-January FY23 End of the Month Report 3.7.23.pdf"),
+    `
+10|2017GA|PF|6400001|9600000|3200000|DC
+1|2021S|B|1|500000|10000|FW
+1|2021S|B|3200001|6400000|3200000|FW
+20|2017GA|PJ|6400001|7040000|20000|FW
+    `
+  ],
+
+  // February 2023
+  [
+    "2023-02",
+    bepDocument("5-February FY23 End of the Month Report 3.7.23_1.pdf"),
+    `
+1|2017SA|G|12800001|14080000|1280000|DC
+1|2017SA|G|16000001|16300000|6000|DC
+    `
+  ],
+
+  // March 2023
+  [
+    "2023-03",
+    bepDocument("6-March FY23 End of the Month Report 4.5.23.pdf"),
+    `
+1|2021S|G|1|3200000|3200000|DC
+1|2021S|A|1|640000|12800|FW
+    `
+  ],
+
+  // April 2023
+  [
+    "2023-04",
+    bepDocument("7-April FY23 End of the Month Report 5.8.23.pdf"),
+    `
+1|2021S|G|3200001|3840000|12800|DC
+5|2021G|QB|1|640000|20000|FW
+5|2021G|QB|3200001|6400000|3200000|FW
+1|2021S|D|1|3200000|3200000|FW
+    `
+  ],
+
+  // May 2023
+  [
+    "2023-05",
+    bepDocument("May 2023 Report.pdf"),
+    `
+1|2021S|G|6400001|7040000|12800|DC
+100|2017GA|PK|3200001|6400000|3200000|DC
+1|2021S|B|6400001|6900000|10000|FW
+2|2017SA|G|1|640000|20000|FW
+2|2017SA|G|3200001|6400000|3200000|FW
+    `
+  ],
+
+  // June 2023
+  [
+    "2023-06",
+    bepDocument("June 2023 Production Report.pdf"),
+    `
+100|2017GA|PK|6400001|6720000|10000|DC
+2|2017SA|L|6400001|6432000|1000|FW
+    `
+  ],
+
+  // July 2023
+  [
+    "2023-07",
+    bepDocument("July 2023 Production Report.pdf"),
+    `
+1|2021S|I|1|500000|10000|DC
+1|2021S|D|3200001|3700000|10000|FW
+1|2021S|D|6400001|9600000|3200000|FW
+    `
+  ],
+
+  // August 2023
+  [
+    "2023-08",
+    bepDocument("11-Aug FY23 End of the Month Report 9.5.23.pdf"),
+    `
+10|2017GA|PB|6400001|9600000|3200000|DC|notes
+100|2017GA|PK|9600001|12800000|3200000|DC|notes
+5|2021G|QF|1|640000|20000|FW|sheets
+    `
+  ],
+
+  // September 2023
+  [
+    "2023-09",
+    bepDocument("12-Sep FY23 End of the Month Report 10.26.23.pdf"),
+    `
+5|2021G|QI|1|3200000|3200000|FW
+    `
+  ],
+
+  // October 2023
+  [
+    "2023-10",
+    bepDocument("1-October FY24 End of the Month Report 11-6-2023.pdf"),
+    `
+100|2017GA|PF|35200001|35232000|1000|DC
+1|2021S|J|1|500000|10000|FW
+5|2021G|QJ|1|3200000|3200000|FW
+2|2017SA|L|9600001|9664000|2000|FW
+2|2017SA|L|12800001|13440000|640000|FW
+    `
+  ],
+
+  // November 2023
+  [
+    "2023-11",
+    bepDocument("2-November FY24 End of the Month Report 12-6-2023.pdf"),
+    `
+100|2017GA|PB|9600001|12800000|3200000|FW
+    `
+  ],
+
+  // December 2023
+  [
+    "2023-12",
+    bepDocument("3-December FY24 End of the Month Report 2-6-2024.pdf"),
+    `
+100|2021G|QJ|1|320000|10000|DC
+100|2021G|QJ|3200001|6400000|3200000|DC
+    `
+  ],
+
+  // January 2024
+  [
+    "2024-01",
+    bepDocument("1-Jan CY24 End of the Month Report 2-6-2024.pdf"),
+    `
+1|2021S|I|3200001|3700000|10000|FW
+1|2021S|I|6400001|6900000|10000|FW
+100|2021G|QL|1|640000|20000|FW
+    `
+  ],
+
+  // February 2024
+  [
+    "2024-02",
+    bepDocument("508-2-Feb CY24 End of the Month Report 3-6-2024.pdf"),
+    `
+10|2017GA|PB|9600001|9920000|10000|DC
+100|2021G|QL|3200001|6400000|3200000|FW
+    `
+  ],
+
+  // March 2024
+  [
+    "2024-03",
+    bepDocument("508-3-March CY24 End of the Month Report 4-5-2024_0.pdf"),
+    `
+20|2017GA|PL|12800001|13120000|10000|DC
+    `
+  ],
+
+  // April 2024
+  [
+    "2024-04",
+    bepDocument("508-4-April CY24 End of the Month Report 5-6-2024.pdf"),
+    `
+1|2021S|K|1|500000|10000|FW
+1|2021S|K|3200001|6400000|3200000|FW
+    `
+  ],
+
+  // May 2024
+  [
+    "2024-05",
+    bepDocument("508-5-May CY24 End of the Month Report 6-6-2024.pdf"),
+    `
+20|2017GA|PH|1|3200000|3200000|DC
+20|2017GA|PH|3200001|3520000|10000|DC
+100|2021G|QH|1|320000|10000|DC
+10|2021G|QJ|1|3200000|3200000|DC
+5|2021G|QH|1|640000|20000|FW
+    `
+  ],
+
+  // July 2024
+  [
+    "2024-07",
+    bepDocument("508-7-July CY24 End of the Month Report 8-6-2024.pdf"),
+    `
+2|2017SA|B|3200001|3360000|5000|FW
+2|2017SA|B|6400001|9600000|3200000|FW
+20|2017GA|PB|1|320000|10000|FW
+20|2017GA|PB|3200001|3840000|640000|FW
+20|2017GA|PB|3200001|4480000|1280000|FW
+1|2021S|K|6400001|6900000|10000|FW
+1|2021S|K|9600001|12800000|3200000|FW
+100|2021G|QL|6400001|6720000|10000|FW
+    `
+  ],
+
+  // August 2024
+  [
+    "2024-08",
+    bepDocument("8-August CY24 End of the Month Report 8-5-2024.pdf"),
+    `
+100|2021G|QI|1|3200000|3200000|DC
+1|2021S|K|12800001|13050000|5000|FW
+1|2021S|K|16000001|19200000|3200000|FW
+    `
+  ],
+
+  // September 2024
+  [
+    "2024-09",
+    bepDocument("9-Sep CY24 End of the Month Report 10.5.24.pdf"),
+    `
+20|2017GA|PB|6400001|7040000|640000|FW
+    `
+  ],
+
+  // October 2024
+  [
+    "2024-10",
+    bepDocument("10-Oct CY24 End of the Month Report 11.6.24.pdf"),
+    `
+10|2021G|QF|1|320000|10000|DC
+20|2017GA|PF|22400001|22880000|15000|DC
+50|2021G|QB|1|320000|10000|FW
+50|2021G|QB|3200001|3840000|640000|FW
+20|2017GA|PD|6400001|9600000|3200000|FW
+20|2017GA|PD|6400001|9600000|100000|FW
+1|2021S|I|9600001|9850000|5000|FW
+2|2017SA|I|1|160000|5000|FW
+    `
+  ],
+
+  // November 2024
+  [
+    "2024-11",
+    bepDocument("11-Nov CY24 End of the Month Report 12.12.24.pdf"),
+    `
+100|2021G|QJ|6400001|6720000|10000|DC
+50|2021G|QE|1|640000|640000|FW
+    `
+  ],
+
+  // May 2025
+  [
+    "2025-05",
+    bepDocument("May 2025 Monthly Production Report.pdf"),
+    `
+100|2021G|QF|1|320000|10000|DC
+5|2021G|QF|3200001|3840000|20000|FW|sheets
+    `
+  ],
+
+  // July 2025
+  [
+    "2025-07",
+    bepDocument("July 2025 Monthly Production Report.pdf"),
+    `
+5|2021G|QK|3200001|6400000|3200000|FW|notes
+5|2021G|QK|1|320000|10000|FW|sheets
+    `
+  ],
+
+  // August 2025
+  [
+    "2025-08",
+    bepDocument("August 2025 Monthly Production Report.pdf"),
+    `
+2|2021S|J|3200001|6400000|3200000|FW|notes
+2|2021S|J|1|500000|10000|FW|sheets
+    `
+  ],
+
+  // September 2025
+  [
+    "2025-09",
+    bepDocument("September 2025 Monthly Production Report.pdf"),
+    `
+1|2021S|D|9600001|12800000|3200000|DC
+100|2021G|QH|3200001|3840000|20000|DC
+100|2021G|QI|3200001|6400000|3200000|DC
+    `
+  ],
+
+  // October 2025
+  [
+    "2025-10",
+    bepDocument("October 2025 Monthly Production Report.pdf"),
+    `
+2|2021S|E|1|3200000|3200000|FW
+    `
+  ],
+
+  // November 2025
+  [
+    "2025-11",
+    bepDocument("November 2025 Monthly Production Report.pdf"),
+    `
+50|2021G|QB|9600001|11648000|2048000|FW
+50|2021G|QB|6400001|6720000|10000|FW
+    `
+  ],
+
+  // January 2026
+  [
+    "2026-01",
+    bepDocument("January 2026 Monthly Production Report.pdf"),
+    `
+100|2021G|QA|1|320000|10000|DC
+    `
+  ],
+
+  // April 2026
+  [
+    "2026-04",
+    bepDocument("April 2026 Monthly Production Report.pdf"),
+    `
+100|2021G|QB|3200001|6400000|3200000|DC|notes
+100|2021G|QB|1|320000|10000|DC|sheets
+    `
+  ],
+
+  // May 2026
+  [
+    "2026-05",
+    bepDocument("May 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|F|1|3200000|64000|DC|sheets
+100|2025G|RB|3200001|3520000|10000|DC|sheets
+100|2025G|RB|1|3200000|3200000|DC|notes
+    `
+  ],
+
+  // July 2026
+  [
+    "2026-07",
+    bepDocument("July 2026 Monthly Production Report.pdf"),
+    `
+1|2021S|F|3200001|3600000|8000|DC|sheets
+    `
+  ],
+
+  // August 2026
+  [
+    "2026-08",
+    bepDocument("August 2026 Monthly Production Report.pdf"),
+    `
+100|2025G|RB|6400001|6720000|10000|DC
+    `
+  ],
+
+  // September 2026
+  [
+    "2026-09",
+    newerDocument("September 2026 Monthly Production Report.pdf"),
+    `
+20|2025G|RC|3200001|4000000|16000|DC
+20|2025G|RC|1|3200000|3200000|DC
+    `
+  ],
+
+  // October 2026
+  [
+    "2026-10",
+    newerDocument("October 2026 Monthly Production Report.pdf"),
+    `
+100|2025G|RK|1|320000|10000|DC|sheets
+    `
+  ]
+
+];
+
+
+/* =========================================================
+   4. NORMALIZE AND VALIDATE DATA
+   ========================================================= */
+
+type StarRecord = {
+  currency: "USD";
+  denomination: number;
+  series: string;
+  reportSeries: string;
+  prefix: string;
+  start: number;
+  end: number;
+  reportedQuantity: number;
+  quantityUnit: string;
+  facility: string;
+  productionMonth: string;
+  source: string;
+};
+
+const validDenominations = [1, 2, 5, 10, 20, 50, 100];
+
+const records: StarRecord[] = reportGroups.flatMap(
+  ([month, source, raw]) =>
+    raw
+      .trim()
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => {
+
+        const [
+          denomination,
+          reportSeries,
+          prefix,
+          start,
+          end,
+          quantity,
+          facility,
+          unit = "unverified"
+        ] = line.split("|");
+
+        const record: StarRecord = {
+          currency: "USD",
+          denomination: Number(denomination),
+          series: reportSeries.replace(/[GS]/g, ""),
+          reportSeries,
+          prefix,
+          start: Number(start),
+          end: Number(end),
+          reportedQuantity: Number(quantity),
+          quantityUnit: unit,
+          facility: facility === "DC"
+            ? "Washington DC"
+            : "Western Currency Facility",
+          productionMonth: month,
+          source
+        };
+
+        if (
+          !validDenominations.includes(record.denomination) ||
+          !/^\d{4}[A-Z]?$/.test(record.series) ||
+          !/^[A-Z]{1,2}$/.test(record.prefix) ||
+          !Number.isInteger(record.start) ||
+          !Number.isInteger(record.end) ||
+          record.start < 1 ||
+          record.end > 99999999 ||
+          record.start > record.end ||
+          !Number.isInteger(record.reportedQuantity) ||
+          record.reportedQuantity < 1 ||
+          !["DC", "FW"].includes(facility) ||
+          !["notes", "sheets", "unverified"].includes(unit)
+        ) {
+
+          throw new Error(
+            `Invalid BEP dataset row: ${month} ${line}`
+          );
+
+        }
+
+        return record;
+
+      })
+);
+
+
+/* =========================================================
+   5. EXAMPLES
+   ========================================================= */
+
+const examples = [
+  {
+    currency: "USD",
+    denomination: 1,
+    series: "2021",
+    serial: "B00000100*"
+  },
+  {
+    currency: "USD",
+    denomination: 20,
+    series: "2017",
+    serial: "NE06400001*"
+  },
+  {
+    currency: "USD",
+    denomination: 50,
+    series: "2021",
+    serial: "QB00000100*"
+  },
+  {
+    currency: "USD",
+    denomination: 100,
+    series: "2025",
+    serial: "RK00000100*"
+  },
+  {
+    currency: "INR",
+    denomination: 500,
+    series: "",
+    serial: "1AB*123456"
+  }
+];
+
+const relatedTools = [
+  {
+    name: "Money Serial Number Lookup",
+    description: "Decode banknote serials across nine currencies.",
+    href: "/money-serial-number-lookup/",
+    icon: "#"
+  },
+  {
+    name: "Fancy Serial Number Checker",
+    description: "Find unusual numeric serial patterns.",
+    href: "/fancy-serial-number-checker/",
+    icon: "✳"
+  },
+  {
+    name: "Duplicate Star Note Checker",
+    description: "Compare recorded replacement note identifiers.",
+    href: "/duplicate-star-note-checker/",
+    icon: "▣"
+  },
+  {
+    name: "Banknote Print Run Lookup",
+    description: "Compare available production records.",
+    href: "/banknote-print-run-lookup/",
+    icon: "▥"
+  },
+  {
+    name: "Banknote Collection Tracker",
+    description: "Organize your personal banknote inventory.",
+    href: "/banknote-collection-manager/",
+    icon: "▱"
+  },
+  {
+    name: "1976 $2 Bill Value Checker",
+    description: "Research Series 1976 replacement-note formats, serial patterns and value factors.",
+    href: "/1976-two-dollar-bill-value/",
+    icon: "$"
+  }
+];
+
+const faqs = [
+  {
+    question: "What is a star note?",
+    answer: "A star note is a replacement banknote identified by a star symbol within its serial number. The position and meaning depend on the issuing currency authority."
+  },
+  {
+    question: "Where is the star on a US dollar bill?",
+    answer: "On a US Federal Reserve replacement note, the star appears at the end of the serial number instead of a block suffix letter."
+  },
+  {
+    question: "Where is the star on an Indian rupee note?",
+    answer: "The Reserve Bank of India places the replacement star between the serial prefix and the numeric portion."
+  },
+  {
+    question: "Are all star notes valuable?",
+    answer: "No. Replacement status alone does not establish collectible value. Condition, production rarity, demand and other note characteristics also matter."
+  },
+  {
+    question: "Why did my star note return no production records?",
+    answer: "The US historical archive is not yet fully indexed, and Indian production ranges are not indexed by this tool. A missing result does not make a note invalid."
+  },
+  {
+    question: "What is the difference between notes and sheets?",
+    answer: "Production reports may count individual banknotes or printed sheets. These are different units and should not be added or treated as equivalent without further information."
+  },
+  {
+    question: "Can one serial match multiple production records?",
+    answer: "Yes. Published records can overlap or describe different manufacturing quantities. The checker returns matching records separately rather than combining their quantities."
+  }
+];
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Star Note Lookup",
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any",
+  isAccessibleForFree: true,
+  ...(canonical ? { url: canonical } : {}),
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD"
+  }
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <Breadcrumbs
+      items={[{ name: "Home", href: "/" }, { name: title }]}
+      showNavigation={false}
+    />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to content
+  </a>
+
+  <!-- Navigation -->
+
+  <Header />
+
+  <main id="main-content">
+
+    <!-- Main lookup interface -->
+
+    <section class="section">
+      <div class="container">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/#tools">Tools</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Star Note Lookup</span>
+        </nav>
+
+        <div class="page-heading">
+
+          <h1>Star Note Lookup</h1>
+
+          <p>
+            Identify US dollar and Indian rupee replacement notes.
+            Check your serial number and explore indexed official
+            US production records.
+          </p>
+
+        </div>
+
+        <div class="tool-layout">
+
+          <section class="panel">
+
+            <h2>Check Your Star Note</h2>
+
+            <form
+              id="star-form"
+              data-records={JSON.stringify(records)}
+              data-districts={JSON.stringify(districts)}
+              data-series-codes={JSON.stringify(seriesCodes)}
+            >
+
+              <div class="form-row">
+
+                <div class="form-group">
+
+                  <label for="currency">
+                    Currency
+                  </label>
+
+                  <select id="currency" name="currency">
+                    <option value="USD">USD — US Dollar</option>
+                    <option value="INR">INR — Indian Rupee</option>
+                  </select>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="denomination">
+                    Denomination
+                  </label>
+
+                  <select
+                    id="denomination"
+                    name="denomination"
+                    required
+                  >
+                    <option value="">Select denomination</option>
+
+                    {
+                      validDenominations.map(value => (
+                        <option value={value}>${value}</option>
+                      ))
+                    }
+                  </select>
+
+                </div>
+
+              </div>
+
+              <div class="form-group" id="series-group">
+
+                <label for="series">
+                  Printed banknote series
+                </label>
+
+                <input
+                  type="text"
+                  id="series"
+                  name="series"
+                  placeholder="e.g. 2017A or 2021"
+                  maxlength="5"
+                  autocomplete="off"
+                  required
+                />
+
+                <span class="form-hint">
+                  Enter the complete series printed on the note.
+                </span>
+
+              </div>
+
+              <div class="form-group">
+
+                <label for="serial">
+                  Full serial number
+                </label>
+
+                <input
+                  type="text"
+                  id="serial"
+                  name="serial"
+                  class="serial-input"
+                  placeholder="B00000100*"
+                  maxlength="24"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  aria-describedby="serial-hint"
+                  required
+                />
+
+                <span id="serial-hint" class="form-hint">
+                  US replacement serials contain a star at the end.
+                </span>
+
+              </div>
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Lookup Star Note →
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Clear
+                </button>
+
+              </div>
+
+            </form>
+
+            <noscript>
+              <p class="notice">
+                JavaScript is required to perform this lookup.
+              </p>
+            </noscript>
+
+            <div
+              id="star-result"
+              class="result-panel"
+              role="region"
+              aria-label="Star note lookup results"
+              aria-live="polite"
+              hidden
+            >
+
+              <h2 id="result-title"></h2>
+
+              <p id="result-summary"></p>
+
+              <ul
+                id="result-fields"
+                class="source-links"
+              ></ul>
+
+              <div
+                id="result-table"
+                class="table-wrapper"
+                hidden
+              ></div>
+
+              <p
+                id="result-note"
+                class="form-hint"
+              ></p>
+
+              <ul class="source-links">
+
+                <li>
+                  <a
+                    href={BEP_REPORTS}
+                    id="official-source"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Official currency reference ↗
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href="/fancy-serial-number-checker/"
+                    id="fancy-link"
+                  >
+                    Analyze numeric serial patterns →
+                  </a>
+                </li>
+
+              </ul>
+
+            </div>
+
+          </section>
+
+
+          <!-- Example panel -->
+
+          <aside class="panel">
+
+            <h2>Try Example Star Notes</h2>
+
+            <p>
+              Test the supported US and Indian replacement
+              serial number formats.
+            </p>
+
+            <ul class="source-links">
+
+              {
+                examples.map(example => (
+                  <li>
+                    <a
+                      href="#star-form"
+                      class="star-example"
+                      data-currency={example.currency}
+                      data-denomination={example.denomination}
+                      data-series={example.series}
+                      data-serial={example.serial}
+                    >
+                      <strong>{example.serial}</strong>
+                      {" — "}
+                      {example.currency}
+                      {" "}
+                      {example.denomination}
+                    </a>
+                  </li>
+                ))
+              }
+
+            </ul>
+
+            <div class="notice">
+
+              <strong>Database coverage</strong>
+
+              <p>
+                {records.length} US production report rows
+                from {reportGroups.length} selected monthly reports.
+                Indian star-symbol interpretation does not include
+                individual production quantities.
+              </p>
+
+            </div>
+
+          </aside>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Star formats -->
+
+    <section class="section section-alternate">
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>International Star Note Identification</h2>
+
+          <p>
+            The star symbol appears in different positions
+            on US and Indian banknotes.
+          </p>
+
+        </div>
+
+        <div class="steps-grid">
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              United States
+            </span>
+
+            <strong class="pattern-serial">
+              B12345678*
+            </strong>
+
+            <p>
+              A replacement star appears at the end
+              of the Federal Reserve serial number.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              India
+            </span>
+
+            <strong class="pattern-serial">
+              1AB*123456
+            </strong>
+
+            <p>
+              The replacement star is positioned between
+              the prefix and numeric serial.
+            </p>
+
+          </article>
+
+          <article class="pattern-card">
+
+            <span class="pattern-name">
+              Standard US Serial
+            </span>
+
+            <strong class="pattern-serial">
+              B12345678A
+            </strong>
+
+            <p>
+              A regular letter suffix is not a
+              US replacement star identifier.
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Dataset coverage -->
+
+    <section class="section">
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2>Indexed Production Reports</h2>
+
+          <p>
+            Explore the official BEP reports currently
+            used by the star note lookup.
+          </p>
+
+        </div>
+
+        <details class="faq-item">
+
+          <summary>
+            View {reportGroups.length} indexed monthly reports
+          </summary>
+
+          <div class="table-wrapper">
+
+            <table class="data-table">
+
+              <thead>
+                <tr>
+                  <th scope="col">Production month</th>
+                  <th scope="col">Indexed rows</th>
+                  <th scope="col">Source</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                {
+                  [...reportGroups].reverse().map(
+                    ([month, source]) => (
+                      <tr>
+
+                        <td>{month}</td>
+
+                        <td>
+                          {
+                            records.filter(
+                              record =>
+                                record.productionMonth === month
+                            ).length
+                          }
+                        </td>
+
+                        <td>
+                          <a
+                            href={source}
+                            class="text-link"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            BEP Report ↗
+                          </a>
+                        </td>
+
+                      </tr>
+                    )
+                  )
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+        </details>
+
+        <div class="section-action">
+
+          <p class="notice">
+            Data coverage is not continuous across all historical
+            months. Missing records are explicitly reported as
+            unknown rather than classified as rare or invalid.
+          </p>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- Education -->
+
+    <section class="section section-alternate">
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <h2>What Makes a Star Note Different?</h2>
+
+          <p>
+            During banknote manufacturing, defective notes may
+            be removed from production and replacement notes
+            used in their place. Some countries identify these
+            replacements using a star.
+          </p>
+
+          <h3>US Federal Reserve Replacement Notes</h3>
+
+          <p>
+            US replacement notes use a star instead of the
+            final block letter. Collectors can research some
+            production information using the denomination,
+            series year, Federal Reserve district and full serial.
+          </p>
+
+          <h3>Indian Star Series Banknotes</h3>
+
+          <p>
+            The Reserve Bank of India uses a star between
+            the prefix and numeric identifier to indicate a
+            replacement or reprinted note.
+          </p>
+
+          <h3>Sheet Quantities and Individual Notes</h3>
+
+          <p>
+            Production reports may describe either sheets or
+            individual notes. A numeric interval must not
+            automatically be treated as a verified count of
+            banknotes issued into circulation.
+          </p>
+
+          <h3>Are Star Notes Rare?</h3>
+
+          <p>
+            Some replacement production ranges are smaller
+            than others. However, production quantities do
+            not establish how many banknotes survive today
+            or their actual collectible value.
+          </p>
+
+        </article>
+
+        <aside class="information-card">
+
+          <h3>Official Sources</h3>
+
+          <ul class="source-links">
+
+            <li>
+              <a
+                href={BEP_REPORTS}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BEP Monthly Production Reports ↗
+              </a>
+            </li>
+
+            <li>
+              <a
+                href={BEP_SERIALS}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                BEP Serial Number Reference ↗
+              </a>
+            </li>
+
+            <li>
+              <a
+                href={RBI_STAR_NOTES}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                RBI Star Series Clarification ↗
+              </a>
+            </li>
+
+            <li>
+              <a
+                href={RBI_CURRENCY_FAQ}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                RBI Currency FAQ ↗
+              </a>
+            </li>
+
+          </ul>
+
+          <div class="notice">
+            NoteFolio returns every matching indexed report row.
+            Overlapping quantities are never automatically added.
+          </div>
+
+        </aside>
+
+      </div>
+    </section>
+
+
+    <!-- Related tools -->
+
+    <section class="section">
+      <div class="container">
+
+        <div class="section-heading">
+          <h2>Explore More Banknote Tools</h2>
+        </div>
+
+        <div class="tools-grid">
+
+          {
+            relatedTools.map(tool => (
+              <a href={tool.href} class="tool-card">
+
+                <div class="tool-card-top">
+                  <span class="tool-icon">{tool.icon}</span>
+                </div>
+
+                <h3>{tool.name}</h3>
+                <p>{tool.description}</p>
+
+                <span class="tool-link">
+                  Open Tool →
+                </span>
+
+              </a>
+            ))
+          }
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- FAQ -->
+
+    <section class="section section-alternate">
+      <div class="container faq-container">
+
+        <div class="section-heading">
+          <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="faq-list">
+
+          {
+            faqs.map(faq => (
+              <details class="faq-item">
+                <summary>{faq.question}</summary>
+                <p>{faq.answer}</p>
+              </details>
+            ))
+          }
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+
+  <Footer />
+
+
+  <!-- Star note lookup engine -->
+
+  <script>
+
+    /* =====================================================
+       1. TYPES
+       ===================================================== */
+
+    type StarRecord = {
+      currency: string;
+      denomination: number;
+      series: string;
+      reportSeries: string;
+      prefix: string;
+      start: number;
+      end: number;
+      reportedQuantity: number;
+      quantityUnit: string;
+      facility: string;
+      productionMonth: string;
+      source: string;
+    };
+
+    type Field = {
+      label: string;
+      value: string;
+    };
+
+    type LookupResult = {
+      title: string;
+      summary: string;
+      fields: Field[];
+      matches: StarRecord[];
+      note: string;
+      digits: string;
+      source: string;
+    };
+
+
+    /* =====================================================
+       2. DOM ELEMENTS
+       ===================================================== */
+
+    const form = document.querySelector<HTMLFormElement>(
+      "#star-form"
+    )!;
+
+    const currencyInput = document.querySelector<HTMLSelectElement>(
+      "#currency"
+    )!;
+
+    const denominationInput = document.querySelector<HTMLSelectElement>(
+      "#denomination"
+    )!;
+
+    const seriesInput = document.querySelector<HTMLInputElement>(
+      "#series"
+    )!;
+
+    const serialInput = document.querySelector<HTMLInputElement>(
+      "#serial"
+    )!;
+
+    const seriesGroup = document.querySelector<HTMLElement>(
+      "#series-group"
+    )!;
+
+    const serialHint = document.querySelector<HTMLElement>(
+      "#serial-hint"
+    )!;
+
+    const resultPanel = document.querySelector<HTMLElement>(
+      "#star-result"
+    )!;
+
+    const resultTitle = document.querySelector<HTMLElement>(
+      "#result-title"
+    )!;
+
+    const resultSummary = document.querySelector<HTMLElement>(
+      "#result-summary"
+    )!;
+
+    const resultFields = document.querySelector<HTMLElement>(
+      "#result-fields"
+    )!;
+
+    const resultTable = document.querySelector<HTMLElement>(
+      "#result-table"
+    )!;
+
+    const resultNote = document.querySelector<HTMLElement>(
+      "#result-note"
+    )!;
+
+    const officialSource = document.querySelector<HTMLAnchorElement>(
+      "#official-source"
+    )!;
+
+    const fancyLink = document.querySelector<HTMLAnchorElement>(
+      "#fancy-link"
+    )!;
+
+
+    /* =====================================================
+       3. DATA INITIALIZATION
+       ===================================================== */
+
+    const records: StarRecord[] = JSON.parse(
+      form.dataset.records || "[]"
+    );
+
+    const districts: Record<string, string> = JSON.parse(
+      form.dataset.districts || "{}"
+    );
+
+    const seriesCodes: Record<string, string> = JSON.parse(
+      form.dataset.seriesCodes || "{}"
+    );
+
+    const BEP_REPORTS =
+      "https://www.bep.gov/currency/production-figures/monthly-production-reports";
+
+    const RBI_STAR_NOTES =
+      "https://www.rbi.org.in/Scripts/rbi_clarification.aspx";
+
+
+    /* =====================================================
+       4. FORMATTING HELPERS
+       ===================================================== */
+
+    function normalizeSerial(input: string): string {
+
+      const serial = input
+
+        .trim()
+
+        .toUpperCase()
+
+        .replace(/\s+/g, "")
+
+        .replace(/[★☆]/g, "*");
+
+      if (
+        !serial ||
+        serial.length > 24 ||
+        !/^[A-Z0-9*]+$/.test(serial)
+      ) {
+
+        throw new Error(
+          "Enter the letters, numbers and star exactly as printed on your banknote."
+        );
+
+      }
+
+      return serial;
+
+    }
+
+    function eightDigits(number: number): string {
+
+      return String(number).padStart(8, "0");
+
+    }
+
+    function formatNumber(number: number): string {
+
+      return number.toLocaleString("en-US");
+
+    }
+
+
+    /* =====================================================
+       5. US STAR NOTE ANALYSIS
+       ===================================================== */
+
+    function analyzeUSD(
+      input: string,
+      denomination: number,
+      series: string
+    ): LookupResult {
+
+      const serial = normalizeSerial(input);
+
+      const normalizedSeries = series
+        .trim()
+        .toUpperCase();
+
+      if (!/^\d{4}[A-Z]?$/.test(normalizedSeries)) {
+
+        throw new Error(
+          "Enter a printed banknote series such as 2017, 2017A or 2021."
+        );
+
+      }
+
+      const match = serial.match(
+        /^([A-Z]{1,2})(\d{8})([A-NP-Y*])$/
+      );
+
+      if (!match) {
+
+        throw new Error(
+          "Enter a complete US Federal Reserve serial, such as B00000100*."
+        );
+
+      }
+
+      const prefix = match[1];
+
+      const digits = match[2];
+
+      const suffix = match[3];
+
+      const districtLetter = prefix.slice(-1);
+
+      const district = districts[districtLetter];
+
+      if (!district) {
+
+        throw new Error(
+          "The US Federal Reserve district letter must be A–L."
+        );
+
+      }
+
+      if (Number(digits) === 0) {
+
+        throw new Error(
+          "An all-zero US serial is not supported."
+        );
+
+      }
+
+      if (
+        ![1, 2, 5, 10, 20, 50, 100]
+          .includes(denomination)
+      ) {
+
+        throw new Error(
+          "Select a valid US banknote denomination."
+        );
+
+      }
+
+      if (
+        denomination <= 2 &&
+        prefix.length !== 1
+      ) {
+
+        throw new Error(
+          "Standard US $1 and $2 notes use a single district prefix letter."
+        );
+
+      }
+
+      if (
+        prefix.length === 2 &&
+        seriesCodes[prefix[0]] &&
+        seriesCodes[prefix[0]] !== normalizedSeries
+      ) {
+
+        throw new Error(
+          `The prefix indicates series ${seriesCodes[prefix[0]]}, but you entered ${normalizedSeries}. Check the series printed on your note.`
+        );
+
+      }
+
+      const fields: Field[] = [
+        { label: "Currency", value: "US Dollar" },
+        { label: "Denomination", value: `$${denomination}` },
+        { label: "Full serial", value: serial },
+        { label: "Series", value: normalizedSeries },
+        { label: "Federal Reserve district", value: district },
+        { label: "Numeric serial", value: digits }
+      ];
+
+      if (suffix !== "*") {
+
+        fields.push({
+          label: "Replacement status",
+          value: "No star suffix detected"
+        });
+
+        return {
+          title: "Standard Serial Format",
+          summary:
+            "This serial does not have a replacement star suffix.",
+          fields,
+          matches: [],
+          note:
+            "The entered serial format alone does not authenticate the banknote.",
+          digits,
+          source: BEP_REPORTS
+        };
+
+      }
+
+      const value = Number(digits);
+
+      const matches = records.filter(record =>
+
+        record.denomination === denomination &&
+
+        record.series === normalizedSeries &&
+
+        record.prefix === prefix &&
+
+        value >= record.start &&
+
+        value <= record.end
+
+      );
+
+      fields.push({
+        label: "Replacement status",
+        value: "Star suffix detected"
+      });
+
+      fields.push({
+        label: "Indexed production records",
+        value: String(matches.length)
+      });
+
+      if (matches.length === 0) {
+
+        return {
+          title: "Star Identifier Detected",
+          summary:
+            "No production range matched in the currently indexed archive.",
+          fields,
+          matches,
+          note:
+            "A missing record does not indicate rarity, invalidity or authenticity. The historical dataset is incomplete.",
+          digits,
+          source: BEP_REPORTS
+        };
+
+      }
+
+      return {
+
+        title: "Star Note Range Match",
+
+        summary:
+          `${matches.length} indexed production report row${matches.length === 1 ? "" : "s"} matched.`,
+
+        fields,
+
+        matches,
+
+        note:
+          "Matched intervals are official report references, not an authentication result. Overlapping quantities are not combined, and unverified quantity units must be checked in the original report.",
+
+        digits,
+
+        source: BEP_REPORTS
+
+      };
+
+    }
+
+
+    /* =====================================================
+       6. INDIAN STAR NOTE ANALYSIS
+       ===================================================== */
+
+    function analyzeINR(
+      input: string,
+      denomination: number
+    ): LookupResult {
+
+      const serial = normalizeSerial(input);
+
+      const match = serial.match(
+        /^([A-Z0-9]{3})(\*?)(\d{6})$/
+      );
+
+      if (!match) {
+
+        throw new Error(
+          "Enter an Indian serial such as 1AB*123456, with the star between the prefix and numeric serial."
+        );
+
+      }
+
+      const prefix = match[1];
+
+      if (!/[A-Z]/.test(prefix) || !/\d/.test(prefix)) {
+
+        throw new Error(
+          "Use a supported mixed letter-and-number Indian prefix."
+        );
+
+      }
+
+      const digits = match[3];
+
+      const isStar = match[2] === "*";
+
+      const fields: Field[] = [
+
+        {
+          label: "Currency",
+          value: "Indian Rupee"
+        },
+
+        {
+          label: "Denomination",
+          value: `₹${denomination}`
+        },
+
+        {
+          label: "Issuing authority",
+          value: "Reserve Bank of India"
+        },
+
+        {
+          label: "Full serial",
+          value: serial
+        },
+
+        {
+          label: "Prefix",
+          value: prefix
+        },
+
+        {
+          label: "Numeric serial",
+          value: digits
+        },
+
+        {
+          label: "Replacement status",
+          value: isStar
+            ? "Indian replacement star identifier detected"
+            : "No replacement star detected"
+        }
+
+      ];
+
+      return {
+
+        title: isStar
+          ? "Indian Star Identifier Detected"
+          : "Standard Indian Serial Format",
+
+        summary: isStar
+          ? "The star appears in the position documented by the Reserve Bank of India."
+          : "No star is present between the prefix and numeric serial.",
+
+        fields,
+
+        matches: [],
+
+        note:
+          "Individual Indian star-note production quantities are not currently indexed. This is a format-based identification, not an authenticity check or monetary valuation.",
+
+        digits,
+
+        source: RBI_STAR_NOTES
+
+      };
+
+    }
+
+
+    /* =====================================================
+       7. BUILD PRODUCTION RESULTS TABLE
+       ===================================================== */
+
+    function renderProductionTable(
+      matches: StarRecord[]
+    ): void {
+
+      resultTable.replaceChildren();
+
+      resultTable.hidden = matches.length === 0;
+
+      if (!matches.length) {
+        return;
+      }
+
+      const table = document.createElement("table");
+
+      table.className = "data-table";
+
+      const caption = table.createCaption();
+
+      caption.textContent = "Matching BEP production records";
+
+      const thead = table.createTHead();
+
+      const header = thead.insertRow();
+
+      const headers = [
+        "Month",
+        "Facility",
+        "Report series",
+        "Start serial",
+        "End serial",
+        "Interval positions",
+        "Published quantity",
+        "Source"
+      ];
+
+      headers.forEach(text => {
+
+        const th = document.createElement("th");
+
+        th.scope = "col";
+
+        th.textContent = text;
+
+        header.appendChild(th);
+
+      });
+
+      const body = table.createTBody();
+
+      for (const record of matches) {
+
+        const row = body.insertRow();
+
+        const intervalSize =
+          record.end - record.start + 1;
+
+        const unitLabel =
+          record.quantityUnit === "unverified"
+            ? " — unit not verified"
+            : ` ${record.quantityUnit}`;
+
+        const values = [
+
+          record.productionMonth,
+
+          record.facility,
+
+          record.reportSeries,
+
+          `${record.prefix}${eightDigits(record.start)}*`,
+
+          `${record.prefix}${eightDigits(record.end)}*`,
+
+          formatNumber(intervalSize),
+
+          formatNumber(record.reportedQuantity) + unitLabel
+
+        ];
+
+        values.forEach(value => {
+
+          row.insertCell().textContent = value;
+
+        });
+
+        const link = document.createElement("a");
+
+        link.href = record.source;
+
+        link.textContent = "BEP Report ↗";
+
+        link.target = "_blank";
+
+        link.rel = "noopener noreferrer";
+
+        row.insertCell().appendChild(link);
+
+      }
+
+      resultTable.appendChild(table);
+
+    }
+
+
+    /* =====================================================
+       8. DISPLAY RESULTS SAFELY
+       ===================================================== */
+
+    function renderResult(result: LookupResult): void {
+
+      resultPanel.hidden = false;
+
+      resultPanel.className = "result-panel";
+
+      resultTitle.textContent = result.title;
+
+      resultSummary.textContent = result.summary;
+
+      resultFields.replaceChildren();
+
+      for (const field of result.fields) {
+
+        const item = document.createElement("li");
+
+        const label = document.createElement("strong");
+
+        label.textContent = `${field.label}: `;
+
+        item.append(
+          label,
+          document.createTextNode(field.value)
+        );
+
+        resultFields.appendChild(item);
+
+      }
+
+      renderProductionTable(result.matches);
+
+      resultNote.textContent = result.note;
+
+      officialSource.href = result.source;
+
+      fancyLink.href =
+        result.digits.length === 8
+          ? `/fancy-serial-number-checker/?serial=${encodeURIComponent(result.digits)}`
+          : "/fancy-serial-number-checker/";
+
+    }
+
+
+    function renderError(message: string): void {
+
+      resultPanel.hidden = false;
+
+      resultPanel.className =
+        "result-panel result-error";
+
+      resultTitle.textContent =
+        "Check Your Input";
+
+      resultSummary.textContent = message;
+
+      resultFields.replaceChildren();
+
+      resultTable.replaceChildren();
+
+      resultTable.hidden = true;
+
+      resultNote.textContent = "";
+
+      officialSource.href =
+        currencyInput.value === "INR"
+          ? RBI_STAR_NOTES
+          : BEP_REPORTS;
+
+      fancyLink.href =
+        "/fancy-serial-number-checker/";
+
+    }
+
+
+    /* =====================================================
+       9. CURRENCY SWITCHING
+       ===================================================== */
+
+    function updateCurrency(): void {
+
+      const isIndia =
+        currencyInput.value === "INR";
+
+      seriesGroup.hidden = isIndia;
+
+      seriesInput.disabled = isIndia;
+
+      seriesInput.required = !isIndia;
+
+      serialInput.placeholder = isIndia
+        ? "1AB*123456"
+        : "B00000100*";
+
+      serialHint.textContent = isIndia
+        ? "The Indian replacement star appears between the prefix and numeric serial."
+        : "The US replacement star appears at the end of the full serial.";
+
+      const denominations = isIndia
+        ? [10, 20, 50, 100, 200, 500, 2000]
+        : [1, 2, 5, 10, 20, 50, 100];
+
+      denominationInput.replaceChildren();
+
+      const placeholder =
+        document.createElement("option");
+
+      placeholder.value = "";
+
+      placeholder.textContent =
+        "Select denomination";
+
+      denominationInput.appendChild(placeholder);
+
+      for (const value of denominations) {
+
+        const option = document.createElement("option");
+
+        option.value = String(value);
+
+        option.textContent =
+          `${isIndia ? "₹" : "$"}${value}`;
+
+        denominationInput.appendChild(option);
+
+      }
+
+      resultPanel.hidden = true;
+
+    }
+
+
+    /* =====================================================
+       10. EXECUTE LOOKUP
+       ===================================================== */
+
+    function runLookup(): void {
+
+      try {
+
+        const denomination =
+          Number(denominationInput.value);
+
+        if (!denomination) {
+
+          throw new Error(
+            "Select the banknote denomination."
+          );
+
+        }
+
+        const result =
+          currencyInput.value === "INR"
+
+            ? analyzeINR(
+                serialInput.value,
+                denomination
+              )
+
+            : analyzeUSD(
+                serialInput.value,
+                denomination,
+                seriesInput.value
+              );
+
+        renderResult(result);
+
+      } catch (error) {
+
+        renderError(
+          error instanceof Error
+            ? error.message
+            : "Unable to complete the star note lookup."
+        );
+
+      }
+
+    }
+
+    form.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      runLookup();
+
+    });
+
+    form.addEventListener("reset", () => {
+
+      resultPanel.hidden = true;
+
+      setTimeout(updateCurrency, 0);
+
+    });
+
+    currencyInput.addEventListener("change", () => {
+
+      serialInput.value = "";
+
+      seriesInput.value = "";
+
+      updateCurrency();
+
+    });
+
+
+    /* =====================================================
+       11. INTERACTIVE EXAMPLES
+       ===================================================== */
+
+    document
+      .querySelectorAll<HTMLAnchorElement>(
+        ".star-example"
+      )
+      .forEach(example => {
+
+        example.addEventListener("click", event => {
+
+          event.preventDefault();
+
+          currencyInput.value =
+            example.dataset.currency || "USD";
+
+          updateCurrency();
+
+          denominationInput.value =
+            example.dataset.denomination || "";
+
+          seriesInput.value =
+            example.dataset.series || "";
+
+          serialInput.value =
+            example.dataset.serial || "";
+
+          runLookup();
+
+          form.scrollIntoView({
+
+            behavior: window.matchMedia(
+              "(prefers-reduced-motion: reduce)"
+            ).matches ? "auto" : "smooth",
+
+            block: "center"
+
+          });
+
+        });
+
+      });
+
+
+    /* =====================================================
+       12. QUERY PARAMETER SUPPORT
+       ===================================================== */
+
+    const parameters = new URLSearchParams(
+      window.location.search
+    );
+
+    const queryCurrency = parameters
+      .get("currency")
+      ?.toUpperCase();
+
+    if (
+      queryCurrency === "USD" ||
+      queryCurrency === "INR"
+    ) {
+
+      currencyInput.value = queryCurrency;
+
+    }
+
+    updateCurrency();
+
+    denominationInput.value =
+      parameters.get("denomination") || "";
+
+    seriesInput.value =
+      (parameters.get("series") || "").slice(0, 5);
+
+    serialInput.value =
+      (parameters.get("serial") || "").slice(0, 24);
+
+    if (
+      serialInput.value &&
+      denominationInput.value &&
+      (
+        currencyInput.value === "INR" ||
+        seriesInput.value
+      )
+    ) {
+
+      runLookup();
+
+    }
+
+  </script>
+
+<script>
+  import "../animations.js";
+</script>
+</body>
+</html>

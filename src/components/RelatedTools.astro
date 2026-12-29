@@ -1,0 +1,46 @@
+---
+import { getRelatedTools, type ToolId } from "../data/tools";
+
+interface Props {
+  toolId: ToolId;
+  heading?: string;
+}
+
+const { toolId, heading = "Related banknote tools" } = Astro.props;
+const related = getRelatedTools(toolId);
+---
+
+<section class="related-tools" aria-labelledby={`related-${toolId}`}>
+  <div class="container">
+    <h2 id={`related-${toolId}`}>{heading}</h2>
+    <ul>
+      {related.map((tool) => (
+        <li>
+          <a href={tool.href}>{tool.title}</a>
+          <p>{tool.description}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .related-tools ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 16px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .related-tools li {
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .related-tools p {
+    margin: 8px 0 0;
+  }
+</style>

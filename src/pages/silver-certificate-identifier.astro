@@ -1,0 +1,3748 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const title = "Silver Certificate Identifier";
+const description = "Identify US silver certificates by series, denomination and design, and explore cited historical references.";
+
+const canonical = Astro.site
+  ? new URL("/silver-certificate-identifier/", Astro.site).href
+  : undefined;
+
+const historySource = "https://www.bep.gov/media/1051/download";
+const militarySource = "https://www.bep.gov/media/1056/download";
+const redemptionSource = "https://www.bep.gov/system/files/2022-02/currency-notes-508.pdf";
+
+const museum = (id: string) =>
+  `https://americanhistory.si.edu/collections/object/${id}`;
+
+type Certificate = {
+  denomination: number;
+  series: string;
+  name: string;
+  size: "large" | "small";
+  seal: "blue" | "brown" | "yellow" | "unspecified";
+  front: string;
+  back: string;
+  details: string;
+  category: string;
+  source: string;
+  sourceName: string;
+};
+
+function certificate(
+  denomination: number,
+  series: string,
+  name: string,
+  size: Certificate["size"],
+  seal: Certificate["seal"],
+  front: string,
+  back: string,
+  details: string,
+  category: string,
+  id: string
+): Certificate {
+  return {
+    denomination,
+    series,
+    name,
+    size,
+    seal,
+    front,
+    back,
+    details,
+    category,
+    source: museum(id),
+    sourceName: "Smithsonian collection record"
+  };
+}
+
+const certificates: Certificate[] = [
+  certificate(
+    10, "1878", "Original Silver Certificate",
+    "large", "unspecified",
+    "Robert Morris",
+    "Decorative denomination and certificate inscriptions",
+    "An example from the original silver certificate issue authorized in 1878. The front uses certificate-of-deposit terminology.",
+    "Early issue", "nmah_1252351"
+  ),
+
+  ...[20, 50, 100, 500, 1000].map((denomination): Certificate => ({
+    denomination,
+    series: "1878",
+    name: "Original High-Denomination Issue",
+    size: "large",
+    seal: "unspecified",
+    front: "Compare with specialist historical references",
+    back: "Design varies by denomination and historical issue",
+    details: "The Bureau of Engraving and Printing documents this denomination as part of the original Series 1878 issuance. This entry establishes the historical denomination, not an individual catalog variety.",
+    category: "Documented issuance",
+    source: historySource,
+    sourceName: "BEP historical fact sheet"
+  })),
+
+  certificate(
+    1, "1886", "Martha Washington Certificate",
+    "large", "unspecified",
+    "Martha Washington",
+    "Ornamental engraving",
+    "Congress authorized smaller-denomination silver certificates in 1886. This design places Martha Washington on the left side of the face.",
+    "Early issue", "nmah_983883"
+  ),
+
+  certificate(
+    1, "1896", "History Instructing Youth",
+    "large", "unspecified",
+    "Allegorical figures representing history and youth",
+    "Martha and George Washington",
+    "Part of the Educational Series, notable for its elaborate allegorical artwork.",
+    "Educational Series", "nmah_983885"
+  ),
+
+  certificate(
+    2, "1896", "Science, Steam and Electricity",
+    "large", "unspecified",
+    "Allegorical scientific and industrial figures",
+    "Robert Fulton and Samuel Morse",
+    "The two-dollar Educational Series design celebrates science and technological development.",
+    "Educational Series", "nmah_1817050"
+  ),
+
+  certificate(
+    5, "1896", "Electricity Educational Certificate",
+    "large", "unspecified",
+    "Allegorical representation of electricity",
+    "Historical portraits and ornamental engraving",
+    "The five-dollar member of the Educational Series features an ambitious neoclassical composition.",
+    "Educational Series", "nmah_1816788"
+  ),
+
+  certificate(
+    1, "1899", "Black Eagle Certificate",
+    "large", "unspecified",
+    "Eagle with Lincoln and Grant portraits",
+    "Decorative lettering",
+    "A recognizable large-size silver certificate featuring an eagle at the center of the face.",
+    "Large-size historical", "nmah_1839809"
+  ),
+
+  certificate(
+    2, "1899", "Washington Agricultural Certificate",
+    "large", "unspecified",
+    "George Washington between allegorical figures",
+    "Ornamental denomination design",
+    "The face combines Washington's portrait with figures representing agriculture and mechanics.",
+    "Large-size historical", "nmah_1839823"
+  ),
+
+  certificate(
+    5, "1899", "Running Antelope Certificate",
+    "large", "unspecified",
+    "Running Antelope",
+    "Decorative engraved patterns",
+    "Features Tȟatȟóka Íŋyaŋke, also known as Running Antelope.",
+    "Large-size historical", "nmah_1346450"
+  ),
+
+  certificate(
+    10, "1908", "Hendricks Certificate",
+    "large", "unspecified",
+    "Thomas A. Hendricks",
+    "Historical ornamental design",
+    "A large-format ten-dollar silver certificate identifiable by the Hendricks portrait and Series 1908 inscription.",
+    "Large-size historical", "nmah_1839853"
+  ),
+
+  certificate(
+    1, "1923", "Large-Size Washington Certificate",
+    "large", "unspecified",
+    "George Washington",
+    "Decorative one-dollar design",
+    "An older, physically larger Washington certificate. Do not confuse it with the later small-size dollar designs.",
+    "Large-size historical", "nmah_1839813"
+  ),
+
+  certificate(
+    5, "1923", "Large-Size Lincoln Certificate",
+    "large", "unspecified",
+    "Abraham Lincoln",
+    "Historical five-dollar design",
+    "A large-size five-dollar silver certificate with Lincoln positioned centrally.",
+    "Large-size historical", "nmah_983918"
+  ),
+
+  certificate(
+    1, "1928A", "Early Small-Size Silver Certificate",
+    "small", "blue",
+    "George Washington",
+    "Early small-size one-dollar design",
+    "An example from the 1928 design family. The prominent denomination on the reverse differs from the later Great Seal layout.",
+    "Small-size certificate", "nmah_1346403"
+  ),
+
+  certificate(
+    10, "1933", "Silver Coin Certificate",
+    "small", "blue",
+    "Alexander Hamilton",
+    "United States Treasury building",
+    "The front includes historical wording concerning payment in silver coin and references the Act of May 12, 1933.",
+    "Small-size certificate", "nmah_1839899"
+  ),
+
+  certificate(
+    1, "1934", "1934 Washington Certificate",
+    "small", "blue",
+    "George Washington",
+    "Large ONE denomination design",
+    "The earlier reverse layout distinguishes it from later 1935 and 1957 design families.",
+    "Small-size certificate", "nmah_1839881"
+  ),
+
+  certificate(
+    5, "1934", "1934 Lincoln Silver Certificate",
+    "small", "blue",
+    "Abraham Lincoln",
+    "Lincoln Memorial",
+    "A documented five-dollar certificate with the Lincoln portrait and memorial reverse.",
+    "Small-size certificate", "nmah_1881253"
+  ),
+
+  certificate(
+    10, "1934", "1934 Hamilton Silver Certificate",
+    "small", "blue",
+    "Alexander Hamilton",
+    "United States Treasury building",
+    "Compare both the series inscription and Treasury seal when identifying the exact variety.",
+    "Small-size certificate", "nmah_1839900"
+  ),
+
+  certificate(
+    5, "1934A", "1934A Lincoln Silver Certificate",
+    "small", "blue",
+    "Abraham Lincoln",
+    "Lincoln Memorial",
+    "The suffix A is part of the series designation. It must not be confused with a serial-number prefix.",
+    "Small-size certificate", "nmah_1839895"
+  ),
+
+  certificate(
+    5, "1934A", "North Africa Yellow Seal",
+    "small", "yellow",
+    "Abraham Lincoln",
+    "Lincoln Memorial",
+    "A wartime certificate distinguished by its yellow Treasury seal. Compare the physical note with the museum example.",
+    "Wartime certificate", "nmah_984724"
+  ),
+
+  certificate(
+    10, "1934C", "1934C Hamilton Silver Certificate",
+    "small", "blue",
+    "Alexander Hamilton",
+    "United States Treasury building",
+    "A documented lettered series within the 1934 ten-dollar certificate family.",
+    "Small-size certificate", "nmah_1839902"
+  ),
+
+  certificate(
+    5, "1934D", "1934D Lincoln Silver Certificate",
+    "small", "blue",
+    "Abraham Lincoln",
+    "Lincoln Memorial",
+    "A later lettered variety within the 1934 five-dollar certificate design family.",
+    "Small-size certificate", "nmah_1839897"
+  ),
+
+  certificate(
+    1, "1935A", "Hawaii Emergency Certificate",
+    "small", "brown",
+    "George Washington with HAWAII markings",
+    "Great Seal design with HAWAII overprint",
+    "Issued as special wartime currency. The brown seal and Hawaii overprints distinguish it from ordinary blue-seal certificates.",
+    "Wartime certificate", "nmah_984716"
+  ),
+
+  {
+    denomination: 1,
+    series: "1935A",
+    name: "North Africa Yellow Seal",
+    size: "small",
+    seal: "yellow",
+    front: "George Washington",
+    back: "Great Seal design",
+    details: "Special yellow-seal silver certificates were issued for wartime use. The 1935A one-dollar variety is documented in numismatic research.",
+    category: "Wartime certificate",
+    source: "https://s3.amazonaws.com/pmarchives.spmc/pm319-2019-1935a-1-silver-certificate-one-bill-5-varieties.pdf",
+    sourceName: "Society of Paper Money Collectors research"
+  },
+
+  certificate(
+    1, "1935D", "1935D Washington Certificate",
+    "small", "blue",
+    "George Washington",
+    "Both sides of the Great Seal",
+    "A documented lettered variety of the familiar 1935 one-dollar certificate design.",
+    "Small-size certificate", "nmah_1881126"
+  ),
+
+  certificate(
+    5, "1953", "1953 Lincoln Certificate",
+    "small", "blue",
+    "Abraham Lincoln",
+    "Lincoln Memorial",
+    "The five-dollar Series 1953 certificate uses the familiar Lincoln design but belongs to a different currency classification from Federal Reserve Notes.",
+    "Small-size certificate", "nmah_1839898"
+  ),
+
+  certificate(
+    10, "1953", "1953 Hamilton Certificate",
+    "small", "blue",
+    "Alexander Hamilton",
+    "United States Treasury building",
+    "A later ten-dollar silver certificate. Inspect the printed title, series and blue Treasury seal together.",
+    "Small-size certificate", "nmah_1839903"
+  ),
+
+  certificate(
+    10, "1953A", "1953A Hamilton Certificate",
+    "small", "blue",
+    "Alexander Hamilton",
+    "United States Treasury building",
+    "The letter A identifies a distinct series variation within the 1953 family.",
+    "Small-size certificate", "nmah_1839904"
+  ),
+
+  certificate(
+    1, "1957A", "1957A Washington Certificate",
+    "small", "blue",
+    "George Washington",
+    "Great Seal and national motto",
+    "One of the late one-dollar silver certificate series, identifiable by its blue Treasury seal and printed series designation.",
+    "Small-size certificate", "nmah_1878518"
+  ),
+
+  certificate(
+    1, "1957B", "1957B Washington Certificate",
+    "small", "blue",
+    "George Washington",
+    "Great Seal and national motto",
+    "A late lettered silver certificate series. The exact printed suffix is essential for collector research.",
+    "Small-size certificate", "nmah_1878613"
+  )
+];
+
+const denominations = [1, 2, 5, 10, 20, 50, 100, 500, 1000];
+
+const money = (amount: number) =>
+  "$" + amount.toLocaleString("en-US");
+
+const seals = [
+  {
+    color: "blue",
+    name: "Blue seal",
+    description: "Typical small-size Silver Certificate."
+  },
+  {
+    color: "brown",
+    name: "Brown seal",
+    description: "Check for Hawaii emergency overprints."
+  },
+  {
+    color: "yellow",
+    name: "Yellow seal",
+    description: "Associated with special wartime certificates."
+  },
+  {
+    color: "red",
+    name: "Red seal",
+    description: "Requires checking the note's title and historical series."
+  },
+  {
+    color: "green",
+    name: "Green seal",
+    description: "Typical modern Federal Reserve Note."
+  }
+];
+
+const timeline = [
+  {
+    year: "1878",
+    title: "Silver certificates introduced",
+    description: "The Bland-Allison Act authorized silver certificates. Initial denominations ranged from $10 to $1,000."
+  },
+  {
+    year: "1886",
+    title: "Smaller denominations",
+    description: "$1, $2 and $5 silver certificates were authorized, making certificates useful for everyday transactions."
+  },
+  {
+    year: "1896",
+    title: "The Educational Series",
+    description: "Three elaborate denominations celebrated history, science and electricity through engraved artwork."
+  },
+  {
+    year: "1928",
+    title: "Small-size currency",
+    description: "The familiar smaller banknote format introduced a new generation of American paper money designs."
+  },
+  {
+    year: "1942",
+    title: "Emergency currency",
+    description: "Special Hawaii and yellow-seal certificates were introduced during World War II."
+  },
+  {
+    year: "1963–65",
+    title: "Issuance discontinued",
+    description: "Congress moved to end silver certificate issuance. Certificates were no longer issued after 1965."
+  },
+  {
+    year: "1968",
+    title: "Silver redemption ends",
+    description: "June 24 marked the end of redemption for silver bullion. Certificates remained valid at face value."
+  }
+];
+
+const faqs = [
+  {
+    question: "How do I know if my dollar bill is a Silver Certificate?",
+    answer: "Examine the printed currency classification, series and Treasury seal. Many small-size Silver Certificates have a blue Treasury seal and blue serial numbers. Historical and wartime issues can have different markings. Older notes may use different wording, so seal color alone is not sufficient."
+  },
+  {
+    question: "How much is a 1935 Silver Certificate dollar bill worth?",
+    answer: "The collectible value depends on the exact lettered series, condition, serial number, replacement status, signatures and any special markings. Compare completed sales of equivalent examples rather than relying on active asking prices."
+  },
+  {
+    question: "Is a 1957 Silver Certificate rare?",
+    answer: "A 1957 series date alone does not establish rarity. Lettered series, replacement notes, unusual serial numbers, condition and particular varieties can affect collector interest."
+  },
+  {
+    question: "Can I redeem a Silver Certificate for silver today?",
+    answer: "No. Silver bullion redemption ended on June 24, 1968. Silver Certificates remain valid United States currency at their stated face value."
+  },
+  {
+    question: "Are all blue seal dollar bills valuable?",
+    answer: "Blue seals are useful identification clues, but they do not establish collector value. Scarcity, physical condition, exact variety and market demand must also be considered."
+  },
+  {
+    question: "What is a Hawaii Silver Certificate?",
+    answer: "The wartime one-dollar Hawaii Silver Certificate has distinctive Hawaii markings and brown Treasury seals and serial numbers. Higher-denomination Hawaii notes were Federal Reserve Notes rather than Silver Certificates."
+  },
+  {
+    question: "What is a North Africa Silver Certificate?",
+    answer: "North Africa notes are special wartime Silver Certificates with yellow Treasury seals. They were introduced for military use in 1942 and are distinct from ordinary blue-seal certificates."
+  },
+  {
+    question: "Does a star on a Silver Certificate mean it is rare?",
+    answer: "A star marking can identify a replacement note, but rarity depends on historical production and survival information. Modern Federal Reserve star note production tables cannot automatically be applied to historical Silver Certificates."
+  },
+  {
+    question: "Can this tool authenticate my banknote?",
+    answer: "No. The tool compares user-entered characteristics against documented reference records. A matching result is a historical identification lead, not proof of authenticity."
+  }
+];
+
+const relatedTools = [
+  {
+    name: "$1 Bill Lookup",
+    description: "Identify American one-dollar banknotes.",
+    href: "/one-dollar-bill-lookup/"
+  },
+  {
+    name: "$2 Bill Lookup",
+    description: "Research historical and modern two-dollar bills.",
+    href: "/two-dollar-bill-lookup/"
+  },
+  {
+    name: "Fancy Serial Checker",
+    description: "Discover collectible numerical patterns.",
+    href: "/fancy-serial-number-checker/"
+  },
+  {
+    name: "Money Serial Lookup",
+    description: "Explore banknote serial numbers.",
+    href: "/money-serial-number-lookup/"
+  },
+  {
+    name: "Star Note Lookup",
+    description: "Research supported replacement-note issues.",
+    href: "/star-note-lookup/"
+  },
+  {
+    name: "Banknote Collection Manager",
+    description: "Organize your personal currency collection.",
+    href: "/banknote-collection-manager/"
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      name: title,
+      description,
+      ...(canonical ? { url: canonical } : {}),
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      about: {
+        "@type": "Thing",
+        name: "United States Silver Certificates"
+      }
+    },
+    ...(canonical && Astro.site ? [{
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: new URL("/", Astro.site).href
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Silver Certificate Identifier",
+          item: canonical
+        }
+      ]
+    }] : [])
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en">
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(schema)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <Header />
+
+  <main id="main-content" class="sc-page">
+
+    <!-- HERO -->
+
+    <section class="sc-hero">
+
+      <div class="container">
+
+        <nav class="sc-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span>Silver Certificate Identifier</span>
+        </nav>
+
+        <div class="sc-hero-layout">
+
+          <div class="sc-hero-content">
+
+            <span class="sc-kicker">American Currency Archive</span>
+
+            <h1>
+              Silver certificates.
+              <em>History in your hands.</em>
+            </h1>
+
+            <p>
+              Identify your historical American banknote by its denomination,
+              series, Treasury seal and distinctive design. Discover what
+              makes your certificate worth researching.
+            </p>
+
+            <div class="sc-hero-actions">
+
+              <a href="#identifier" class="sc-primary">
+                Identify my certificate
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a href="#catalog" class="sc-secondary">
+                Explore the archive
+              </a>
+
+            </div>
+
+            <div class="sc-hero-facts">
+
+              <div>
+                <strong>1878</strong>
+                <span>First authorized</span>
+              </div>
+
+              <div>
+                <strong>9</strong>
+                <span>Historical denominations</span>
+              </div>
+
+              <div>
+                <strong>{certificates.length}</strong>
+                <span>Reference entries</span>
+              </div>
+
+            </div>
+
+          </div>
+
+          <div class="sc-hero-art" aria-hidden="true">
+
+            <div class="sc-orbit sc-orbit-one"></div>
+            <div class="sc-orbit sc-orbit-two"></div>
+            <div class="sc-orbit sc-orbit-three"></div>
+
+            <div class="sc-archive-document">
+
+              <div class="sc-document-top">
+                <span>NOTEFOLIO ARCHIVE</span>
+                <span>US · HISTORICAL</span>
+              </div>
+
+              <div class="sc-document-center">
+
+                <div class="sc-rosette">
+                  <span>Ag</span>
+                </div>
+
+                <div>
+                  <small>Historical currency</small>
+                  <strong>Silver</strong>
+                  <span>Certificate</span>
+                </div>
+
+              </div>
+
+              <div class="sc-document-bottom">
+                <span>EST. 1878</span>
+                <span>ARCHIVAL STUDY</span>
+              </div>
+
+            </div>
+
+            <div class="sc-art-caption">
+              Illustrative archival design
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- IDENTIFICATION WORKSPACE -->
+
+    <section class="container sc-section" id="identifier">
+
+      <div class="sc-section-heading">
+
+        <div>
+          <span class="sc-eyebrow">Identification workspace</span>
+          <h2>Find your Silver Certificate</h2>
+        </div>
+
+        <p>
+          Enter the characteristics visible on your note.
+          Unknown fields can be left blank.
+        </p>
+
+      </div>
+
+      <div class="sc-workspace">
+
+        <form id="sc-form" class="sc-form">
+
+          <div class="sc-form-header">
+            <h3>Certificate details</h3>
+
+            <button type="reset" class="sc-text-button">
+              Reset fields
+            </button>
+          </div>
+
+          <fieldset>
+
+            <legend>Denomination</legend>
+
+            <div class="sc-denominations">
+
+              <label>
+                <input type="radio" name="denomination" value="" checked />
+                <span>All</span>
+              </label>
+
+              {denominations.map(denomination => (
+                <label>
+                  <input
+                    type="radio"
+                    name="denomination"
+                    value={String(denomination)}
+                  />
+                  <span>{money(denomination)}</span>
+                </label>
+              ))}
+
+            </div>
+
+          </fieldset>
+
+          <div class="sc-fields">
+
+            <div class="sc-field">
+
+              <label for="sc-series">Printed series</label>
+
+              <input
+                id="sc-series"
+                name="series"
+                type="text"
+                placeholder="e.g. 1935A"
+                maxlength="10"
+                autocomplete="off"
+                spellcheck="false"
+              />
+
+              <small>
+                A year alone includes lettered variations.
+              </small>
+
+            </div>
+
+            <div class="sc-field">
+
+              <label for="sc-size">Physical format</label>
+
+              <select id="sc-size" name="size">
+                <option value="">Not sure</option>
+                <option value="small">Small-size, about 156 × 66 mm</option>
+                <option value="large">Large-size historical note</option>
+              </select>
+
+            </div>
+
+          </div>
+
+          <fieldset>
+
+            <legend>Treasury seal color</legend>
+
+            <div class="sc-seal-options">
+
+              <label>
+                <input type="radio" name="seal" value="" checked />
+                <span class="sc-seal-choice">Not sure</span>
+              </label>
+
+              {seals.map(seal => (
+                <label>
+                  <input
+                    type="radio"
+                    name="seal"
+                    value={seal.color}
+                  />
+
+                  <span class="sc-seal-choice">
+                    <i
+                      class:list={["sc-dot", `sc-${seal.color}`]}
+                      aria-hidden="true"
+                    ></i>
+                    {seal.name}
+                  </span>
+
+                </label>
+              ))}
+
+            </div>
+
+          </fieldset>
+
+          <div class="sc-field">
+
+            <label for="sc-inscription">
+              What title appears on the banknote?
+            </label>
+
+            <select id="sc-inscription" name="inscription">
+              <option value="">Not sure</option>
+              <option value="silver">Silver Certificate</option>
+              <option value="deposit">Historical Certificate of Deposit</option>
+              <option value="federal">Federal Reserve Note</option>
+              <option value="usnote">United States Note</option>
+              <option value="other">Another classification</option>
+            </select>
+
+          </div>
+
+          <div class="sc-field">
+
+            <label for="sc-serial">
+              Serial number
+              <span class="sc-optional">Optional</span>
+            </label>
+
+            <input
+              id="sc-serial"
+              name="serial"
+              type="text"
+              placeholder="e.g. A00001221A"
+              maxlength="30"
+              autocomplete="off"
+              spellcheck="false"
+            />
+
+            <small>
+              Used for numerical pattern research only.
+              Historical formats can vary.
+            </small>
+
+          </div>
+
+          <button type="submit" class="sc-submit">
+            Find matching certificates
+            <span aria-hidden="true">↗</span>
+          </button>
+
+          <p class="sc-privacy">
+            Your information is processed locally in your browser.
+          </p>
+
+        </form>
+
+        <aside class="sc-inspection">
+
+          <div class="sc-inspection-heading">
+            <span class="sc-eyebrow">Identification guide</span>
+            <h3>Look beyond the date.</h3>
+
+            <p>
+              A banknote's printed classification is more informative
+              than its age alone.
+            </p>
+          </div>
+
+          <div class="sc-note-preview" aria-hidden="true">
+
+            <div class="sc-preview-label">
+              IDENTIFICATION DIAGRAM
+            </div>
+
+            <div id="sc-preview-heading">
+              SILVER CERTIFICATE
+            </div>
+
+            <div class="sc-preview-main">
+
+              <div id="sc-preview-value">$1</div>
+
+              <div class="sc-preview-portrait">
+                <svg
+                  viewBox="0 0 80 90"
+                  width="58"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                >
+                  <ellipse cx="40" cy="45" rx="36" ry="42" />
+                  <circle cx="40" cy="31" r="14" />
+                  <path d="M15 72c5-29 45-29 50 0" />
+                  <ellipse cx="40" cy="45" rx="31" ry="37" />
+                </svg>
+              </div>
+
+              <div id="sc-preview-seal">SC</div>
+
+            </div>
+
+            <div class="sc-preview-footer">
+              <span id="sc-preview-serial">A00001221A</span>
+              <span id="sc-preview-series">SERIES —</span>
+            </div>
+
+          </div>
+
+          <p class="sc-preview-caption">
+            Diagram only — not an actual banknote design.
+          </p>
+
+          <div class="sc-inspection-tips">
+
+            <div>
+              <span>01</span>
+              <div>
+                <strong>Printed title</strong>
+                <p>Look for the currency classification.</p>
+              </div>
+            </div>
+
+            <div>
+              <span>02</span>
+              <div>
+                <strong>Series inscription</strong>
+                <p>Include any letter after the year.</p>
+              </div>
+            </div>
+
+            <div>
+              <span>03</span>
+              <div>
+                <strong>Treasury seal</strong>
+                <p>Identify its color and special markings.</p>
+              </div>
+            </div>
+
+            <div>
+              <span>04</span>
+              <div>
+                <strong>Front and reverse</strong>
+                <p>Compare portraits, engravings and overprints.</p>
+              </div>
+            </div>
+
+          </div>
+
+        </aside>
+
+      </div>
+
+      <!-- DYNAMIC RESULT -->
+
+      <div
+        id="sc-result"
+        class="sc-result result-panel"
+        aria-live="polite"
+        tabindex="-1"
+        hidden
+      >
+
+        <div>
+          <span class="sc-eyebrow">Research result</span>
+          <h3 id="sc-result-title"></h3>
+          <p id="sc-result-message"></p>
+          <p id="sc-serial-message"></p>
+        </div>
+
+        <div class="sc-result-actions">
+
+          <a href="#catalog" class="sc-primary" id="sc-view-records">
+            View matching records
+          </a>
+
+          <a
+            href="/fancy-serial-number-checker/"
+            class="sc-secondary"
+            id="sc-check-serial"
+          >
+            Check serial patterns
+          </a>
+
+        </div>
+
+      </div>
+
+      <noscript>
+        <p class="sc-notice">
+          Enable JavaScript to use the interactive identifier.
+          The complete reference catalog remains available below.
+        </p>
+      </noscript>
+
+    </section>
+
+    <!-- SEAL GUIDE -->
+
+    <section class="container sc-section">
+
+      <div class="sc-section-heading">
+
+        <div>
+          <span class="sc-eyebrow">Visual recognition</span>
+          <h2>What does the seal color mean?</h2>
+        </div>
+
+        <p>
+          Seal color is an identification clue,
+          not an automatic indicator of rarity or authenticity.
+        </p>
+
+      </div>
+
+      <div class="sc-seal-grid">
+
+        {seals.map(seal => (
+
+          <article class="sc-seal-card">
+
+            <div
+              class:list={["sc-seal-emblem", `sc-${seal.color}`]}
+              aria-hidden="true"
+            >
+              <span>US</span>
+            </div>
+
+            <h3>{seal.name}</h3>
+            <p>{seal.description}</p>
+
+          </article>
+
+        ))}
+
+      </div>
+
+    </section>
+
+    <!-- REFERENCE CATALOG -->
+
+    <section id="catalog" class="sc-catalog-section">
+
+      <div class="container">
+
+        <div class="sc-section-heading">
+
+          <div>
+            <span class="sc-eyebrow">Historical reference catalog</span>
+            <h2>Explore documented certificates</h2>
+          </div>
+
+          <p>
+            Compare historical designs with records from the Smithsonian
+            and the Bureau of Engraving and Printing.
+          </p>
+
+        </div>
+
+        <div class="sc-catalog-toolbar">
+
+          <div class="sc-catalog-search">
+
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              aria-hidden="true"
+            >
+              <circle cx="10.5" cy="10.5" r="6.5" />
+              <path d="m16 16 5 5" />
+            </svg>
+
+            <input
+              id="sc-catalog-search"
+              type="search"
+              placeholder="Search names, series, portraits..."
+              aria-label="Search the certificate catalog"
+            />
+
+          </div>
+
+          <div class="sc-catalog-controls">
+
+            <span id="sc-count" role="status">
+              {certificates.length} reference entries
+            </span>
+
+            <button id="sc-clear-filters" class="sc-text-button" type="button">
+              Show all
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="sc-catalog-grid" id="sc-catalog-grid">
+
+          {certificates.map(note => (
+
+            <article
+              class="sc-record"
+              data-denomination={note.denomination}
+              data-series={note.series}
+              data-size={note.size}
+              data-seal={note.seal}
+              data-search={[
+                note.denomination,
+                money(note.denomination),
+                note.series,
+                note.name,
+                note.front,
+                note.back,
+                note.details,
+                note.category,
+                note.seal
+              ].join(" ").toLowerCase()}
+            >
+
+              <div class="sc-record-visual">
+
+                <div class="sc-record-top">
+                  <span>{note.series}</span>
+                  <span>{note.size === "large" ? "Large size" : "Small size"}</span>
+                </div>
+
+                <div class="sc-record-face">
+
+                  <strong>{money(note.denomination)}</strong>
+
+                  <div
+                    class:list={[
+                      "sc-record-seal",
+                      `sc-${note.seal}`
+                    ]}
+                    aria-hidden="true"
+                  >
+                    SC
+                  </div>
+
+                </div>
+
+                <span class="sc-record-category">
+                  {note.category}
+                </span>
+
+              </div>
+
+              <div class="sc-record-content">
+
+                <h3>{note.name}</h3>
+
+                <p>{note.details}</p>
+
+                <dl class="sc-record-meta">
+
+                  <div>
+                    <dt>Series</dt>
+                    <dd>{note.series}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Treasury seal</dt>
+                    <dd>
+                      {note.seal === "unspecified"
+                        ? "Verify exact variety"
+                        : note.seal}
+                    </dd>
+                  </div>
+
+                </dl>
+
+                <details class="sc-record-details">
+
+                  <summary>Design characteristics</summary>
+
+                  <dl>
+
+                    <dt>Front</dt>
+                    <dd>{note.front}</dd>
+
+                    <dt>Reverse</dt>
+                    <dd>{note.back}</dd>
+
+                  </dl>
+
+                </details>
+
+                <a
+                  href={note.source}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="sc-source-link"
+                >
+                  {note.sourceName}
+                  <span aria-hidden="true">↗</span>
+                </a>
+
+              </div>
+
+            </article>
+
+          ))}
+
+        </div>
+
+        <div id="sc-empty" class="sc-empty" hidden>
+
+          <h3>No matching reference entries</h3>
+
+          <p>
+            Try removing a filter or searching by the four-digit series year.
+            A missing entry does not mean your banknote is invalid or counterfeit.
+          </p>
+
+        </div>
+
+        <p class="sc-catalog-disclaimer">
+          This is a selected reference catalog, not a complete list of every
+          signature combination, historical series, replacement note, printing
+          variation or surviving specimen. Illustrations are abstract
+          identification graphics rather than reproductions of banknotes.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- HISTORICAL TIMELINE -->
+
+    <section class="container sc-section">
+
+      <div class="sc-section-heading">
+
+        <div>
+          <span class="sc-eyebrow">Monetary history</span>
+          <h2>From silver to paper.</h2>
+        </div>
+
+        <p>
+          Nearly nine decades of American currency history,
+          from the first certificates to the end of silver redemption.
+        </p>
+
+      </div>
+
+      <div class="sc-timeline">
+
+        {timeline.map(event => (
+
+          <article class="sc-timeline-event">
+
+            <div class="sc-timeline-year">{event.year}</div>
+
+            <div class="sc-timeline-point" aria-hidden="true"></div>
+
+            <div class="sc-timeline-content">
+              <h3>{event.title}</h3>
+              <p>{event.description}</p>
+            </div>
+
+          </article>
+
+        ))}
+
+      </div>
+
+      <a
+        href={historySource}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="sc-source-link"
+      >
+        Read the official BEP historical fact sheet ↗
+      </a>
+
+    </section>
+
+    <!-- VALUE RESEARCH -->
+
+    <section class="container sc-section">
+
+      <div class="sc-value-panel">
+
+        <div class="sc-value-intro">
+
+          <span class="sc-eyebrow">Collector research</span>
+
+          <h2>What is your Silver Certificate worth?</h2>
+
+          <p>
+            The number printed on a banknote establishes its face value.
+            Its collectible value is a separate question.
+          </p>
+
+          <p>
+            There is no reliable universal price for every 1935 or 1957
+            Silver Certificate. Evaluate the exact variety and compare
+            recent completed sales of equivalent examples.
+          </p>
+
+          <a
+            href="https://currency.ha.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="sc-primary"
+          >
+            Research historical auction results ↗
+          </a>
+
+        </div>
+
+        <div class="sc-value-factors">
+
+          {[
+            ["Exact series", "Identify the year, suffix and signature combination."],
+            ["Physical condition", "Check folds, tears, stains, trimming and paper damage."],
+            ["Replacement status", "Determine whether a star marking represents a replacement issue."],
+            ["Historical variety", "Look for emergency seals, overprints and documented design differences."],
+            ["Serial number", "Recognized numerical patterns may create additional collector interest."],
+            ["Comparable sales", "Use recently completed sales of genuinely comparable notes."]
+          ].map(([name, text]) => (
+
+            <article>
+              <span class="sc-factor-dot" aria-hidden="true"></span>
+
+              <div>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </div>
+            </article>
+
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- EDUCATIONAL CONTENT -->
+
+    <section class="container sc-section sc-editorial">
+
+      <div class="sc-section-heading">
+
+        <div>
+          <span class="sc-eyebrow">Understanding your banknote</span>
+          <h2>A collector's identification guide</h2>
+        </div>
+
+      </div>
+
+      <div class="sc-editorial-grid">
+
+        <article>
+
+          <h3>1935 Silver Certificate dollar bills</h3>
+
+          <p>
+            The 1935 series family includes multiple lettered variations
+            and special wartime issues. Record the exact letter after
+            the printed series year instead of identifying every example
+            simply as a 1935 dollar bill.
+          </p>
+
+          <p>
+            Ordinary small-size silver certificates typically feature blue
+            seals. Hawaii and yellow-seal emergency issues require
+            separate identification.
+          </p>
+
+          <button type="button" class="sc-quick-filter" data-quick-series="1935">
+            Browse 1935 references →
+          </button>
+
+        </article>
+
+        <article>
+
+          <h3>1957 Silver Certificate dollar bills</h3>
+
+          <p>
+            The 1957 design family represents the later generation
+            of one-dollar Silver Certificates. Its familiar Washington
+            portrait resembles modern one-dollar notes, but the
+            currency classification and blue Treasury seal are important
+            distinguishing features.
+          </p>
+
+          <p>
+            Series 1957, 1957A and 1957B should be researched separately.
+            Their dates alone do not determine collectible rarity.
+          </p>
+
+          <button type="button" class="sc-quick-filter" data-quick-series="1957">
+            Browse 1957 references →
+          </button>
+
+        </article>
+
+        <article>
+
+          <h3>Large-size historical certificates</h3>
+
+          <p>
+            Earlier American paper currency was physically larger than
+            today's banknotes. These certificates include designs such
+            as Martha Washington, the 1896 Educational Series and the
+            1899 Black Eagle.
+          </p>
+
+          <p>
+            Compare the front and reverse artwork against museum examples.
+            Historical seal styles and serial formats are not always
+            compatible with modern currency identification rules.
+          </p>
+
+        </article>
+
+        <article>
+
+          <h3>Silver Certificates versus modern dollar bills</h3>
+
+          <p>
+            Federal Reserve Notes and Silver Certificates are different
+            classifications of United States paper currency, even when
+            their denominations and portraits are similar.
+          </p>
+
+          <p>
+            Silver Certificates also should not be classified using modern
+            Federal Reserve district and print-run rules.
+          </p>
+
+          <a href="/one-dollar-bill-lookup/" class="sc-source-link">
+            Explore the $1 bill identification tool →
+          </a>
+
+        </article>
+
+      </div>
+
+      <div class="sc-preservation">
+
+        <div>
+          <span class="sc-eyebrow">Preservation</span>
+          <h3>Protect the original condition.</h3>
+        </div>
+
+        <p>
+          Avoid cleaning, ironing, taping or laminating collectible
+          paper currency. Store it flat in an archival-quality holder
+          and away from moisture, direct sunlight and unnecessary handling.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section class="container sc-section">
+
+      <div class="sc-faq-layout">
+
+        <div>
+          <span class="sc-eyebrow">Common questions</span>
+          <h2>Silver Certificate FAQs</h2>
+          <p>Practical answers for new and experienced collectors.</p>
+        </div>
+
+        <div class="sc-faq-list">
+
+          {faqs.map(faq => (
+
+            <details class="sc-faq-item">
+
+              <summary>
+                {faq.question}
+                <span aria-hidden="true">+</span>
+              </summary>
+
+              <p>{faq.answer}</p>
+
+            </details>
+
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- OFFICIAL SOURCES -->
+
+    <section class="container sc-section">
+
+      <div class="sc-section-heading">
+
+        <div>
+          <span class="sc-eyebrow">Research transparency</span>
+          <h2>Sources and methodology</h2>
+        </div>
+
+      </div>
+
+      <div class="sc-sources">
+
+        <a
+          href={historySource}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>01</span>
+          <div>
+            <strong>Bureau of Engraving and Printing</strong>
+            <p>Silver Certificate historical fact sheet</p>
+          </div>
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <a
+          href={redemptionSource}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>02</span>
+          <div>
+            <strong>BEP Currency Notes</strong>
+            <p>Historical currency classifications and redemption history</p>
+          </div>
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <a
+          href={militarySource}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>03</span>
+          <div>
+            <strong>Special and Allied Military Currency</strong>
+            <p>Official history of wartime currency issues</p>
+          </div>
+          <span aria-hidden="true">↗</span>
+        </a>
+
+        <a
+          href="https://americanhistory.si.edu/collections"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>04</span>
+          <div>
+            <strong>Smithsonian National Museum of American History</strong>
+            <p>National Numismatic Collection reference records</p>
+          </div>
+          <span aria-hidden="true">↗</span>
+        </a>
+
+      </div>
+
+      <p class="sc-catalog-disclaimer">
+        NoteFolio is an independent educational utility. It is not affiliated
+        with the United States Treasury, the Federal Reserve or the Smithsonian.
+        Reference matches are informational and do not certify authenticity,
+        production rarity or monetary market value.
+      </p>
+
+    </section>
+
+    <!-- INTERNAL LINKS -->
+
+    <section class="container sc-section">
+
+      <div class="sc-section-heading">
+
+        <div>
+          <span class="sc-eyebrow">Continue exploring</span>
+          <h2>More banknote research tools</h2>
+        </div>
+
+      </div>
+
+      <div class="sc-related-grid">
+
+        {relatedTools.map(tool => (
+
+          <a href={tool.href} class="sc-related-card">
+
+            <div>
+              <h3>{tool.name}</h3>
+              <p>{tool.description}</p>
+            </div>
+
+            <span aria-hidden="true">↗</span>
+
+          </a>
+
+        ))}
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+
+  <Footer />
+
+  <!-- INTERACTION ENGINE -->
+
+  <script>
+
+    import "../animations.js";
+    import { animate } from "motion";
+
+    const form = document.querySelector<HTMLFormElement>("#sc-form")!;
+    const catalog = document.querySelector<HTMLElement>("#catalog")!;
+    const search = document.querySelector<HTMLInputElement>("#sc-catalog-search")!;
+    const count = document.querySelector<HTMLElement>("#sc-count")!;
+    const empty = document.querySelector<HTMLElement>("#sc-empty")!;
+
+    const result = document.querySelector<HTMLElement>("#sc-result")!;
+    const resultTitle = document.querySelector<HTMLElement>("#sc-result-title")!;
+    const resultMessage = document.querySelector<HTMLElement>("#sc-result-message")!;
+    const serialMessage = document.querySelector<HTMLElement>("#sc-serial-message")!;
+
+    const viewRecords = document.querySelector<HTMLAnchorElement>("#sc-view-records")!;
+    const serialLink = document.querySelector<HTMLAnchorElement>("#sc-check-serial")!;
+
+    const previewValue = document.querySelector<HTMLElement>("#sc-preview-value")!;
+    const previewSeal = document.querySelector<HTMLElement>("#sc-preview-seal")!;
+    const previewSerial = document.querySelector<HTMLElement>("#sc-preview-serial")!;
+    const previewSeries = document.querySelector<HTMLElement>("#sc-preview-series")!;
+    const previewHeading = document.querySelector<HTMLElement>("#sc-preview-heading")!;
+
+    const seriesInput = document.querySelector<HTMLInputElement>("#sc-series")!;
+    const serialInput = document.querySelector<HTMLInputElement>("#sc-serial")!;
+
+    const records = Array.from(
+      document.querySelectorAll<HTMLElement>(".sc-record")
+    );
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
+
+    const sealColors: Record<string, string> = {
+      blue: "#285c99",
+      brown: "#82583c",
+      yellow: "#a47a18",
+      red: "#a64747",
+      green: "#356b4f"
+    };
+
+    type Filters = {
+      denomination: string;
+      series: string;
+      size: string;
+      seal: string;
+      inscription: string;
+      serial: string;
+    };
+
+    let activeFilters: Filters | null = null;
+
+    function normalizeSeries(value: string): string {
+
+      return value
+        .toUpperCase()
+        .trim()
+        .replace(/^SERIES(?:\s+OF)?\s*/i, "")
+        .replace(/\s+/g, "");
+
+    }
+
+    function normalizeSerial(value: string): string {
+
+      return value
+        .toUpperCase()
+        .replace(/\s+/g, "")
+        .replace(/★|☆|✱/g, "*");
+
+    }
+
+    function readFilters(): Filters {
+
+      const data = new FormData(form);
+
+      return {
+        denomination: String(data.get("denomination") || ""),
+        series: normalizeSeries(String(data.get("series") || "")),
+        size: String(data.get("size") || ""),
+        seal: String(data.get("seal") || ""),
+        inscription: String(data.get("inscription") || ""),
+        serial: normalizeSerial(String(data.get("serial") || ""))
+      };
+
+    }
+
+    function updatePreview(): void {
+
+      const filters = readFilters();
+
+      previewValue.textContent = filters.denomination
+        ? "$" + Number(filters.denomination).toLocaleString("en-US")
+        : "$1";
+
+      previewSeries.textContent = filters.series
+        ? "SERIES " + filters.series
+        : "SERIES —";
+
+      previewSerial.textContent =
+        filters.serial || "A00001221A";
+
+      previewSeal.style.color =
+        sealColors[filters.seal] || sealColors.blue;
+
+      const headings: Record<string, string> = {
+        silver: "SILVER CERTIFICATE",
+        deposit: "CERTIFICATE OF DEPOSIT",
+        federal: "FEDERAL RESERVE NOTE",
+        usnote: "UNITED STATES NOTE",
+        other: "HISTORICAL BANKNOTE"
+      };
+
+      previewHeading.textContent =
+        headings[filters.inscription] || "SILVER CERTIFICATE";
+
+    }
+
+    function matchesRecord(
+      record: HTMLElement,
+      filters: Filters | null
+    ): boolean {
+
+      if (!filters) return true;
+
+      if (
+        filters.inscription === "federal" ||
+        filters.inscription === "usnote" ||
+        filters.inscription === "other"
+      ) {
+        return false;
+      }
+
+      if (
+        filters.denomination &&
+        record.dataset.denomination !== filters.denomination
+      ) {
+        return false;
+      }
+
+      if (
+        filters.size &&
+        record.dataset.size !== filters.size
+      ) {
+        return false;
+      }
+
+      if (
+        filters.seal &&
+        record.dataset.seal !== filters.seal
+      ) {
+        return false;
+      }
+
+      if (
+        filters.inscription === "deposit" &&
+        record.dataset.series !== "1878"
+      ) {
+        return false;
+      }
+
+      if (filters.series) {
+
+        const recordSeries = record.dataset.series || "";
+
+        const isYearOnly = /^\d{4}$/.test(filters.series);
+
+        if (isYearOnly) {
+
+          if (!recordSeries.startsWith(filters.series)) {
+            return false;
+          }
+
+        } else if (recordSeries !== filters.series) {
+
+          return false;
+
+        }
+
+      }
+
+      return true;
+
+    }
+
+    function renderCatalog(): number {
+
+      const query = search.value.trim().toLowerCase();
+
+      const normalizedQuery = query.replace(/\s+/g, "");
+
+      let visible = 0;
+
+      for (const record of records) {
+
+        const searchableText = record.dataset.search || "";
+
+        const searchMatch =
+          !query ||
+          searchableText.includes(query) ||
+          (
+            /^\d{4}[a-z]?$/i.test(normalizedQuery) &&
+            (record.dataset.series || "")
+              .toLowerCase()
+              .startsWith(normalizedQuery)
+          );
+
+        const match =
+          matchesRecord(record, activeFilters) && searchMatch;
+
+        record.hidden = !match;
+
+        if (match) visible++;
+
+      }
+
+      count.textContent =
+        `${visible} of ${records.length} reference entries`;
+
+      empty.hidden = visible !== 0;
+
+      return visible;
+
+    }
+
+    function showResult(
+      filters: Filters,
+      visible: number,
+      shouldFocus = true
+    ): void {
+
+      result.hidden = false;
+
+      serialMessage.textContent = "";
+
+      viewRecords.hidden = visible === 0;
+
+      serialLink.href = "/fancy-serial-number-checker/";
+
+      serialLink.hidden = true;
+
+      const differentClassification =
+        ["federal", "usnote", "other"].includes(filters.inscription);
+
+      if (differentClassification) {
+
+        resultTitle.textContent = "Different currency classification";
+
+        resultMessage.textContent =
+          "The selected printed title is not a Silver Certificate classification. Use the general banknote lookup to continue researching your note.";
+
+        viewRecords.hidden = false;
+        viewRecords.href = "/money-serial-number-lookup/";
+        viewRecords.textContent = "Open money serial lookup";
+
+      } else if (visible > 0) {
+
+        resultTitle.textContent =
+          `${visible} compatible reference ${visible === 1 ? "entry" : "entries"}`;
+
+        resultMessage.textContent =
+          "These records match the characteristics you selected. Compare both sides of your physical note with the original reference sources. A match is not an authenticity determination.";
+
+        viewRecords.href = "#catalog";
+        viewRecords.textContent = "View matching records";
+
+      } else {
+
+        resultTitle.textContent = "Additional research required";
+
+        resultMessage.textContent =
+          "No record in our selected catalog matches all the entered characteristics. Historical varieties may be missing, and some seal colors are not individually cataloged. Try removing a filter or entering the four-digit series year.";
+
+      }
+
+      if (filters.serial) {
+
+        const match = filters.serial.match(
+          /^[A-Z*]?(\d{8})[A-Z*]?$/
+        );
+
+        if (match) {
+
+          const digits = match[1];
+
+          const hasStar = filters.serial.includes("*");
+
+          serialMessage.textContent = hasStar
+            ? "A star marking is present. Historical replacement-note status and production rarity require separate verification."
+            : `Eight-digit numerical component detected: ${digits}. You can research its mathematical patterns separately.`;
+
+          serialLink.href =
+            "/fancy-serial-number-checker/?" +
+            new URLSearchParams({
+              currency: "USD",
+              serial: digits
+            }).toString();
+
+          serialLink.hidden = false;
+
+        } else {
+
+          serialMessage.textContent =
+            "This serial does not match our supported eight-digit pattern input. Historical formats vary, so this does not establish an invalid or counterfeit note.";
+
+        }
+
+      }
+
+      if (!reducedMotion.matches) {
+
+        animate(
+          result,
+          {
+            opacity: [0, 1],
+            transform: ["translateY(12px)", "translateY(0)"]
+          },
+          {
+            duration: 0.35,
+            ease: "easeOut"
+          }
+        );
+
+      }
+
+      if (shouldFocus) {
+        result.focus({ preventScroll: true });
+        result.scrollIntoView({
+          behavior: reducedMotion.matches ? "auto" : "smooth",
+          block: "nearest"
+        });
+      }
+
+    }
+
+    function applyFilters(shouldFocus = true): void {
+
+      const filters = readFilters();
+
+      if (
+        filters.series &&
+        !/^\d{4}[A-Z]?$/.test(filters.series)
+      ) {
+
+        seriesInput.setCustomValidity(
+          "Enter a four-digit series year with an optional letter, such as 1935A."
+        );
+
+        seriesInput.reportValidity();
+
+        return;
+
+      }
+
+      seriesInput.setCustomValidity("");
+
+      activeFilters = filters;
+
+      search.value = "";
+
+      const visible = renderCatalog();
+
+      showResult(filters, visible, shouldFocus);
+
+    }
+
+    form.addEventListener("submit", event => {
+
+      event.preventDefault();
+
+      applyFilters();
+
+    });
+
+    form.addEventListener("input", () => {
+
+      seriesInput.setCustomValidity("");
+
+      updatePreview();
+
+      if (!result.hidden) {
+
+        result.hidden = true;
+
+        activeFilters = null;
+
+        renderCatalog();
+
+      }
+
+    });
+
+    form.addEventListener("reset", () => {
+
+      requestAnimationFrame(() => {
+
+        activeFilters = null;
+
+        search.value = "";
+
+        result.hidden = true;
+
+        seriesInput.setCustomValidity("");
+
+        updatePreview();
+
+        renderCatalog();
+
+      });
+
+    });
+
+    search.addEventListener("input", renderCatalog);
+
+    document
+      .querySelector("#sc-clear-filters")
+      ?.addEventListener("click", () => {
+
+        form.reset();
+
+      });
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-quick-series]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          form.reset();
+
+          requestAnimationFrame(() => {
+
+            seriesInput.value = button.dataset.quickSeries || "";
+
+            updatePreview();
+
+            applyFilters(false);
+
+            catalog.scrollIntoView({
+              behavior: reducedMotion.matches ? "auto" : "smooth"
+            });
+
+          });
+
+        });
+
+      });
+
+    // Optional incoming parameters from related NoteFolio tools.
+
+    const parameters = new URLSearchParams(window.location.search);
+
+    const incomingDenomination = parameters.get("denomination");
+    const incomingSeries = parameters.get("series");
+    const incomingSerial = parameters.get("serial");
+    const incomingSeal = parameters.get("seal");
+
+    if (incomingDenomination) {
+
+      const radio = Array.from(
+        form.querySelectorAll<HTMLInputElement>(
+          'input[name="denomination"]'
+        )
+      ).find(input => input.value === incomingDenomination);
+
+      if (radio) radio.checked = true;
+
+    }
+
+    if (incomingSeal) {
+
+      const radio = Array.from(
+        form.querySelectorAll<HTMLInputElement>(
+          'input[name="seal"]'
+        )
+      ).find(input => input.value === incomingSeal.toLowerCase());
+
+      if (radio) radio.checked = true;
+
+    }
+
+    if (incomingSeries) {
+      seriesInput.value = incomingSeries.slice(0, 10);
+    }
+
+    if (incomingSerial) {
+      serialInput.value = incomingSerial.slice(0, 30);
+    }
+
+    updatePreview();
+
+    renderCatalog();
+
+  </script>
+
+  <!-- PAGE-SPECIFIC DESIGN -->
+
+  <style>
+
+    .sc-page {
+      --sc-ink: #172f37;
+      --sc-blue: #285c99;
+      --sc-silver: #c9d6df;
+      --sc-paper: #f5f6f3;
+      --sc-line: #dce3e1;
+      --sc-muted: #53665f;
+      color: var(--text-primary);
+    }
+
+    .sc-page [hidden] {
+      display: none !important;
+    }
+
+    .sc-page h1,
+    .sc-page h2 {
+      font-family: var(--font-display);
+      font-weight: 500;
+      letter-spacing: -0.045em;
+      line-height: 1.08;
+    }
+
+    .sc-page h2 {
+      font-size: clamp(2rem, 3.7vw, 3.2rem);
+      margin: 8px 0 0;
+    }
+
+    .sc-page h3 {
+      letter-spacing: -0.035em;
+      line-height: 1.3;
+    }
+
+    .sc-page p {
+      line-height: 1.75;
+    }
+
+    .sc-page a,
+    .sc-page button,
+    .sc-page input,
+    .sc-page select,
+    .sc-page summary {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .sc-page :focus-visible {
+      outline: 3px solid #557eaa;
+      outline-offset: 4px;
+    }
+
+    .sc-section {
+      padding-top: 67px;
+      padding-bottom: 67px;
+      scroll-margin-top: 100px;
+    }
+
+    .sc-eyebrow,
+    .sc-kicker {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: #52736a;
+    }
+
+    /* HERO */
+
+    .sc-hero {
+      background:
+        radial-gradient(
+          ellipse at 86% 35%,
+          rgba(100, 150, 175, 0.19),
+          transparent 45%
+        ),
+        linear-gradient(125deg, #102e26, #17383c 65%, #1e3447);
+      color: #f9f8f1;
+      overflow: hidden;
+      padding: 23px 0 75px;
+      position: relative;
+    }
+
+    .sc-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: #c7d4cf;
+      margin-bottom: 47px;
+    }
+
+    .sc-breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .sc-hero-layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: center;
+      gap: 60px;
+    }
+
+    .sc-hero .sc-kicker {
+      color: #b9cfdb;
+    }
+
+    .sc-hero h1 {
+      color: #fffdf4;
+      font-size: clamp(3rem, 5.5vw, 5.4rem);
+      margin: 18px 0 23px;
+    }
+
+    .sc-hero h1 em {
+      display: block;
+      font-weight: 400;
+      color: #c1d1dc;
+    }
+
+    .sc-hero-content > p {
+      max-width: 580px;
+      color: #d0dbd7;
+      font-size: 1.04rem;
+      margin-bottom: 26px;
+    }
+
+    .sc-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sc-primary,
+    .sc-secondary,
+    .sc-submit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      min-height: 48px;
+      padding: 13px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 750;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        background 180ms ease,
+        transform 180ms ease,
+        box-shadow 180ms ease;
+    }
+
+    .sc-primary,
+    .sc-submit {
+      background: #21483c;
+      color: #fff;
+      border: 1px solid #21483c;
+    }
+
+    .sc-primary:hover,
+    .sc-submit:hover {
+      background: #30634f;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    .sc-secondary {
+      color: #21483c;
+      border: 1px solid #cbd7d0;
+      background: transparent;
+    }
+
+    .sc-secondary:hover {
+      background: #edf2ee;
+    }
+
+    .sc-hero .sc-primary,
+    .sc-value-panel .sc-primary {
+      background: #dce6ec;
+      border-color: #dce6ec;
+      color: #17373a;
+    }
+
+    .sc-hero .sc-primary:hover,
+    .sc-value-panel .sc-primary:hover {
+      background: #fff;
+      color: #17373a;
+    }
+
+    .sc-hero .sc-secondary {
+      color: #e3ebe8;
+      border-color: rgba(255, 255, 255, 0.23);
+    }
+
+    .sc-hero .sc-secondary:hover {
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .sc-hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 25px 36px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 25px;
+      margin-top: 36px;
+    }
+
+    .sc-hero-facts > div {
+      display: grid;
+      gap: 5px;
+    }
+
+    .sc-hero-facts strong {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-weight: 500;
+      line-height: 1;
+      color: #e3eaf0;
+    }
+
+    .sc-hero-facts span {
+      font-size: 0.72rem;
+      color: #bacdcc;
+    }
+
+    /* ORIGINAL ARCHIVAL ART */
+
+    .sc-hero-art {
+      position: relative;
+      min-height: 360px;
+      display: grid;
+      place-items: center;
+      isolation: isolate;
+    }
+
+    .sc-orbit {
+      position: absolute;
+      border: 1px solid rgba(186, 214, 231, 0.14);
+      border-radius: 50%;
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .sc-orbit-one {
+      width: 290px;
+      height: 290px;
+    }
+
+    .sc-orbit-two {
+      width: 350px;
+      height: 350px;
+    }
+
+    .sc-orbit-three {
+      width: 420px;
+      height: 420px;
+    }
+
+    .sc-archive-document {
+      width: min(100%, 410px);
+      aspect-ratio: 1.65;
+      background:
+        repeating-linear-gradient(
+          135deg,
+          transparent 0,
+          transparent 8px,
+          rgba(62, 100, 125, 0.045) 8px,
+          rgba(62, 100, 125, 0.045) 9px
+        ),
+        linear-gradient(145deg, #eef1eb, #c8d7df);
+      color: #294c61;
+      border: 1px solid #dce4e6;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 35px 90px rgba(0, 0, 0, 0.25);
+      transform: rotate(-6deg);
+      transition: transform 500ms cubic-bezier(.2,.8,.2,1);
+    }
+
+    .sc-archive-document:hover {
+      transform: rotate(0deg) translateY(-5px);
+    }
+
+    .sc-document-top,
+    .sc-document-bottom {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: monospace;
+      font-size: 9px;
+      letter-spacing: 0.08em;
+    }
+
+    .sc-document-center {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      min-height: 137px;
+      margin: 12px 0;
+      border-top: 1px solid #8ca6b4;
+      border-bottom: 1px solid #8ca6b4;
+    }
+
+    .sc-document-center small {
+      display: block;
+      font-size: 0.64rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+    }
+
+    .sc-document-center strong {
+      display: block;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: clamp(2rem, 4vw, 3.7rem);
+      line-height: 1;
+    }
+
+    .sc-document-center > div:last-child > span {
+      font-family: var(--font-display);
+      font-size: 1.9rem;
+    }
+
+    .sc-rosette {
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 4px double #66879b;
+      background:
+        repeating-conic-gradient(
+          from 0deg,
+          rgba(72, 111, 137, 0.15) 0deg 3deg,
+          transparent 3deg 8deg
+        );
+      box-shadow: inset 0 0 0 8px #d4dfe3;
+    }
+
+    .sc-rosette span {
+      width: 73px;
+      height: 73px;
+      border: 1px solid #66879b;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: #dbe4e8;
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 2.9rem;
+    }
+
+    .sc-art-caption {
+      position: absolute;
+      bottom: 0;
+      font-size: 0.67rem;
+      letter-spacing: 0.08em;
+      color: #bdd0d8;
+    }
+
+    /* SECTION HEADINGS */
+
+    .sc-section-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 26px;
+      margin-bottom: 28px;
+    }
+
+    .sc-section-heading > p {
+      max-width: 405px;
+      color: var(--sc-muted);
+      font-size: 0.87rem;
+      margin: 0;
+    }
+
+    /* IDENTIFIER */
+
+    .sc-workspace {
+      display: grid;
+      grid-template-columns: 1.22fr 0.78fr;
+      align-items: stretch;
+      gap: 22px;
+    }
+
+    .sc-form,
+    .sc-inspection {
+      padding: clamp(22px, 3vw, 35px);
+      border: 1px solid var(--sc-line);
+      border-radius: 20px;
+      background: #fffefa;
+      min-width: 0;
+    }
+
+    .sc-form {
+      display: grid;
+      align-content: start;
+      gap: 24px;
+      box-shadow: 0 15px 45px -38px #23483c;
+    }
+
+    .sc-form-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .sc-form-header h3 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .sc-text-button {
+      background: transparent;
+      border: none;
+      color: #496e60;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      min-height: 36px;
+    }
+
+    .sc-form fieldset {
+      border: none;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .sc-form legend,
+    .sc-field > label {
+      color: #29433b;
+      font-size: 0.83rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .sc-denominations {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sc-denominations label,
+    .sc-seal-options label {
+      position: relative;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .sc-denominations input,
+    .sc-seal-options input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+    }
+
+    .sc-denominations span {
+      display: grid;
+      place-items: center;
+      min-height: 43px;
+      border: 1px solid #d8e0dc;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 750;
+      background: #fafbf8;
+      transition: all 150ms ease;
+    }
+
+    .sc-denominations input:checked + span,
+    .sc-seal-options input:checked + span {
+      background: #e7f0e9;
+      border-color: #547b67;
+      color: #21483c;
+      box-shadow: inset 0 0 0 1px #547b67;
+    }
+
+    .sc-denominations input:focus-visible + span,
+    .sc-seal-options input:focus-visible + span {
+      outline: 3px solid #557eaa;
+      outline-offset: 3px;
+    }
+
+    .sc-fields {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .sc-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .sc-field input,
+    .sc-field select {
+      width: 100%;
+      min-height: 49px;
+      padding: 11px 13px;
+      border: 1px solid #d6dfda;
+      border-radius: 9px;
+      background: #fbfcfa;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      box-sizing: border-box;
+    }
+
+    #sc-series,
+    #sc-serial {
+      font-family: monospace;
+      text-transform: uppercase;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+    }
+
+    .sc-field small {
+      display: block;
+      margin-top: 7px;
+      color: var(--sc-muted);
+      font-size: 0.72rem;
+      line-height: 1.55;
+    }
+
+    .sc-optional {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--sc-muted);
+      margin-left: 5px;
+    }
+
+    .sc-seal-options {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .sc-seal-choice {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 7px;
+      border: 1px solid #d8e0dc;
+      border-radius: 8px;
+      background: #fafbf8;
+      font-size: 0.73rem;
+      font-weight: 650;
+    }
+
+    .sc-blue { color: #285c99; }
+    .sc-brown { color: #82583c; }
+    .sc-yellow { color: #967018; }
+    .sc-red { color: #a64747; }
+    .sc-green { color: #356b4f; }
+    .sc-unspecified { color: #64736d; }
+
+    .sc-dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    .sc-submit {
+      width: 100%;
+      min-height: 54px;
+      font-size: 0.9rem;
+      justify-content: space-between;
+    }
+
+    .sc-privacy {
+      margin: -14px 0 0;
+      text-align: center;
+      color: var(--sc-muted);
+      font-size: 0.7rem;
+    }
+
+    /* INSPECTION PANEL */
+
+    .sc-inspection {
+      background:
+        radial-gradient(
+          ellipse at top right,
+          #e4ebed,
+          transparent 75%
+        ),
+        #eff3ef;
+    }
+
+    .sc-inspection-heading h3 {
+      font-family: var(--font-display);
+      font-size: clamp(1.6rem, 3vw, 2.35rem);
+      font-weight: 500;
+      margin: 10px 0;
+    }
+
+    .sc-inspection-heading p {
+      color: var(--sc-muted);
+      font-size: 0.85rem;
+    }
+
+    .sc-note-preview {
+      border: 4px double #92a7a1;
+      border-radius: 6px;
+      margin-top: 25px;
+      padding: 15px;
+      background:
+        repeating-linear-gradient(
+          45deg,
+          transparent 0px 5px,
+          #23483c08 5px 6px
+        ),
+        #f8f9ef;
+    }
+
+    .sc-preview-label {
+      font-family: monospace;
+      font-size: 8px;
+      letter-spacing: 0.13em;
+      text-align: center;
+      color: #60756b;
+    }
+
+    #sc-preview-heading {
+      text-align: center;
+      font-family: var(--font-display);
+      font-weight: 650;
+      font-size: clamp(0.8rem, 1.6vw, 1.1rem);
+      margin-top: 11px;
+    }
+
+    .sc-preview-main {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      padding: 12px 0;
+      gap: 8px;
+    }
+
+    #sc-preview-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.6rem);
+      letter-spacing: -0.08em;
+      color: #334d42;
+    }
+
+    #sc-preview-seal {
+      width: 52px;
+      height: 52px;
+      border: 4px double currentColor;
+      border-radius: 50%;
+      font-family: var(--font-display);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      color: #285c99;
+      transition: color 200ms ease;
+    }
+
+    .sc-preview-portrait {
+      color: #698075;
+    }
+
+    .sc-preview-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      color: #285c99;
+      font-family: monospace;
+      font-size: 0.7rem;
+      overflow-wrap: anywhere;
+    }
+
+    .sc-preview-caption {
+      color: var(--sc-muted);
+      font-size: 0.65rem;
+      text-align: center;
+      margin: 9px 0 25px;
+    }
+
+    .sc-inspection-tips {
+      display: grid;
+      gap: 18px;
+    }
+
+    .sc-inspection-tips > div {
+      display: flex;
+      gap: 13px;
+      align-items: flex-start;
+    }
+
+    .sc-inspection-tips > div > span {
+      display: grid;
+      place-items: center;
+      border: 1px solid #c8d6cf;
+      border-radius: 50%;
+      width: 33px;
+      height: 33px;
+      flex-shrink: 0;
+      color: #315b49;
+      font: 0.7rem monospace;
+    }
+
+    .sc-inspection-tips strong {
+      font-size: 0.84rem;
+    }
+
+    .sc-inspection-tips p {
+      font-size: 0.76rem;
+      color: var(--sc-muted);
+      margin: 3px 0 0;
+    }
+
+    /* DYNAMIC RESULT */
+
+    .sc-result {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 25px;
+      margin-top: 20px;
+      padding: 26px;
+      border: 1px solid #b9cfc3;
+      border-radius: 15px;
+      background: #eaf2eb;
+    }
+
+    .sc-result h3 {
+      font-size: 1.4rem;
+      margin: 8px 0;
+    }
+
+    .sc-result p {
+      color: #466055;
+      font-size: 0.85rem;
+      max-width: 690px;
+      margin-bottom: 5px;
+    }
+
+    .sc-result-actions {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    /* SEAL GUIDE */
+
+    .sc-seal-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .sc-seal-card {
+      background: #fffefa;
+      border: 1px solid var(--sc-line);
+      padding: 25px 19px;
+      border-radius: 15px;
+      transition: transform 220ms ease, box-shadow 220ms ease;
+    }
+
+    .sc-seal-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 35px -28px #102e26;
+    }
+
+    .sc-seal-emblem {
+      width: 63px;
+      height: 63px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      border: 5px double currentColor;
+      margin-bottom: 20px;
+    }
+
+    .sc-seal-emblem span {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+
+    .sc-seal-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.98rem;
+    }
+
+    .sc-seal-card p {
+      font-size: 0.78rem;
+      color: var(--sc-muted);
+      margin-bottom: 0;
+    }
+
+    /* HISTORICAL CATALOG */
+
+    .sc-catalog-section {
+      padding: 70px 0;
+      background: #edf1ee;
+      border-block: 1px solid var(--sc-line);
+      scroll-margin-top: 85px;
+    }
+
+    .sc-catalog-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 24px;
+    }
+
+    .sc-catalog-search {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid #cdd9d3;
+      border-radius: 9px;
+      background: #fffefa;
+      padding: 0 15px;
+      width: 100%;
+      max-width: 420px;
+      color: #648174;
+    }
+
+    .sc-catalog-search input {
+      background: transparent;
+      border: none;
+      outline: none;
+      width: 100%;
+      min-width: 0;
+      min-height: 48px;
+      font: inherit;
+      font-size: 0.84rem;
+      color: var(--text-primary);
+    }
+
+    .sc-catalog-search:focus-within {
+      outline: 2px solid #557eaa;
+      outline-offset: 2px;
+    }
+
+    .sc-catalog-controls {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 0.75rem;
+      color: var(--sc-muted);
+    }
+
+    .sc-catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      align-items: stretch;
+    }
+
+    .sc-record {
+      border: 1px solid #d2dcd7;
+      border-radius: 13px;
+      overflow: hidden;
+      background: #fffefa;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 220ms ease, transform 220ms ease;
+    }
+
+    .sc-record:hover {
+      box-shadow: 0 20px 40px -30px #173e36;
+      transform: translateY(-3px);
+    }
+
+    .sc-record-visual {
+      background:
+        repeating-linear-gradient(
+          45deg,
+          transparent 0 7px,
+          #617f8708 7px 8px
+        ),
+        linear-gradient(130deg, #e5eae7, #d6e1e6);
+      padding: 19px 22px;
+      border-bottom: 1px solid #d6dfde;
+      color: #355364;
+    }
+
+    .sc-record-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font: 0.69rem monospace;
+      text-transform: uppercase;
+    }
+
+    .sc-record-face {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 0;
+    }
+
+    .sc-record-face strong {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 4vw, 3.6rem);
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .sc-record-seal {
+      width: 58px;
+      height: 58px;
+      border: 4px double currentColor;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    .sc-record-category {
+      font-size: 0.7rem;
+      font-weight: 750;
+    }
+
+    .sc-record-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      padding: 22px;
+    }
+
+    .sc-record-content h3 {
+      color: #203a32;
+      font-size: 1.07rem;
+      margin: 0 0 10px;
+    }
+
+    .sc-record-content > p {
+      font-size: 0.81rem;
+      color: var(--sc-muted);
+      margin: 0 0 20px;
+    }
+
+    .sc-record-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: auto 0 15px;
+      padding-top: 14px;
+      border-top: 1px solid var(--sc-line);
+    }
+
+    .sc-record-meta dt,
+    .sc-record-details dt {
+      font-size: 0.68rem;
+      color: var(--sc-muted);
+    }
+
+    .sc-record-meta dd,
+    .sc-record-details dd {
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin: 5px 0 0;
+      text-transform: capitalize;
+    }
+
+    .sc-record-details {
+      border-top: 1px solid var(--sc-line);
+      border-bottom: 1px solid var(--sc-line);
+      padding: 12px 0;
+      margin-bottom: 16px;
+    }
+
+    .sc-record-details summary {
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 750;
+    }
+
+    .sc-record-details dl {
+      display: grid;
+      gap: 5px;
+      margin-top: 14px;
+    }
+
+    .sc-record-details dd {
+      text-transform: none;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .sc-source-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #315e49;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-decoration: none;
+      line-height: 1.5;
+    }
+
+    .sc-source-link:hover {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .sc-catalog-disclaimer {
+      color: var(--sc-muted);
+      font-size: 0.77rem;
+      margin: 24px 0 0;
+      max-width: 900px;
+    }
+
+    .sc-empty {
+      text-align: center;
+      padding: 50px 20px;
+      border: 1px dashed #b7c8be;
+      border-radius: 13px;
+      background: #f6f8f4;
+    }
+
+    .sc-empty p {
+      max-width: 570px;
+      margin: 12px auto 0;
+      color: var(--sc-muted);
+      font-size: 0.86rem;
+    }
+
+    /* TIMELINE */
+
+    .sc-timeline {
+      margin-top: 35px;
+      margin-bottom: 26px;
+    }
+
+    .sc-timeline-event {
+      display: grid;
+      grid-template-columns: 120px 28px 1fr;
+      gap: 18px;
+      position: relative;
+      min-height: 112px;
+      align-items: start;
+    }
+
+    .sc-timeline-year {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      letter-spacing: -0.04em;
+      color: #43645b;
+      line-height: 1.1;
+    }
+
+    .sc-timeline-point {
+      height: 100%;
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .sc-timeline-point::before {
+      content: "";
+      width: 1px;
+      background: #c9d9cf;
+      position: absolute;
+      height: calc(100% + 5px);
+      top: 10px;
+    }
+
+    .sc-timeline-point::after {
+      content: "";
+      width: 13px;
+      height: 13px;
+      background: #557e70;
+      border: 4px solid #e5ede6;
+      box-sizing: content-box;
+      border-radius: 50%;
+      position: absolute;
+      top: 4px;
+    }
+
+    .sc-timeline-event:last-child .sc-timeline-point::before {
+      display: none;
+    }
+
+    .sc-timeline-content {
+      padding: 3px 0 30px;
+      max-width: 720px;
+    }
+
+    .sc-timeline-content h3 {
+      font-size: 1.1rem;
+      margin: 0 0 8px;
+    }
+
+    .sc-timeline-content p {
+      color: var(--sc-muted);
+      font-size: 0.88rem;
+      margin: 0;
+    }
+
+    /* VALUE RESEARCH */
+
+    .sc-value-panel {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: clamp(25px, 5vw, 65px);
+      background:
+        radial-gradient(
+          ellipse at bottom right,
+          #31525a,
+          transparent 75%
+        ),
+        #102e26;
+      color: #f5f6ef;
+      padding: clamp(25px, 5vw, 55px);
+      border-radius: 22px;
+    }
+
+    .sc-value-panel .sc-eyebrow {
+      color: #bdcfd7;
+    }
+
+    .sc-value-panel h2 {
+      color: #fffdf4;
+      margin-bottom: 22px;
+    }
+
+    .sc-value-intro p {
+      font-size: 0.9rem;
+      color: #c8d8d0;
+      margin-bottom: 17px;
+    }
+
+    .sc-value-intro a {
+      margin-top: 12px;
+    }
+
+    .sc-value-factors {
+      display: grid;
+      gap: 17px;
+      align-content: center;
+    }
+
+    .sc-value-factors article {
+      display: flex;
+      align-items: start;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #ffffff16;
+    }
+
+    .sc-value-factors article:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .sc-factor-dot {
+      width: 8px;
+      height: 8px;
+      flex-shrink: 0;
+      background: #b9cdd9;
+      border-radius: 50%;
+      margin-top: 7px;
+    }
+
+    .sc-value-factors h3 {
+      color: #f6f7ef;
+      font-size: 0.88rem;
+      margin: 0 0 4px;
+    }
+
+    .sc-value-factors p {
+      color: #c8d8d0;
+      font-size: 0.77rem;
+      margin: 0;
+    }
+
+    /* EDITORIAL CONTENT */
+
+    .sc-editorial-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px 45px;
+    }
+
+    .sc-editorial-grid article {
+      border-top: 1px solid var(--sc-line);
+      padding-top: 20px;
+    }
+
+    .sc-editorial-grid h3 {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 500;
+      margin: 0 0 14px;
+    }
+
+    .sc-editorial-grid p {
+      font-size: 0.87rem;
+      color: var(--sc-muted);
+      margin: 0 0 15px;
+    }
+
+    .sc-quick-filter {
+      color: #315e49;
+      background: transparent;
+      border: none;
+      padding: 8px 0;
+      font: inherit;
+      font-size: 0.81rem;
+      font-weight: 800;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .sc-quick-filter:hover {
+      text-decoration: underline;
+    }
+
+    .sc-preservation {
+      margin-top: 35px;
+      display: grid;
+      grid-template-columns: 0.7fr 1fr;
+      gap: 30px;
+      padding: 26px;
+      border: 1px solid #d4dfd8;
+      border-radius: 13px;
+      background: #edf2eb;
+      align-items: center;
+    }
+
+    .sc-preservation h3 {
+      font-family: var(--font-display);
+      font-size: 1.7rem;
+      font-weight: 500;
+      margin: 8px 0 0;
+    }
+
+    .sc-preservation p {
+      color: var(--sc-muted);
+      font-size: 0.83rem;
+      margin: 0;
+    }
+
+    /* FAQ */
+
+    .sc-faq-layout {
+      display: grid;
+      grid-template-columns: 0.7fr 1.3fr;
+      gap: 45px;
+    }
+
+    .sc-faq-layout > div:first-child p {
+      font-size: 0.85rem;
+      color: var(--sc-muted);
+      margin-top: 15px;
+    }
+
+    .sc-faq-item {
+      border-bottom: 1px solid var(--sc-line);
+      padding: 18px 0;
+    }
+
+    .sc-faq-item:first-child {
+      padding-top: 0;
+    }
+
+    .sc-faq-item summary {
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      gap: 15px;
+      font-size: 0.91rem;
+      font-weight: 750;
+    }
+
+    .sc-faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .sc-faq-item summary span {
+      width: 27px;
+      height: 27px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #c9d7ce;
+      border-radius: 50%;
+      flex-shrink: 0;
+      color: #416a55;
+      transition: transform 200ms ease;
+    }
+
+    .sc-faq-item[open] summary span {
+      transform: rotate(45deg);
+    }
+
+    .sc-faq-item p {
+      color: var(--sc-muted);
+      font-size: 0.85rem;
+      margin: 15px 35px 0 0;
+    }
+
+    /* SOURCES */
+
+    .sc-sources {
+      border: 1px solid var(--sc-line);
+      border-radius: 13px;
+      overflow: hidden;
+      background: #fffefa;
+    }
+
+    .sc-sources > a {
+      display: grid;
+      grid-template-columns: 35px 1fr auto;
+      align-items: center;
+      gap: 18px;
+      padding: 19px 23px;
+      text-decoration: none;
+      color: inherit;
+      border-bottom: 1px solid var(--sc-line);
+      transition: background 180ms ease;
+    }
+
+    .sc-sources > a:last-child {
+      border-bottom: none;
+    }
+
+    .sc-sources > a:hover {
+      background: #edf3ee;
+    }
+
+    .sc-sources > a > span {
+      color: #557966;
+      font-family: monospace;
+      font-size: 0.8rem;
+    }
+
+    .sc-sources strong {
+      font-size: 0.87rem;
+    }
+
+    .sc-sources p {
+      margin: 4px 0 0;
+      color: var(--sc-muted);
+      font-size: 0.76rem;
+    }
+
+    /* RELATED TOOLS */
+
+    .sc-related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+
+    .sc-related-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      gap: 12px;
+      text-decoration: none;
+      padding: 24px;
+      border-radius: 13px;
+      border: 1px solid var(--sc-line);
+      color: var(--text-primary);
+      background: #fffefa;
+      transition:
+        transform 200ms ease,
+        background 200ms ease,
+        border-color 200ms ease;
+    }
+
+    .sc-related-card:hover {
+      transform: translateY(-3px);
+      border-color: #8bab96;
+      background: #edf2ea;
+    }
+
+    .sc-related-card h3 {
+      font-size: 0.98rem;
+      margin: 0 0 8px;
+    }
+
+    .sc-related-card p {
+      font-size: 0.78rem;
+      color: var(--sc-muted);
+      margin: 0;
+    }
+
+    .sc-related-card > span {
+      font-size: 1.1rem;
+      color: #416a55;
+    }
+
+    .sc-notice {
+      background: #fff3d9;
+      padding: 17px;
+      margin-top: 15px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1024px) {
+
+      .sc-hero-layout {
+        gap: 30px;
+      }
+
+      .sc-workspace {
+        grid-template-columns: 1.08fr 0.92fr;
+      }
+
+      .sc-seal-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .sc-catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sc-related-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+    }
+
+    @media (max-width: 760px) {
+
+      .sc-section {
+        padding-top: 43px;
+        padding-bottom: 43px;
+      }
+
+      .sc-hero {
+        padding: 19px 0 45px;
+      }
+
+      .sc-breadcrumb {
+        margin-bottom: 30px;
+      }
+
+      .sc-hero-layout,
+      .sc-workspace,
+      .sc-value-panel,
+      .sc-faq-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .sc-hero-art {
+        min-height: 280px;
+      }
+
+      .sc-orbit-three {
+        width: 320px;
+        height: 320px;
+      }
+
+      .sc-orbit-two {
+        width: 275px;
+        height: 275px;
+      }
+
+      .sc-orbit-one {
+        width: 220px;
+        height: 220px;
+      }
+
+      .sc-section-heading {
+        align-items: start;
+        flex-direction: column;
+        gap: 13px;
+        margin-bottom: 22px;
+      }
+
+      .sc-section-heading > p {
+        max-width: 100%;
+      }
+
+      .sc-result {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .sc-result-actions {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .sc-catalog-section {
+        padding: 45px 0;
+      }
+
+      .sc-editorial-grid {
+        grid-template-columns: 1fr;
+        gap: 25px;
+      }
+
+      .sc-preservation {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+
+      .sc-timeline-event {
+        grid-template-columns: 80px 22px 1fr;
+        gap: 10px;
+      }
+
+      .sc-timeline-year {
+        font-size: 1.6rem;
+      }
+
+    }
+
+    @media (max-width: 480px) {
+
+      .sc-hero h1 {
+        font-size: 3rem;
+      }
+
+      .sc-hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .sc-hero-facts {
+        gap: 20px;
+      }
+
+      .sc-archive-document {
+        padding: 14px;
+      }
+
+      .sc-document-center {
+        gap: 12px;
+      }
+
+      .sc-rosette {
+        width: 86px;
+        height: 86px;
+      }
+
+      .sc-rosette span {
+        width: 55px;
+        height: 55px;
+        font-size: 2rem;
+      }
+
+      .sc-document-center > div:last-child > span {
+        font-size: 1.4rem;
+      }
+
+      .sc-form,
+      .sc-inspection {
+        padding: 19px;
+      }
+
+      .sc-fields {
+        grid-template-columns: 1fr;
+      }
+
+      .sc-denominations {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 5px;
+      }
+
+      .sc-denominations span {
+        font-size: 0.72rem;
+      }
+
+      .sc-seal-options {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .sc-seal-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .sc-seal-card {
+        padding: 20px 15px;
+      }
+
+      .sc-catalog-grid,
+      .sc-related-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sc-catalog-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .sc-catalog-controls {
+        justify-content: space-between;
+      }
+
+      .sc-result-actions {
+        flex-direction: column;
+      }
+
+      .sc-timeline-event {
+        grid-template-columns: 65px 19px 1fr;
+        gap: 8px;
+      }
+
+      .sc-timeline-year {
+        font-size: 1.35rem;
+      }
+
+      .sc-sources > a {
+        padding: 16px;
+        gap: 9px;
+        grid-template-columns: 22px 1fr auto;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .sc-page *,
+      .sc-page *::before,
+      .sc-page *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .sc-archive-document:hover,
+      .sc-record:hover,
+      .sc-related-card:hover,
+      .sc-seal-card:hover,
+      .sc-primary:hover,
+      .sc-submit:hover {
+        transform: none;
+      }
+
+    }
+
+  </style>
+
+</body>
+</html>

@@ -1,0 +1,74 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const title = "Contact NoteFolio";
+const description =
+  "Contact and source-correction information for NoteFolio banknote research tools.";
+---
+
+<Layout title={title} description={description}>
+  <main id="main-content" class="info-page">
+    <div class="container">
+      <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Contact" }]} />
+      <h1>Contact NoteFolio</h1>
+      <p class="info-lead">
+        NoteFolio does not currently publish a contact email address or operate a
+        contact form. No submission is collected from this page.
+      </p>
+
+      <h2>Questions about a banknote record</h2>
+      <p>
+        NoteFolio is an independent reference site, not a banknote issuer or grading
+        service. For confirmation of a serial format, note issue, legal-tender
+        status or an official production record, consult the issuing authority linked
+        from the relevant tool. Its published record is the primary reference.
+      </p>
+
+      <h2>Corrections and limitations</h2>
+      <p>
+        Reference data can be incomplete or change over time. Do not rely on an
+        unverified result as proof of authenticity, rarity or value. A future
+        NoteFolio release may add a direct correction channel; until then, there is
+        no direct route for sending a message through this website.
+      </p>
+
+      <nav class="contact-links" aria-label="Useful NoteFolio pages">
+        <a href="/about/">About NoteFolio</a>
+        <a href="/disclaimer/">Research disclaimer</a>
+        <a href="/privacy-policy/">Privacy policy</a>
+      </nav>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .info-page {
+    min-height: 65vh;
+    padding: clamp(36px, 7vw, 88px) 0;
+  }
+
+  .info-page h1 {
+    margin: 32px 0 16px;
+  }
+
+  .info-page h2 {
+    margin-top: 40px;
+  }
+
+  .info-page p {
+    max-width: 76ch;
+    line-height: 1.75;
+  }
+
+  .info-lead {
+    font-size: clamp(18px, 2.4vw, 23px);
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 32px;
+  }
+</style>

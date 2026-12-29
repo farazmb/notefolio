@@ -1,0 +1,90 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Breadcrumbs from "../components/Breadcrumbs.astro";
+
+const title = "Privacy Policy";
+const description =
+  "How NoteFolio handles serial numbers, browser storage, collection backups and information that may appear in URLs.";
+---
+
+<Layout title={title} description={description}>
+  <main id="main-content" class="info-page">
+    <div class="container">
+      <Breadcrumbs items={[{ name: "Home", href: "/" }, { name: "Privacy Policy" }]} />
+      <h1>Privacy Policy</h1>
+      <p class="info-lead">
+        NoteFolio is designed so that the serial-number checks and collection records
+        described below are processed in your browser.
+      </p>
+
+      <h2>Serial numbers and tool use</h2>
+      <p>
+        The serial analysis tools run their checks in the page. The site does not
+        provide an account or a server-side serial lookup service. No serial is
+        needed to use a tool. Features that open a source or a third-party page leave
+        NoteFolio and are subject to that provider's privacy practices.
+      </p>
+
+      <h2>Serial numbers in a URL</h2>
+      <p>
+        Some links can place a serial number in a query parameter to prefill another
+        tool. A value in a URL may remain in browser history, be included if you
+        copy or share the link, and be recorded in web-server access logs. Depending
+        on the destination and browser referrer policy, URL information may also be
+        sent with a navigation request. Do not put information in a URL that you do
+        not want handled this way. You can remove the query string before sharing a
+        link.
+      </p>
+
+      <h2>Collection storage and backups</h2>
+      <p>
+        The collection manager uses IndexedDB in the current browser to store
+        collection entries and supported photos. This data is not automatically
+        uploaded or synchronized by NoteFolio. Browser storage can be removed by
+        browser settings, private-browsing behavior, device cleanup or other local
+        actions. JSON backups are files you choose to download or restore; keep them
+        in a location you control.
+      </p>
+
+      <h2>Cookies, analytics and advertising</h2>
+      <p>
+        The current project does not include an analytics or advertising integration.
+        The hosting provider may create technical access logs needed to serve the
+        site. If advertising or analytics is added later, this policy should be
+        reviewed and updated before that integration is enabled.
+      </p>
+
+      <h2>Children and changes</h2>
+      <p>
+        The tools are general reference utilities and are not designed to collect
+        personal information from children. This page may be updated when site
+        behavior changes; check it again after a later visit if privacy details
+        matter to you.
+      </p>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .info-page {
+    min-height: 65vh;
+    padding: clamp(36px, 7vw, 88px) 0;
+  }
+
+  .info-page h1 {
+    margin: 32px 0 16px;
+  }
+
+  .info-page h2 {
+    margin-top: 40px;
+  }
+
+  .info-page p {
+    max-width: 76ch;
+    line-height: 1.75;
+  }
+
+  .info-lead {
+    font-size: clamp(18px, 2.4vw, 23px);
+  }
+</style>

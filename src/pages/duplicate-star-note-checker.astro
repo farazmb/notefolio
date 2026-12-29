@@ -1,0 +1,3873 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+/* =========================================================
+   PAGE CONFIGURATION
+   ========================================================= */
+
+const title =
+  "Duplicate Star Note Checker";
+
+const description =
+  "Compare US star-note serial entries and identify possible matches. Matching serials alone do not prove a production error.";
+
+const pagePath = "/duplicate-star-note-checker/";
+
+const canonical = Astro.site
+  ? new URL(pagePath, Astro.site).href
+  : undefined;
+
+
+/* =========================================================
+   VERIFIED DUPLICATE SERIAL RANGES
+   ========================================================= */
+
+const duplicateRanges = [
+  {
+    id: 1,
+    start: "B00000001*",
+    end: "B00250000*",
+    quantity: 250000,
+    washington: "October 2014",
+    fortWorth: "June 2016"
+  },
+  {
+    id: 2,
+    start: "B03200001*",
+    end: "B06400000*",
+    quantity: 3200000,
+    washington: "November 2014",
+    fortWorth: "June 2016"
+  },
+  {
+    id: 3,
+    start: "B06400001*",
+    end: "B09600000*",
+    quantity: 3200000,
+    washington: "November 2014",
+    fortWorth: "July 2016"
+  }
+];
+
+const totalSerials = duplicateRanges.reduce(
+  (total, range) => total + range.quantity,
+  0
+);
+
+
+/* =========================================================
+   RELATED TOOLS
+   ========================================================= */
+
+const relatedTools = [
+  {
+    name: "Star Note Lookup",
+    href: "/star-note-lookup/",
+    symbol: "☆",
+    description:
+      "Research replacement banknotes and available production records."
+  },
+  {
+    name: "Fancy Serial Number Checker",
+    href: "/fancy-serial-number-checker/",
+    symbol: "◎",
+    description:
+      "Discover radars, repeaters, ladders and unusual serial patterns."
+  },
+  {
+    name: "Banknote Print Run Lookup",
+    href: "/banknote-print-run-lookup/",
+    symbol: "▤",
+    description:
+      "Explore documented banknote production quantities and serial ranges."
+  },
+  {
+    name: "Money Serial Number Lookup",
+    href: "/money-serial-number-lookup/",
+    symbol: "$",
+    description:
+      "Identify banknote serial formats across nine international currencies."
+  }
+];
+
+
+/* =========================================================
+   FREQUENTLY ASKED QUESTIONS
+   ========================================================= */
+
+const faqs = [
+  {
+    question: "What is a 2013 B duplicate star note?",
+    answer:
+      "It is a Series 2013 United States one-dollar replacement note from the New York Federal Reserve district whose serial number belongs to overlapping production ranges used by the Washington and Fort Worth printing facilities."
+  },
+  {
+    question: "Which 2013 B star note serial numbers were duplicated?",
+    answer:
+      "The documented overlapping ranges are B00000001* through B00250000* and B03200001* through B09600000*, inclusive. The note must also be a Series 2013 one-dollar Federal Reserve star note."
+  },
+  {
+    question: "Are all 2013 B star notes duplicates?",
+    answer:
+      "No. Only notes within the documented overlapping serial ranges qualify for this particular production error. Other 2013 B star notes may be collectible for different reasons."
+  },
+  {
+    question: "How do I identify a Fort Worth star note?",
+    answer:
+      "Examine the small face plate identifier on the front of the banknote. An FW prefix indicates Fort Worth production. A corresponding Washington note does not carry that FW prefix."
+  },
+  {
+    question: "How many duplicate serial numbers are possible?",
+    answer:
+      "The overlapping ranges contain 6,650,000 distinct serial identifiers. This does not establish how many physical notes survive or how many matching pairs have been discovered."
+  },
+  {
+    question: "How do I know whether two notes form a matching pair?",
+    answer:
+      "Both notes must be Series 2013 one-dollar New York district star notes with the same eligible serial number. One must originate from Washington and the other from Fort Worth. Physical authenticity must be verified separately."
+  },
+  {
+    question: "Can I find the owner of my matching star note here?",
+    answer:
+      "NoteFolio checks serial eligibility and compares notes you enter. It does not maintain a live collector registry. Project 2013B provides an independent matching and registration service."
+  },
+  {
+    question: "How much is my duplicate star note worth?",
+    answer:
+      "There is no universal value. Condition, authenticity, collector demand and whether a matching counterpart has been located can influence market value. NoteFolio does not provide automated monetary appraisals."
+  },
+  {
+    question: "Does this checker support two-dollar or five-dollar bills?",
+    answer:
+      "No. This checker specifically addresses the documented Series 2013 one-dollar New York district duplicate star note production error."
+  },
+  {
+    question: "Does NoteFolio store my banknote serial number?",
+    answer:
+      "This checker processes the entered information locally in your browser. The checker itself does not submit serial numbers to a server or external collector database."
+  }
+];
+
+
+/* =========================================================
+   STRUCTURED DATA
+   ========================================================= */
+
+const structuredData = {
+  "@context": "https://schema.org",
+
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "2013 B Duplicate Star Note Checker",
+      description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "JavaScript enabled",
+      isAccessibleForFree: true,
+      inLanguage: "en",
+
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD"
+      },
+
+      ...(canonical
+        ? {
+            "@id": `${canonical}#application`,
+            url: canonical
+          }
+        : {})
+    },
+
+    ...(Astro.site
+      ? [
+          {
+            "@type": "BreadcrumbList",
+
+            itemListElement: [
+              {
+                "@type": "ListItem",
+                position: 1,
+                name: "Home",
+                item: new URL("/", Astro.site).href
+              },
+              {
+                "@type": "ListItem",
+                position: 2,
+                name: "Duplicate Star Note Checker",
+                item: canonical
+              }
+            ]
+          }
+        ]
+      : [])
+  ]
+};
+
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a href="#main-content" class="skip-link">
+    Skip to content
+  </a>
+
+
+  <!-- =====================================================
+       NAVIGATION
+       ===================================================== -->
+
+  <Header />
+
+
+  <main id="main-content">
+
+
+    <!-- ===================================================
+         PAGE INTRODUCTION
+         =================================================== -->
+
+    <section class="duplicate-hero">
+
+      <div class="container">
+
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+
+          <a href="/">Home</a>
+
+          <span aria-hidden="true">/</span>
+
+          <span aria-current="page">
+            Duplicate Star Note Checker
+          </span>
+
+        </nav>
+
+        <div class="duplicate-hero-grid">
+
+          <div class="page-heading">
+
+            <span class="eyebrow">
+              The 2013 B Collection
+            </span>
+
+            <h1>
+              Duplicate Star Note
+              <em>Checker.</em>
+            </h1>
+
+            <p>
+              Two printing facilities. Identical serial numbers.
+              One extraordinary chapter in American currency history.
+              Discover whether your 2013 B star note belongs to the
+              documented duplicate production ranges.
+            </p>
+
+            <div class="duplicate-tags">
+
+              <span>United States</span>
+
+              <span>Series 2013</span>
+
+              <span>$1 denomination</span>
+
+              <span>New York district</span>
+
+            </div>
+
+          </div>
+
+
+          <!-- Original decorative banknote specimens -->
+
+          <div
+            class="duplicate-specimens"
+            aria-label="Illustration of matching Washington and Fort Worth serial numbers"
+          >
+
+            <div class="specimen specimen-back">
+
+              <div class="specimen-top">
+                <span>WASHINGTON</span>
+                <span>2013</span>
+              </div>
+
+              <div class="specimen-center">
+
+                <span class="specimen-value">$1</span>
+
+                <strong>B03200001★</strong>
+
+              </div>
+
+              <div class="specimen-bottom">
+                <span>Eastern Currency Facility</span>
+                <span>DC</span>
+              </div>
+
+            </div>
+
+            <div class="specimen specimen-front">
+
+              <div class="specimen-top">
+                <span>FORT WORTH</span>
+                <span>2013</span>
+              </div>
+
+              <div class="specimen-center">
+
+                <span class="specimen-value">$1</span>
+
+                <strong>B03200001★</strong>
+
+              </div>
+
+              <div class="specimen-bottom">
+                <span>Western Currency Facility</span>
+                <span>FW</span>
+              </div>
+
+            </div>
+
+            <span class="specimen-caption">
+              Illustrative serial specimens — not actual banknotes
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="duplicate-statistics">
+
+          <div class="duplicate-stat">
+
+            <span>Overlapping identifiers</span>
+
+            <strong>
+              {totalSerials.toLocaleString("en-US")}
+            </strong>
+
+          </div>
+
+          <div class="duplicate-stat">
+
+            <span>Printing facilities</span>
+
+            <strong>02</strong>
+
+          </div>
+
+          <div class="duplicate-stat">
+
+            <span>Documented overlap ranges</span>
+
+            <strong>02</strong>
+
+          </div>
+
+          <div class="duplicate-stat">
+
+            <span>Series year</span>
+
+            <strong>2013</strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         PRIMARY CHECKER
+         =================================================== -->
+
+    <section class="section" id="checker">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Serial Eligibility
+          </span>
+
+          <h2>Check your star note.</h2>
+
+          <p>
+            Enter the complete printed serial number and
+            confirm the details of your banknote.
+          </p>
+
+        </div>
+
+        <div class="tool-layout duplicate-tool-layout">
+
+          <div class="panel duplicate-panel">
+
+            <div class="duplicate-panel-heading">
+
+              <span class="duplicate-icon" aria-hidden="true">
+
+                <svg
+                  width="25"
+                  height="25"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linejoin="round"
+                >
+                  <path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z" />
+                </svg>
+
+              </span>
+
+              <div>
+
+                <h3>Banknote details</h3>
+
+                <p>Read the information directly from your note.</p>
+
+              </div>
+
+            </div>
+
+
+            <form id="duplicate-form" novalidate>
+
+              <div class="form-group">
+
+                <label for="duplicate-serial">
+                  Star note serial number
+                </label>
+
+                <input
+                  type="text"
+                  id="duplicate-serial"
+                  class="serial-input duplicate-input"
+                  placeholder="B03200001*"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  maxlength="30"
+                  aria-describedby="serial-help"
+                  required
+                />
+
+                <small id="serial-help" class="form-hint">
+                  Enter the B prefix, eight digits and star suffix.
+                  Spaces are accepted.
+                </small>
+
+              </div>
+
+
+              <div class="form-row">
+
+                <div class="form-group">
+
+                  <label for="duplicate-series">
+                    Printed series
+                  </label>
+
+                  <select id="duplicate-series" required>
+
+                    <option value="">
+                      Select series
+                    </option>
+
+                    <option value="2013">2013</option>
+
+                    <option value="other">
+                      Other series
+                    </option>
+
+                    <option value="unknown">
+                      Not sure
+                    </option>
+
+                  </select>
+
+                </div>
+
+                <div class="form-group">
+
+                  <label for="duplicate-denomination">
+                    Denomination
+                  </label>
+
+                  <select id="duplicate-denomination" required>
+
+                    <option value="">
+                      Select denomination
+                    </option>
+
+                    <option value="1">$1</option>
+
+                    <option value="2">$2</option>
+
+                    <option value="5">$5</option>
+
+                    <option value="10">$10</option>
+
+                    <option value="20">$20</option>
+
+                    <option value="50">$50</option>
+
+                    <option value="100">$100</option>
+
+                    <option value="unknown">
+                      Not sure
+                    </option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+              <div class="form-group">
+
+                <label for="duplicate-facility">
+                  Printing facility
+                </label>
+
+                <select id="duplicate-facility">
+
+                  <option value="unknown">
+                    Not sure / not checked
+                  </option>
+
+                  <option value="dc">
+                    Washington — no FW prefix
+                  </option>
+
+                  <option value="fw">
+                    Fort Worth — FW prefix
+                  </option>
+
+                </select>
+
+                <small class="form-hint">
+                  Check the face plate identifier on the front
+                  of your banknote.
+                </small>
+
+              </div>
+
+
+              <div class="form-actions">
+
+                <button
+                  type="submit"
+                  class="button button-primary"
+                >
+                  Check Duplicate Eligibility ↗
+                </button>
+
+                <button
+                  type="reset"
+                  class="button button-outline"
+                >
+                  Reset
+                </button>
+
+              </div>
+
+            </form>
+
+
+            <div class="duplicate-examples">
+
+              <span>Try an example</span>
+
+              <div class="example-buttons">
+
+                <button
+                  type="button"
+                  class="example-button"
+                  data-serial="B00000125*"
+                >
+                  B00000125*
+                </button>
+
+                <button
+                  type="button"
+                  class="example-button"
+                  data-serial="B04567890*"
+                >
+                  B04567890*
+                </button>
+
+                <button
+                  type="button"
+                  class="example-button"
+                  data-serial="B02000000*"
+                >
+                  Outside range
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+
+          <!-- Result panel -->
+
+          <div
+            class="panel duplicate-result"
+            id="duplicate-result"
+            data-state="idle"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+
+            <div class="result-topline">
+
+              <span class="eyebrow">
+                Analysis Report
+              </span>
+
+              <span
+                class="result-status"
+                id="result-status"
+              >
+                Awaiting input
+              </span>
+
+            </div>
+
+            <div class="result-serial-display">
+
+              <span>Banknote serial</span>
+
+              <strong id="result-serial">
+                B••••••••★
+              </strong>
+
+            </div>
+
+            <h3 id="result-title">
+              Your discovery starts here.
+            </h3>
+
+            <p id="result-description">
+              Enter your banknote details to determine whether
+              its serial number belongs to the documented
+              duplicate production ranges.
+            </p>
+
+            <dl class="result-details">
+
+              <div>
+                <dt>Series</dt>
+                <dd id="result-series">—</dd>
+              </div>
+
+              <div>
+                <dt>Denomination</dt>
+                <dd id="result-denomination">—</dd>
+              </div>
+
+              <div>
+                <dt>Federal Reserve district</dt>
+                <dd id="result-district">—</dd>
+              </div>
+
+              <div>
+                <dt>Production range</dt>
+                <dd id="result-range">—</dd>
+              </div>
+
+              <div>
+                <dt>Your printing facility</dt>
+                <dd id="result-facility">—</dd>
+              </div>
+
+              <div>
+                <dt>Required counterpart</dt>
+                <dd id="result-counterpart">—</dd>
+              </div>
+
+            </dl>
+
+            <div
+              id="result-next-steps"
+              class="duplicate-next-steps"
+              hidden
+            >
+
+              <h4>Continue your research</h4>
+
+              <p>
+                Your serial may qualify for this production error.
+                Search the independent collector project for
+                information about registering your note.
+              </p>
+
+              <a
+                href="https://www.2013b.com/p/submit.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="button button-primary button-full"
+              >
+                Visit Project 2013B ↗
+              </a>
+
+              <button
+                type="button"
+                id="copy-result"
+                class="button button-outline button-full"
+              >
+                Copy Analysis
+              </button>
+
+              <small id="copy-feedback" role="status"></small>
+
+            </div>
+
+            <p class="duplicate-result-disclaimer">
+              Serial eligibility does not establish authenticity,
+              market value or the existence of a surviving counterpart.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         VISUAL SERIAL RANGE EXPLORER
+         =================================================== -->
+
+    <section class="section section-alternate">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Production Archive
+          </span>
+
+          <h2>The overlapping serial ranges.</h2>
+
+          <p>
+            Explore the documented portions of the Series 2013
+            New York star note production that overlap between
+            the two printing facilities.
+          </p>
+
+        </div>
+
+        <div class="panel range-explorer">
+
+          <div class="range-explorer-heading">
+
+            <div>
+
+              <h3>Serial number distribution</h3>
+
+              <p>
+                Numeric range from 1 to 9,600,000
+              </p>
+
+            </div>
+
+            <span class="range-legend">
+
+              <span></span>
+
+              Documented overlap
+
+            </span>
+
+          </div>
+
+
+          <div
+            class="range-visual"
+            role="img"
+            aria-label="Duplicate ranges from 1 to 250000 and 3200001 to 9600000, separated by a non-overlapping range"
+          >
+
+            <div
+              class="range-segment range-eligible"
+              style="flex: 250000;"
+              title="1–250,000"
+            ></div>
+
+            <div
+              class="range-segment range-ineligible"
+              style="flex: 2950000;"
+              title="250,001–3,200,000"
+            ></div>
+
+            <div
+              class="range-segment range-eligible"
+              style="flex: 3200000;"
+              title="3,200,001–6,400,000"
+            ></div>
+
+            <div
+              class="range-segment range-eligible range-final"
+              style="flex: 3200000;"
+              title="6,400,001–9,600,000"
+            ></div>
+
+            <div id="range-marker" hidden></div>
+
+          </div>
+
+          <div class="range-axis">
+
+            <span>0</span>
+
+            <span>3.2M</span>
+
+            <span>6.4M</span>
+
+            <span>9.6M</span>
+
+          </div>
+
+          <div class="range-summary">
+
+            <div>
+
+              <span>Overlapping identifiers</span>
+
+              <strong>6,650,000</strong>
+
+            </div>
+
+            <div>
+
+              <span>Non-overlapping identifiers within chart</span>
+
+              <strong>2,950,000</strong>
+
+            </div>
+
+          </div>
+
+          <p id="range-marker-caption" class="form-hint"></p>
+
+        </div>
+
+
+        <div class="table-wrapper duplicate-table">
+
+          <table class="data-table">
+
+            <caption>
+              Documented overlapping production segments
+            </caption>
+
+            <thead>
+
+              <tr>
+
+                <th scope="col">Start serial</th>
+
+                <th scope="col">End serial</th>
+
+                <th scope="col">Identifiers</th>
+
+                <th scope="col">Washington</th>
+
+                <th scope="col">Fort Worth</th>
+
+              </tr>
+
+            </thead>
+
+            <tbody>
+
+              {
+                duplicateRanges.map(range => (
+
+                  <tr>
+
+                    <td class="serial-cell">
+                      {range.start}
+                    </td>
+
+                    <td class="serial-cell">
+                      {range.end}
+                    </td>
+
+                    <td>
+                      {range.quantity.toLocaleString("en-US")}
+                    </td>
+
+                    <td>{range.washington}</td>
+
+                    <td>{range.fortWorth}</td>
+
+                  </tr>
+
+                ))
+              }
+
+            </tbody>
+
+            <tfoot>
+
+              <tr>
+
+                <th scope="row" colspan="2">
+                  Total overlapping identifiers
+                </th>
+
+                <td colspan="3">
+                  <strong>
+                    {totalSerials.toLocaleString("en-US")}
+                  </strong>
+                </td>
+
+              </tr>
+
+            </tfoot>
+
+          </table>
+
+        </div>
+
+        <p class="form-hint">
+
+          Source: documented production history summarized by
+          <a
+            href="https://www.pmgnotes.com/news/article/12425/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Paper Money Guaranty
+          </a>
+
+          and published Heritage Auctions descriptions.
+          Quantities describe overlapping serial identifiers,
+          not confirmed surviving pairs.
+
+        </p>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         MATCHING PAIR COMPARISON
+         =================================================== -->
+
+    <section class="section" id="pair-checker">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Collector Utility
+          </span>
+
+          <h2>Compare two banknotes.</h2>
+
+          <p>
+            Already have two star notes? Compare their serial
+            numbers, denominations, series and printing facilities.
+          </p>
+
+        </div>
+
+
+        <form id="pair-form" novalidate>
+
+          <div class="pair-grid">
+
+            {
+              [
+                {
+                  id: "a",
+                  label: "First banknote",
+                  number: "01"
+                },
+                {
+                  id: "b",
+                  label: "Second banknote",
+                  number: "02"
+                }
+              ].map(note => (
+
+                <fieldset class="panel pair-panel">
+
+                  <legend class="pair-legend">
+
+                    <span>{note.number}</span>
+
+                    {note.label}
+
+                  </legend>
+
+                  <div class="form-group">
+
+                    <label for={`pair-${note.id}-serial`}>
+                      Complete serial number
+                    </label>
+
+                    <input
+                      type="text"
+                      id={`pair-${note.id}-serial`}
+                      class="serial-input duplicate-input"
+                      placeholder="B03200001*"
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      maxlength="30"
+                      required
+                    />
+
+                  </div>
+
+                  <div class="form-row">
+
+                    <div class="form-group">
+
+                      <label for={`pair-${note.id}-series`}>
+                        Series
+                      </label>
+
+                      <select
+                        id={`pair-${note.id}-series`}
+                        required
+                      >
+
+                        <option value="">Select series</option>
+
+                        <option value="2013">2013</option>
+
+                        <option value="other">Other</option>
+
+                        <option value="unknown">Not sure</option>
+
+                      </select>
+
+                    </div>
+
+                    <div class="form-group">
+
+                      <label for={`pair-${note.id}-denomination`}>
+                        Denomination
+                      </label>
+
+                      <select
+                        id={`pair-${note.id}-denomination`}
+                        required
+                      >
+
+                        <option value="">Select value</option>
+
+                        <option value="1">$1</option>
+
+                        <option value="other">Other</option>
+
+                        <option value="unknown">Not sure</option>
+
+                      </select>
+
+                    </div>
+
+                  </div>
+
+                  <div class="form-group">
+
+                    <label for={`pair-${note.id}-facility`}>
+                      Printing facility
+                    </label>
+
+                    <select
+                      id={`pair-${note.id}-facility`}
+                    >
+
+                      <option value="unknown">
+                        Not sure
+                      </option>
+
+                      <option value="dc">
+                        Washington
+                      </option>
+
+                      <option value="fw">
+                        Fort Worth
+                      </option>
+
+                    </select>
+
+                  </div>
+
+                </fieldset>
+
+              ))
+            }
+
+          </div>
+
+          <div class="pair-actions">
+
+            <button
+              type="submit"
+              class="button button-primary"
+            >
+              Compare Banknotes ↗
+            </button>
+
+            <button
+              type="button"
+              id="pair-example"
+              class="button button-outline"
+            >
+              Load Matching Example
+            </button>
+
+            <button
+              type="reset"
+              class="button button-outline"
+            >
+              Reset
+            </button>
+
+          </div>
+
+        </form>
+
+
+        <div
+          id="pair-result"
+          class="panel pair-result"
+          data-state="idle"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+
+          <div class="pair-result-icon" aria-hidden="true">
+
+            <svg
+              width="30"
+              height="30"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            >
+              <rect x="2" y="5" width="15" height="10" rx="2" />
+              <path d="M7 19h13a2 2 0 0 0 2-2V9" />
+              <path d="M7 10h5" />
+            </svg>
+
+          </div>
+
+          <div>
+
+            <h3 id="pair-result-title">
+              Ready to compare
+            </h3>
+
+            <p id="pair-result-description">
+              Complete the details for both banknotes to
+              compare their eligibility for a matching pair.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         PRINTING FACILITY GUIDE
+         =================================================== -->
+
+    <section class="section section-alternate" id="facilities">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Identification Guide
+          </span>
+
+          <h2>Washington or Fort Worth?</h2>
+
+          <p>
+            The printing facility is essential when determining
+            whether two eligible banknotes could form a matching pair.
+          </p>
+
+        </div>
+
+
+        <div class="facility-grid">
+
+          <article class="panel facility-card">
+
+            <span class="facility-label">
+              Eastern Currency Facility
+            </span>
+
+            <h3>Washington, D.C.</h3>
+
+            <div class="plate-specimen">
+
+              <span>Face plate example</span>
+
+              <strong>A 123</strong>
+
+              <small>No FW prefix</small>
+
+            </div>
+
+            <p>
+              Washington-produced notes do not carry the
+              Fort Worth FW identifier before their face
+              plate information.
+            </p>
+
+            <div class="facility-date">
+
+              <span>Relevant production period</span>
+
+              <strong>October–November 2014</strong>
+
+            </div>
+
+          </article>
+
+
+          <article class="panel facility-card">
+
+            <span class="facility-label">
+              Western Currency Facility
+            </span>
+
+            <h3>Fort Worth, Texas</h3>
+
+            <div class="plate-specimen">
+
+              <span>Face plate example</span>
+
+              <strong><mark>FW</mark> A 123</strong>
+
+              <small>FW prefix present</small>
+
+            </div>
+
+            <p>
+              Fort Worth-produced notes carry an FW prefix
+              associated with the face plate identifier
+              printed on the front of the banknote.
+            </p>
+
+            <div class="facility-date">
+
+              <span>Relevant production period</span>
+
+              <strong>June–July 2016</strong>
+
+            </div>
+
+          </article>
+
+        </div>
+
+        <div class="notice facility-notice">
+
+          The plate identifiers above are illustrative.
+          Inspect the actual printed face plate information
+          on your banknote. The serial number alone cannot
+          determine which facility produced an overlapping note.
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         EDUCATIONAL CONTENT
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">
+            Currency History
+          </span>
+
+          <h2>
+            What happened to the 2013 B star notes?
+          </h2>
+
+          <p>
+            Serial numbers normally distinguish individual
+            Federal Reserve notes within a particular
+            denomination and series. However, overlapping
+            production authorizations created an unusual
+            situation involving Series 2013 one-dollar
+            replacement notes from the New York district.
+          </p>
+
+          <p>
+            Production at Washington during 2014 and Fort
+            Worth during 2016 included overlapping serial
+            ranges. As a result, banknotes originating from
+            different facilities could carry identical
+            serial identifiers.
+          </p>
+
+          <h3>
+            Why does the series say 2013?
+          </h3>
+
+          <p>
+            A banknote's printed series is not necessarily
+            its actual production year. The Series 2013
+            designation therefore remains relevant even
+            when the note was manufactured during 2014
+            or 2016.
+          </p>
+
+          <h3>
+            Why is the B prefix important?
+          </h3>
+
+          <p>
+            The letter B identifies the New York Federal
+            Reserve district on these one-dollar notes.
+            This specific duplicate production event
+            does not apply to every Federal Reserve district.
+          </p>
+
+          <h3>
+            What does the star mean?
+          </h3>
+
+          <p>
+            A star suffix identifies a replacement note.
+            Replacement numbering helps maintain production
+            accounting when notes are removed during
+            manufacturing.
+          </p>
+
+          <a
+            href="/star-note-lookup/"
+            class="button button-outline"
+          >
+            Learn About Star Notes ↗
+          </a>
+
+        </article>
+
+
+        <aside class="panel eligibility-checklist">
+
+          <span class="eyebrow">
+            Collector Checklist
+          </span>
+
+          <h3>Five things to verify</h3>
+
+          {
+            [
+              {
+                title: "Correct denomination",
+                description: "United States one-dollar banknote."
+              },
+              {
+                title: "Correct series",
+                description: "The printed series must be 2013."
+              },
+              {
+                title: "Correct district",
+                description: "Serial number begins with B."
+              },
+              {
+                title: "Replacement symbol",
+                description: "Serial number ends with a star."
+              },
+              {
+                title: "Eligible serial range",
+                description: "Falls inside a documented overlap."
+              }
+            ].map((item, index) => (
+
+              <div class="checklist-item">
+
+                <span class="checklist-number">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+
+                <div>
+
+                  <strong>{item.title}</strong>
+
+                  <p>{item.description}</p>
+
+                </div>
+
+              </div>
+
+            ))
+          }
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         VALUE AND MATCHING GUIDANCE
+         =================================================== -->
+
+    <section class="section section-alternate">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">
+            Collecting and Research
+          </span>
+
+          <h2>
+            Is a duplicate star note valuable?
+          </h2>
+
+          <p>
+            A banknote belonging to an overlapping serial
+            range is not automatically an exceptionally
+            valuable collectible. Its significance depends
+            on several factors, particularly whether the
+            corresponding note from the other facility
+            can be located.
+          </p>
+
+          <h3>Individual eligible notes</h3>
+
+          <p>
+            A single eligible note represents a potential
+            component of a matching pair. Its collector
+            appeal depends on condition, serial characteristics,
+            authenticity and demand.
+          </p>
+
+          <h3>Matching pairs</h3>
+
+          <p>
+            Two authentic notes with identical eligible
+            serials from different printing facilities
+            represent a documented production error pairing.
+            Such pairs have appeared in specialist
+            currency auctions.
+          </p>
+
+          <h3>Researching market value</h3>
+
+          <p>
+            Review completed auction transactions involving
+            comparable banknotes. Consider their condition,
+            grading, certification and whether the sale
+            involved an individual note or a matched pair.
+          </p>
+
+        </article>
+
+
+        <aside class="panel matching-guide">
+
+          <span class="eyebrow">
+            Find Your Counterpart
+          </span>
+
+          <h3>Project 2013B</h3>
+
+          <p>
+            An independent collector initiative helps
+            owners register eligible notes and discover
+            potential counterparts.
+          </p>
+
+          <div class="matching-step">
+
+            <span>01</span>
+
+            <p>Verify your note's eligibility.</p>
+
+          </div>
+
+          <div class="matching-step">
+
+            <span>02</span>
+
+            <p>Identify its printing facility.</p>
+
+          </div>
+
+          <div class="matching-step">
+
+            <span>03</span>
+
+            <p>Review the project's registration instructions.</p>
+
+          </div>
+
+          <a
+            href="https://www.2013b.com/p/submit.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="button button-primary button-full"
+          >
+            Explore Project 2013B ↗
+          </a>
+
+          <small>
+            External independent service. NoteFolio is not
+            affiliated with Project 2013B and does not
+            access its collector database.
+          </small>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         SOURCES AND METHODOLOGY
+         =================================================== -->
+
+    <section class="section" id="sources">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Research Transparency
+          </span>
+
+          <h2>Sources and methodology.</h2>
+
+          <p>
+            This checker uses documented historical production
+            ranges rather than speculative rarity scores.
+          </p>
+
+        </div>
+
+
+        <div class="source-grid">
+
+          <article class="panel source-card">
+
+            <span class="source-type">
+              Government Authority
+            </span>
+
+            <h3>Bureau of Engraving and Printing</h3>
+
+            <p>
+              Official United States currency manufacturing
+              information and production references.
+            </p>
+
+            <a
+              href="https://www.bep.gov/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tool-link"
+            >
+              Visit official website ↗
+            </a>
+
+          </article>
+
+
+          <article class="panel source-card">
+
+            <span class="source-type">
+              Numismatic Reference
+            </span>
+
+            <h3>Paper Money Guaranty</h3>
+
+            <p>
+              Published explanation of duplicate serial
+              number errors and the overlapping
+              Series 2013 production ranges.
+            </p>
+
+            <a
+              href="https://www.pmgnotes.com/news/article/12425/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tool-link"
+            >
+              Read production error analysis ↗
+            </a>
+
+          </article>
+
+
+          <article class="panel source-card">
+
+            <span class="source-type">
+              Collector Research
+            </span>
+
+            <h3>Project 2013B</h3>
+
+            <p>
+              Collector-led identification guidance
+              and independent matching registration.
+            </p>
+
+            <a
+              href="https://www.2013b.com/2021/10/welcome.html"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tool-link"
+            >
+              Explore the project ↗
+            </a>
+
+          </article>
+
+
+          <article class="panel source-card">
+
+            <span class="source-type">
+              Auction Documentation
+            </span>
+
+            <h3>Heritage Auctions</h3>
+
+            <p>
+              Historical matched-pair auction descriptions
+              documenting the overlapping printing orders.
+            </p>
+
+            <a
+              href="https://currency.ha.com/itm/error-notes/miscellaneous-errors/production-error-with-duplicate-serial-numbersfr-3001-b-1-2013-federal-reserve-star-note-pcgs-banknote-ve/a/3598-20863.s"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="tool-link"
+            >
+              View documented pair ↗
+            </a>
+
+          </article>
+
+        </div>
+
+
+        <div class="panel methodology-panel">
+
+          <h3>How this checker works</h3>
+
+          <p>
+            The checker normalizes supported star symbols,
+            letter casing and whitespace. It validates the
+            complete serial format and checks the numeric
+            portion against inclusive documented boundaries.
+          </p>
+
+          <p>
+            Eligibility additionally requires the user to
+            identify the banknote as Series 2013 and a
+            one-dollar denomination. Pair comparison requires
+            identical eligible serial numbers and different
+            printing facilities.
+          </p>
+
+          <p>
+            No live collector database, authentication service
+            or market valuation API is used. The results are
+            based on user-entered information and historical
+            range rules.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         FAQ
+         =================================================== -->
+
+    <section class="section section-alternate">
+
+      <div class="container faq-container">
+
+        <div class="section-heading">
+
+          <h2>Frequently asked questions</h2>
+
+          <p>
+            Everything you need to know about checking
+            Series 2013 B duplicate star notes.
+          </p>
+
+        </div>
+
+        <div class="faq-list">
+
+          {
+            faqs.map(faq => (
+
+              <details class="faq-item">
+
+                <summary>{faq.question}</summary>
+
+                <p>{faq.answer}</p>
+
+              </details>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         RELATED UTILITIES
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Continue Exploring
+          </span>
+
+          <h2>More banknote research tools.</h2>
+
+        </div>
+
+        <div class="tools-grid related-tools">
+
+          {
+            relatedTools.map(tool => (
+
+              <a href={tool.href} class="tool-card">
+
+                <div class="tool-card-top">
+
+                  <span class="tool-icon" aria-hidden="true">
+                    {tool.symbol}
+                  </span>
+
+                </div>
+
+                <h3>{tool.name}</h3>
+
+                <p>{tool.description}</p>
+
+                <span class="tool-link">
+                  Open tool ↗
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================================
+       FOOTER
+       ===================================================== -->
+
+  <Footer />
+
+</body>
+
+</html>
+
+
+<!-- =======================================================
+     PAGE-SPECIFIC DESIGN
+
+     Universal typography, navigation, buttons, panels,
+     forms and layout remain in public/styles.css.
+     ======================================================= -->
+
+<style>
+
+  .duplicate-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 48px 0 64px;
+    background:
+      radial-gradient(
+        ellipse at 90% 15%,
+        rgba(179, 148, 89, .13),
+        transparent 42%
+      ),
+      linear-gradient(
+        135deg,
+        #f7f5ef,
+        #e9eee7
+      );
+  }
+
+  .duplicate-hero-grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    align-items: center;
+    gap: 64px;
+    padding: 48px 0;
+  }
+
+  .duplicate-hero h1 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(3rem, 6vw, 5.8rem);
+    font-weight: 500;
+    line-height: .99;
+    letter-spacing: -.055em;
+    color: #102e26;
+    margin: 20px 0 24px;
+  }
+
+  .duplicate-hero h1 em {
+    display: block;
+    color: #78623d;
+    font-weight: 400;
+  }
+
+  .duplicate-hero .page-heading p {
+    max-width: 590px;
+    line-height: 1.8;
+    color: #52645b;
+  }
+
+  .duplicate-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .duplicate-tags span {
+    padding: 7px 12px;
+    border: 1px solid rgba(16, 46, 38, .13);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .5);
+    font-size: .75rem;
+    font-weight: 650;
+    color: #21483c;
+  }
+
+  /* Decorative banknote pair */
+
+  .duplicate-specimens {
+    position: relative;
+    min-height: 320px;
+    isolation: isolate;
+  }
+
+  .specimen {
+    position: absolute;
+    width: 88%;
+    min-height: 190px;
+    padding: 22px;
+    overflow: hidden;
+    border: 1px solid rgba(179, 148, 89, .65);
+    border-radius: 12px;
+    box-shadow: 0 24px 50px rgba(16, 46, 38, .16);
+    background:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0 8px,
+        rgba(179, 148, 89, .055) 8px 9px
+      ),
+      #102e26;
+    color: #f7f5ef;
+  }
+
+  .specimen::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(179, 148, 89, .38);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+
+  .specimen-back {
+    top: 8px;
+    left: 2%;
+    transform: rotate(-8deg);
+  }
+
+  .specimen-front {
+    top: 98px;
+    right: 0;
+    transform: rotate(6deg);
+    background:
+      repeating-linear-gradient(
+        -45deg,
+        transparent 0 8px,
+        rgba(179, 148, 89, .06) 8px 9px
+      ),
+      #21483c;
+    transition: transform .4s ease;
+  }
+
+  .duplicate-specimens:hover .specimen-front {
+    transform: translateY(-8px) rotate(2deg);
+  }
+
+  .specimen-top,
+  .specimen-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: .65rem;
+    letter-spacing: .1em;
+    color: #e1d1a8;
+  }
+
+  .specimen-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 22px 0;
+  }
+
+  .specimen-value {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 2.4rem;
+    line-height: 1;
+    color: #d5bf8a;
+  }
+
+  .specimen-center strong {
+    margin-top: 10px;
+    font-family: monospace;
+    font-size: clamp(1.2rem, 2.5vw, 2rem);
+    letter-spacing: .12em;
+  }
+
+  .specimen-caption {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    text-align: center;
+    color: #68776e;
+    font-size: .7rem;
+  }
+
+  /* Statistics */
+
+  .duplicate-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border: 1px solid rgba(16, 46, 38, .12);
+    background: rgba(255, 255, 255, .6);
+    backdrop-filter: blur(16px);
+    border-radius: 16px;
+  }
+
+  .duplicate-stat {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .duplicate-stat + .duplicate-stat {
+    border-left: 1px solid rgba(16, 46, 38, .1);
+  }
+
+  .duplicate-stat span {
+    font-size: .76rem;
+    color: #63746b;
+  }
+
+  .duplicate-stat strong {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: clamp(1.8rem, 3vw, 2.8rem);
+    line-height: 1;
+    font-weight: 500;
+    color: #102e26;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Main checker */
+
+  .duplicate-tool-layout {
+    align-items: start;
+  }
+
+  .duplicate-panel,
+  .duplicate-result {
+    min-width: 0;
+    padding: clamp(20px, 3vw, 36px);
+  }
+
+  .duplicate-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+
+  .duplicate-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #e8eee7;
+    color: #21483c;
+  }
+
+  .duplicate-panel-heading h3 {
+    margin: 0 0 4px;
+  }
+
+  .duplicate-panel-heading p {
+    margin: 0;
+    font-size: .82rem;
+    color: #68776e;
+  }
+
+  .duplicate-input {
+    font-family: monospace;
+    font-size: 1.15rem;
+    letter-spacing: .075em;
+    text-transform: uppercase;
+  }
+
+  .duplicate-examples {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #e0e5df;
+  }
+
+  .duplicate-examples > span {
+    display: block;
+    font-size: .8rem;
+    color: #68776e;
+    margin-bottom: 10px;
+  }
+
+  .example-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .example-button {
+    padding: 8px 12px;
+    border: 1px solid #d8dfd7;
+    border-radius: 7px;
+    background: #f7f8f4;
+    color: #21483c;
+    font: inherit;
+    font-size: .75rem;
+    cursor: pointer;
+    transition: background .2s, border-color .2s;
+  }
+
+  .example-button:hover {
+    background: #e8eee7;
+    border-color: #8da396;
+  }
+
+  /* Result report */
+
+  .duplicate-result {
+    background: #f8faf6;
+    border: 1px solid #dce5da;
+    transition:
+      border-color .25s,
+      background .25s;
+  }
+
+  .result-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .result-status {
+    padding: 6px 10px;
+    border-radius: 30px;
+    font-size: .7rem;
+    font-weight: 700;
+    background: #e8ede6;
+    color: #53665b;
+  }
+
+  .result-serial-display {
+    margin: 26px 0;
+    padding: 24px 16px;
+    border-radius: 12px;
+    background: #102e26;
+    color: #f7f5ef;
+    text-align: center;
+  }
+
+  .result-serial-display span {
+    display: block;
+    font-size: .72rem;
+    color: #c7b88f;
+    margin-bottom: 12px;
+  }
+
+  .result-serial-display strong {
+    font-family: monospace;
+    font-size: clamp(1.15rem, 3vw, 2rem);
+    letter-spacing: .1em;
+    overflow-wrap: anywhere;
+  }
+
+  .duplicate-result h3 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 1.8rem;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .duplicate-result > p {
+    line-height: 1.7;
+    font-size: .9rem;
+    color: #53665b;
+  }
+
+  .result-details {
+    margin: 24px 0;
+  }
+
+  .result-details > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #dfe5dd;
+    font-size: .82rem;
+  }
+
+  .result-details dt {
+    color: #68776e;
+  }
+
+  .result-details dd {
+    margin: 0;
+    font-weight: 650;
+    text-align: right;
+    color: #102e26;
+    overflow-wrap: anywhere;
+  }
+
+  .duplicate-result[data-state="eligible"] {
+    background: #f0f7ef;
+    border-color: #a5c4a8;
+  }
+
+  .duplicate-result[data-state="eligible"] .result-status {
+    background: #dcebdc;
+    color: #245e36;
+  }
+
+  .duplicate-result[data-state="ineligible"],
+  .duplicate-result[data-state="invalid"] {
+    background: #fdf6f3;
+    border-color: #e2c5b9;
+  }
+
+  .duplicate-result[data-state="ineligible"] .result-status,
+  .duplicate-result[data-state="invalid"] .result-status {
+    background: #f2dfd8;
+    color: #913d2e;
+  }
+
+  .duplicate-result[data-state="uncertain"] {
+    background: #fbf7ec;
+    border-color: #dbc99d;
+  }
+
+  .duplicate-result[data-state="uncertain"] .result-status {
+    background: #f0e6c9;
+    color: #795b1f;
+  }
+
+  .duplicate-next-steps {
+    padding: 18px 0;
+  }
+
+  .duplicate-next-steps h4 {
+    margin: 0 0 10px;
+  }
+
+  .duplicate-next-steps p {
+    font-size: .85rem;
+    line-height: 1.7;
+  }
+
+  .duplicate-next-steps .button {
+    margin-top: 10px;
+  }
+
+  .duplicate-result .duplicate-result-disclaimer {
+    padding-top: 16px;
+    border-top: 1px solid #dfe5dd;
+    font-size: .75rem;
+  }
+
+  /* Range explorer */
+
+  .range-explorer {
+    padding: clamp(20px, 4vw, 40px);
+  }
+
+  .range-explorer-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  .range-explorer-heading p {
+    font-size: .82rem;
+    color: #68776e;
+  }
+
+  .range-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: .78rem;
+  }
+
+  .range-legend span {
+    width: 11px;
+    height: 11px;
+    background: #21483c;
+    border-radius: 3px;
+  }
+
+  .range-visual {
+    display: flex;
+    position: relative;
+    height: 44px;
+    margin-top: 35px;
+    border-radius: 8px;
+    background: #e1e5df;
+  }
+
+  .range-segment {
+    min-width: 0;
+  }
+
+  .range-eligible {
+    background: #21483c;
+  }
+
+  .range-segment:first-child {
+    border-radius: 8px 0 0 8px;
+  }
+
+  .range-final {
+    background: #396554;
+    border-left: 1px solid #f7f5ef;
+    border-radius: 0 8px 8px 0;
+  }
+
+  .range-ineligible {
+    background: #dfe4dc;
+  }
+
+  #range-marker {
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    width: 3px;
+    background: #b39459;
+    transform: translateX(-50%);
+    z-index: 2;
+  }
+
+  #range-marker::before {
+    content: "";
+    position: absolute;
+    top: -5px;
+    left: -4px;
+    width: 11px;
+    height: 11px;
+    background: #b39459;
+    transform: rotate(45deg);
+  }
+
+  .range-axis {
+    display: flex;
+    justify-content: space-between;
+    padding-top: 12px;
+    font-size: .75rem;
+    color: #68776e;
+  }
+
+  .range-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 30px;
+  }
+
+  .range-summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .range-summary span {
+    font-size: .8rem;
+    color: #68776e;
+  }
+
+  .range-summary strong {
+    font-size: 1.6rem;
+    font-variant-numeric: tabular-nums;
+    color: #102e26;
+  }
+
+  .duplicate-table {
+    margin-top: 24px;
+    overflow-x: auto;
+  }
+
+  .duplicate-table caption {
+    text-align: left;
+    padding: 14px;
+    font-weight: 650;
+  }
+
+  .duplicate-table table {
+    min-width: 660px;
+  }
+
+  .serial-cell {
+    font-family: monospace;
+    white-space: nowrap;
+  }
+
+  /* Pair comparison */
+
+  .pair-grid,
+  .facility-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .pair-panel {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(20px, 3vw, 32px);
+  }
+
+  .pair-legend {
+    padding: 0 12px;
+    font-weight: 700;
+    color: #102e26;
+  }
+
+  .pair-legend span {
+    display: inline-block;
+    margin-right: 8px;
+    font-size: .85rem;
+    color: #927645;
+  }
+
+  .pair-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .pair-result {
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    margin-top: 28px;
+    padding: 28px;
+    background: #f7f8f4;
+    border: 1px solid #dfe5dd;
+  }
+
+  .pair-result-icon {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: #e8eee7;
+    color: #21483c;
+  }
+
+  .pair-result h3 {
+    margin: 0 0 10px;
+  }
+
+  .pair-result p {
+    margin: 0;
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+
+  .pair-result[data-state="eligible"] {
+    background: #f0f7ef;
+    border-color: #a5c4a8;
+  }
+
+  .pair-result[data-state="ineligible"],
+  .pair-result[data-state="invalid"] {
+    background: #fdf6f3;
+    border-color: #e2c5b9;
+  }
+
+  .pair-result[data-state="uncertain"] {
+    background: #fbf7ec;
+    border-color: #dbc99d;
+  }
+
+  /* Facility cards */
+
+  .facility-card {
+    padding: clamp(20px, 3vw, 32px);
+  }
+
+  .facility-label {
+    color: #927645;
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .facility-card h3 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 2rem;
+    font-weight: 500;
+    margin: 12px 0;
+  }
+
+  .plate-specimen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    margin: 24px 0;
+    padding: 28px 15px;
+    border: 1px solid #dce2d8;
+    border-radius: 10px;
+    background:
+      repeating-linear-gradient(
+        45deg,
+        transparent 0 6px,
+        rgba(16, 46, 38, .025) 6px 7px
+      ),
+      #f0f2e9;
+  }
+
+  .plate-specimen span,
+  .plate-specimen small {
+    font-size: .75rem;
+    color: #68776e;
+  }
+
+  .plate-specimen strong {
+    font-family: monospace;
+    font-size: 2rem;
+    letter-spacing: .1em;
+    color: #102e26;
+  }
+
+  .plate-specimen mark {
+    background: #dfcfaa;
+    color: #102e26;
+    padding: 3px 6px;
+    border-radius: 4px;
+  }
+
+  .facility-date {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 20px;
+    margin-top: 24px;
+    border-top: 1px solid #e0e5df;
+  }
+
+  .facility-date span {
+    font-size: .78rem;
+    color: #68776e;
+  }
+
+  .facility-notice {
+    margin-top: 24px;
+  }
+
+  /* Research content */
+
+  .eligibility-checklist,
+  .matching-guide {
+    padding: clamp(24px, 3vw, 36px);
+    align-self: start;
+  }
+
+  .eligibility-checklist h3,
+  .matching-guide h3 {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 2rem;
+    font-weight: 500;
+    margin: 14px 0 24px;
+  }
+
+  .checklist-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid #e0e5df;
+  }
+
+  .checklist-item:last-child {
+    border-bottom: 0;
+  }
+
+  .checklist-number {
+    font-family: "Newsreader Variable", Georgia, serif;
+    font-size: 1.6rem;
+    color: #927645;
+  }
+
+  .checklist-item strong {
+    font-size: .9rem;
+    color: #102e26;
+  }
+
+  .checklist-item p {
+    font-size: .8rem;
+    margin: 6px 0 0;
+    color: #68776e;
+  }
+
+  .matching-step {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e0e5df;
+  }
+
+  .matching-step span {
+    font-weight: 700;
+    color: #927645;
+  }
+
+  .matching-step p {
+    margin: 0;
+    font-size: .85rem;
+  }
+
+  .matching-guide .button {
+    margin: 24px 0 16px;
+  }
+
+  .matching-guide small {
+    display: block;
+    font-size: .75rem;
+    line-height: 1.7;
+    color: #68776e;
+  }
+
+  .source-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .source-card {
+    padding: 28px;
+  }
+
+  .source-type {
+    font-size: .7rem;
+    color: #927645;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .source-card h3 {
+    margin: 14px 0 10px;
+  }
+
+  .source-card p {
+    font-size: .9rem;
+    line-height: 1.7;
+  }
+
+  .methodology-panel {
+    margin-top: 24px;
+    padding: 30px;
+  }
+
+  .methodology-panel p {
+    line-height: 1.8;
+    font-size: .9rem;
+  }
+
+  /* Accessibility */
+
+  [hidden] {
+    display: none !important;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 3px solid #927645;
+    outline-offset: 3px;
+  }
+
+  /* Responsive design */
+
+  @media (max-width: 900px) {
+
+    .duplicate-hero-grid {
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    .duplicate-specimens {
+      width: min(100%, 460px);
+      margin: 0 auto;
+    }
+
+    .duplicate-statistics {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .duplicate-stat:nth-child(3) {
+      border-left: 0;
+    }
+
+    .duplicate-stat:nth-child(n+3) {
+      border-top: 1px solid rgba(16, 46, 38, .1);
+    }
+
+    .duplicate-tool-layout {
+      grid-template-columns: 1fr;
+    }
+
+  }
+
+  @media (max-width: 600px) {
+
+    .duplicate-hero {
+      padding: 25px 0 36px;
+    }
+
+    .duplicate-hero-grid {
+      padding: 28px 0;
+    }
+
+    .duplicate-specimens {
+      min-height: 280px;
+    }
+
+    .specimen {
+      min-height: 160px;
+      padding: 18px;
+    }
+
+    .specimen-front {
+      top: 85px;
+    }
+
+    .specimen-center {
+      padding: 16px 0;
+    }
+
+    .specimen-top,
+    .specimen-bottom {
+      font-size: .52rem;
+    }
+
+    .duplicate-stat {
+      padding: 18px;
+    }
+
+    .duplicate-stat span {
+      font-size: .68rem;
+    }
+
+    .pair-grid,
+    .facility-grid,
+    .source-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .range-summary {
+      gap: 15px;
+    }
+
+    .range-summary strong {
+      font-size: 1.3rem;
+    }
+
+    .pair-actions .button,
+    .duplicate-panel .form-actions .button {
+      width: 100%;
+    }
+
+    .pair-result {
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .pair-result-icon {
+      width: 40px;
+      height: 40px;
+    }
+
+    .result-details > div {
+      font-size: .76rem;
+    }
+
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .specimen,
+    .duplicate-result,
+    .example-button {
+      transition: none;
+    }
+
+    .duplicate-specimens:hover .specimen-front {
+      transform: rotate(6deg);
+    }
+
+  }
+
+</style>
+
+
+<!-- =======================================================
+     COMPLETE CLIENT-SIDE CHECKER ENGINE
+     ======================================================= -->
+
+<script>
+
+  import "../animations.js";
+
+
+  /* =======================================================
+     TYPES AND CONSTANTS
+     ======================================================= */
+
+  type Facility = "dc" | "fw" | "unknown";
+
+  type AnalysisState =
+    | "idle"
+    | "eligible"
+    | "ineligible"
+    | "uncertain"
+    | "invalid";
+
+  interface NoteDetails {
+    serial: string;
+    series: string;
+    denomination: string;
+    facility: Facility;
+  }
+
+  interface SerialRange {
+    start: number;
+    end: number;
+    label: string;
+  }
+
+  interface Analysis {
+    state: AnalysisState;
+    title: string;
+    description: string;
+    serial: string;
+    numeric: number | null;
+    range: SerialRange | null;
+    note: NoteDetails;
+  }
+
+  const RANGES: SerialRange[] = [
+    {
+      start: 1,
+      end: 250000,
+      label: "B00000001* – B00250000*"
+    },
+    {
+      start: 3200001,
+      end: 9600000,
+      label: "B03200001* – B09600000*"
+    }
+  ];
+
+  const FACILITIES: Record<Facility, string> = {
+    dc: "Washington, D.C.",
+    fw: "Fort Worth, Texas",
+    unknown: "Not identified"
+  };
+
+  const STATUS_LABELS: Record<AnalysisState, string> = {
+    idle: "Awaiting input",
+    eligible: "Eligible range",
+    ineligible: "Not eligible",
+    uncertain: "More details needed",
+    invalid: "Invalid input"
+  };
+
+
+  /* =======================================================
+     DOM HELPERS
+     ======================================================= */
+
+  function element<T extends HTMLElement>(
+    id: string
+  ): T | null {
+
+    return document.getElementById(id) as T | null;
+
+  }
+
+  function value(id: string): string {
+
+    return element<
+      HTMLInputElement | HTMLSelectElement
+    >(id)?.value ?? "";
+
+  }
+
+  function setValue(
+    id: string,
+    nextValue: string
+  ): void {
+
+    const target = element<
+      HTMLInputElement | HTMLSelectElement
+    >(id);
+
+    if (target) {
+      target.value = nextValue;
+    }
+
+  }
+
+  function setText(
+    id: string,
+    text: string
+  ): void {
+
+    const target = element(id);
+
+    if (target) {
+      target.textContent = text;
+    }
+
+  }
+
+  function setHidden(
+    id: string,
+    hidden: boolean
+  ): void {
+
+    const target = element(id);
+
+    if (target) {
+      target.hidden = hidden;
+    }
+
+  }
+
+  function facilityValue(input: string): Facility {
+
+    if (input === "dc" || input === "fw") {
+      return input;
+    }
+
+    return "unknown";
+
+  }
+
+
+  /* =======================================================
+     SERIAL NORMALIZATION
+     ======================================================= */
+
+  function normalizeSerial(input: string): string {
+
+    return input
+
+      .normalize("NFKC")
+
+      .toUpperCase()
+
+      .replace(/[\s\u00A0]+/g, "")
+
+      .replace(/[★☆✩✪✫✭✯✰∗]/g, "*");
+
+  }
+
+  function displaySerial(input: string): string {
+
+    return input.replace(/\*/g, "★");
+
+  }
+
+
+  /* =======================================================
+     RANGE VALIDATION
+     ======================================================= */
+
+  function findRange(
+    numeric: number
+  ): SerialRange | null {
+
+    return RANGES.find(
+      range =>
+        numeric >= range.start &&
+        numeric <= range.end
+    ) ?? null;
+
+  }
+
+
+  /* =======================================================
+     BANKNOTE ANALYSIS
+     ======================================================= */
+
+  function analyzeNote(note: NoteDetails): Analysis {
+
+    const serial = normalizeSerial(note.serial);
+
+    const result: Analysis = {
+      state: "invalid",
+      title: "",
+      description: "",
+      serial,
+      numeric: null,
+      range: null,
+      note
+    };
+
+
+    if (!serial) {
+
+      result.title = "Enter a serial number";
+
+      result.description =
+        "Enter the complete printed banknote serial, including its letter prefix and star suffix.";
+
+      return result;
+
+    }
+
+
+    /*
+      Accept any A–L district letter during format validation
+      so non-B district notes receive an informative result.
+    */
+
+    const match = serial.match(/^([A-L])(\d{8})\*$/);
+
+    if (!match) {
+
+      result.title = "Check the serial format";
+
+      result.description =
+        "Enter one Federal Reserve district letter, exactly eight digits and a star suffix. Example: B03200001*.";
+
+      return result;
+
+    }
+
+
+    const district = match[1];
+
+    const numeric = Number(match[2]);
+
+    result.numeric = numeric;
+
+
+    if (numeric === 0) {
+
+      result.title = "Invalid numeric serial";
+
+      result.description =
+        "An all-zero numeric serial is not eligible for this production error.";
+
+      return result;
+
+    }
+
+
+    if (district !== "B") {
+
+      result.state = "ineligible";
+
+      result.title = "Different Federal Reserve district";
+
+      result.description =
+        "This documented duplicate production error concerns New York district notes with a B serial prefix.";
+
+      return result;
+
+    }
+
+
+    result.range = findRange(numeric);
+
+
+    if (
+      note.series &&
+      note.series !== "unknown" &&
+      note.series !== "2013"
+    ) {
+
+      result.state = "ineligible";
+
+      result.title = "Different banknote series";
+
+      result.description =
+        "This particular duplicate star note production error applies to Series 2013 notes.";
+
+      return result;
+
+    }
+
+
+    if (
+      note.denomination &&
+      note.denomination !== "unknown" &&
+      note.denomination !== "1"
+    ) {
+
+      result.state = "ineligible";
+
+      result.title = "Different denomination";
+
+      result.description =
+        "This checker applies specifically to the United States one-dollar denomination.";
+
+      return result;
+
+    }
+
+
+    if (!result.range) {
+
+      result.state = "ineligible";
+
+      result.title = "Outside the duplicate ranges";
+
+      result.description =
+        "The serial number does not fall within either documented overlapping production range. It may still be collectible for other reasons.";
+
+      return result;
+
+    }
+
+
+    if (
+      note.series !== "2013" ||
+      note.denomination !== "1"
+    ) {
+
+      result.state = "uncertain";
+
+      result.title = "Serial range matches";
+
+      result.description =
+        "The numeric serial falls within a documented overlap. Confirm that your banknote is Series 2013 and has a one-dollar denomination before determining eligibility.";
+
+      return result;
+
+    }
+
+
+    result.state = "eligible";
+
+    result.title = "Eligible duplicate serial range";
+
+    result.description =
+      "Your entered banknote details match the documented criteria for the Series 2013 B duplicate star note production error. A surviving matching counterpart has not been verified.";
+
+    return result;
+
+  }
+
+
+  /* =======================================================
+     DISTRICT IDENTIFICATION
+     ======================================================= */
+
+  const DISTRICTS: Record<string, string> = {
+
+    A: "Boston",
+    B: "New York",
+    C: "Philadelphia",
+    D: "Cleveland",
+    E: "Richmond",
+    F: "Atlanta",
+    G: "Chicago",
+    H: "St. Louis",
+    I: "Minneapolis",
+    J: "Kansas City",
+    K: "Dallas",
+    L: "San Francisco"
+
+  };
+
+
+  /* =======================================================
+     MAIN RESULT RENDERER
+     ======================================================= */
+
+  let latestAnalysis: Analysis | null = null;
+
+  function renderAnalysis(result: Analysis): void {
+
+    latestAnalysis = result;
+
+    const panel = element("duplicate-result");
+
+    if (panel) {
+      panel.dataset.state = result.state;
+    }
+
+    setText(
+      "result-status",
+      STATUS_LABELS[result.state]
+    );
+
+    setText(
+      "result-title",
+      result.title
+    );
+
+    setText(
+      "result-description",
+      result.description
+    );
+
+    setText(
+      "result-serial",
+      result.serial
+        ? displaySerial(result.serial)
+        : "B••••••••★"
+    );
+
+    setText(
+      "result-series",
+      result.note.series === "2013"
+        ? "2013"
+        : result.note.series === "other"
+          ? "Other series"
+          : "Not confirmed"
+    );
+
+    setText(
+      "result-denomination",
+      /^\d+$/.test(result.note.denomination)
+        ? `$${result.note.denomination}`
+        : "Not confirmed"
+    );
+
+    setText(
+      "result-district",
+      result.numeric !== null
+        ? DISTRICTS[result.serial[0]] ?? "Unknown"
+        : "—"
+    );
+
+    setText(
+      "result-range",
+      result.range?.label ??
+        (
+          result.numeric !== null &&
+          result.serial.startsWith("B")
+            ? "Outside documented ranges"
+            : "—"
+        )
+    );
+
+    setText(
+      "result-facility",
+      FACILITIES[result.note.facility]
+    );
+
+
+    let counterpart = "—";
+
+    if (result.state === "eligible") {
+
+      if (result.note.facility === "dc") {
+
+        counterpart = "Fort Worth, Texas";
+
+      } else if (result.note.facility === "fw") {
+
+        counterpart = "Washington, D.C.";
+
+      } else {
+
+        counterpart = "Identify your facility first";
+
+      }
+
+    }
+
+    setText(
+      "result-counterpart",
+      counterpart
+    );
+
+    setHidden(
+      "result-next-steps",
+      result.state !== "eligible"
+    );
+
+    setText("copy-feedback", "");
+
+    updateRangeMarker(result);
+
+  }
+
+
+  /* =======================================================
+     RANGE VISUALIZATION
+     ======================================================= */
+
+  function updateRangeMarker(
+    result: Analysis
+  ): void {
+
+    const marker = element("range-marker");
+
+    if (!marker) return;
+
+
+    if (
+      result.numeric === null ||
+      !result.serial.startsWith("B") ||
+      result.numeric < 1 ||
+      result.numeric > 9600000
+    ) {
+
+      marker.hidden = true;
+
+      setText("range-marker-caption", "");
+
+      return;
+
+    }
+
+
+    const percentage =
+      (result.numeric / 9600000) * 100;
+
+    marker.style.left = `${percentage}%`;
+
+    marker.hidden = false;
+
+    setText(
+      "range-marker-caption",
+      `Your numeric serial: ${
+        result.numeric.toLocaleString("en-US")
+      }. ${
+        result.range
+          ? "Inside a documented overlapping range."
+          : "Outside the overlapping ranges."
+      }`
+    );
+
+  }
+
+
+  /* =======================================================
+     MAIN FORM
+     ======================================================= */
+
+  const duplicateForm =
+    element<HTMLFormElement>("duplicate-form");
+
+
+  function runMainAnalysis(): void {
+
+    const note: NoteDetails = {
+
+      serial: value("duplicate-serial"),
+
+      series: value("duplicate-series"),
+
+      denomination: value("duplicate-denomination"),
+
+      facility: facilityValue(
+        value("duplicate-facility")
+      )
+
+    };
+
+    renderAnalysis(
+      analyzeNote(note)
+    );
+
+  }
+
+
+  duplicateForm?.addEventListener(
+    "submit",
+    event => {
+
+      event.preventDefault();
+
+      runMainAnalysis();
+
+      if (window.matchMedia("(max-width: 900px)").matches) {
+
+        element("duplicate-result")?.scrollIntoView({
+
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches
+            ? "instant"
+            : "smooth",
+
+          block: "nearest"
+
+        });
+
+      }
+
+    }
+  );
+
+
+  duplicateForm?.addEventListener(
+    "reset",
+    () => {
+
+      latestAnalysis = null;
+
+      const panel = element("duplicate-result");
+
+      if (panel) {
+        panel.dataset.state = "idle";
+      }
+
+      setText(
+        "result-status",
+        "Awaiting input"
+      );
+
+      setText(
+        "result-serial",
+        "B••••••••★"
+      );
+
+      setText(
+        "result-title",
+        "Your discovery starts here."
+      );
+
+      setText(
+        "result-description",
+        "Enter your banknote details to determine whether its serial number belongs to the documented duplicate production ranges."
+      );
+
+      [
+        "result-series",
+        "result-denomination",
+        "result-district",
+        "result-range",
+        "result-facility",
+        "result-counterpart"
+      ].forEach(id => setText(id, "—"));
+
+      setHidden("result-next-steps", true);
+
+      setHidden("range-marker", true);
+
+      setText("range-marker-caption", "");
+
+      setText("copy-feedback", "");
+
+    }
+  );
+
+
+  /* =======================================================
+     EXAMPLE BUTTONS
+     ======================================================= */
+
+  document.querySelectorAll<HTMLButtonElement>(
+    ".example-button"
+  ).forEach(button => {
+
+    button.addEventListener("click", () => {
+
+      setValue(
+        "duplicate-serial",
+        button.dataset.serial ?? ""
+      );
+
+      setValue("duplicate-series", "2013");
+
+      setValue("duplicate-denomination", "1");
+
+      setValue("duplicate-facility", "unknown");
+
+      runMainAnalysis();
+
+    });
+
+  });
+
+
+  /* =======================================================
+     COPY ANALYSIS
+     ======================================================= */
+
+  element<HTMLButtonElement>(
+    "copy-result"
+  )?.addEventListener("click", async () => {
+
+    if (!latestAnalysis) return;
+
+    const result = latestAnalysis;
+
+    const report = [
+
+      "NoteFolio — Duplicate Star Note Analysis",
+
+      `Serial: ${result.serial}`,
+
+      `Series: ${result.note.series}`,
+
+      `Denomination: $${result.note.denomination}`,
+
+      `Facility: ${FACILITIES[result.note.facility]}`,
+
+      `Status: ${result.title}`,
+
+      `Range: ${result.range?.label ?? "Not eligible"}`,
+
+      "",
+
+      result.description,
+
+      "",
+
+      "This report does not establish authenticity, market value or a surviving matching counterpart.",
+
+      window.location.origin +
+        "/duplicate-star-note-checker/"
+
+    ].join("\n");
+
+
+    try {
+
+      await navigator.clipboard.writeText(report);
+
+      setText(
+        "copy-feedback",
+        "Analysis copied successfully."
+      );
+
+    } catch {
+
+      setText(
+        "copy-feedback",
+        "Clipboard access is unavailable. Select and copy the displayed results manually."
+      );
+
+    }
+
+  });
+
+
+  /* =======================================================
+     PAIR COMPARISON ENGINE
+     ======================================================= */
+
+  function readPairNote(
+    id: "a" | "b"
+  ): NoteDetails {
+
+    return {
+
+      serial: value(`pair-${id}-serial`),
+
+      series: value(`pair-${id}-series`),
+
+      denomination: value(
+        `pair-${id}-denomination`
+      ),
+
+      facility: facilityValue(
+        value(`pair-${id}-facility`)
+      )
+
+    };
+
+  }
+
+
+  function renderPairResult(
+    state: AnalysisState,
+    title: string,
+    description: string
+  ): void {
+
+    const panel = element("pair-result");
+
+    if (panel) {
+      panel.dataset.state = state;
+    }
+
+    setText(
+      "pair-result-title",
+      title
+    );
+
+    setText(
+      "pair-result-description",
+      description
+    );
+
+  }
+
+
+  function compareNotes(): void {
+
+    const noteA = readPairNote("a");
+
+    const noteB = readPairNote("b");
+
+    const analysisA = analyzeNote(noteA);
+
+    const analysisB = analyzeNote(noteB);
+
+
+    if (analysisA.state === "invalid") {
+
+      renderPairResult(
+        "invalid",
+        "Check the first banknote",
+        analysisA.description
+      );
+
+      return;
+
+    }
+
+
+    if (analysisB.state === "invalid") {
+
+      renderPairResult(
+        "invalid",
+        "Check the second banknote",
+        analysisB.description
+      );
+
+      return;
+
+    }
+
+
+    if (
+      analysisA.state === "ineligible" ||
+      analysisB.state === "ineligible"
+    ) {
+
+      const failed =
+        analysisA.state === "ineligible"
+          ? analysisA
+          : analysisB;
+
+      renderPairResult(
+        "ineligible",
+        "Not an eligible 2013 B pair",
+        failed.description
+      );
+
+      return;
+
+    }
+
+
+    if (
+      analysisA.serial !== analysisB.serial
+    ) {
+
+      renderPairResult(
+        "ineligible",
+        "Serial numbers do not match",
+        "The two notes must carry exactly the same eligible serial identifier to form this particular duplicate production error pair."
+      );
+
+      return;
+
+    }
+
+
+    if (
+      analysisA.state === "uncertain" ||
+      analysisB.state === "uncertain"
+    ) {
+
+      renderPairResult(
+        "uncertain",
+        "Matching serials — details incomplete",
+        "The serial numbers match within an overlapping range. Confirm that both banknotes are Series 2013 one-dollar notes."
+      );
+
+      return;
+
+    }
+
+
+    if (
+      noteA.facility === "unknown" ||
+      noteB.facility === "unknown"
+    ) {
+
+      renderPairResult(
+        "uncertain",
+        "Matching serials — verify facilities",
+        "Both notes have matching eligible serials. Identify the printing facility of each note before determining whether they meet the matching-pair criteria."
+      );
+
+      return;
+
+    }
+
+
+    if (
+      noteA.facility === noteB.facility
+    ) {
+
+      renderPairResult(
+        "ineligible",
+        "Same printing facility",
+        "The documented 2013 B duplicate pair requires one Washington note and one Fort Worth note. Recheck the face plate identifiers."
+      );
+
+      return;
+
+    }
+
+
+    renderPairResult(
+      "eligible",
+      "Potential matching duplicate pair",
+      `Both entered notes carry ${displaySerial(
+        analysisA.serial
+      )}, meet the series and denomination requirements, and originate from different printing facilities. The entered details satisfy the documented matching-pair criteria. Physical authenticity and printing identifiers still require independent verification.`
+    );
+
+  }
+
+
+  /* =======================================================
+     PAIR FORM EVENTS
+     ======================================================= */
+
+  const pairForm =
+    element<HTMLFormElement>("pair-form");
+
+
+  pairForm?.addEventListener(
+    "submit",
+    event => {
+
+      event.preventDefault();
+
+      compareNotes();
+
+    }
+  );
+
+
+  pairForm?.addEventListener(
+    "reset",
+    () => {
+
+      renderPairResult(
+        "idle",
+        "Ready to compare",
+        "Complete the details for both banknotes to compare their eligibility for a matching pair."
+      );
+
+    }
+  );
+
+
+  element<HTMLButtonElement>(
+    "pair-example"
+  )?.addEventListener("click", () => {
+
+    setValue(
+      "pair-a-serial",
+      "B03200001*"
+    );
+
+    setValue(
+      "pair-b-serial",
+      "B03200001*"
+    );
+
+    setValue("pair-a-series", "2013");
+
+    setValue("pair-b-series", "2013");
+
+    setValue("pair-a-denomination", "1");
+
+    setValue("pair-b-denomination", "1");
+
+    setValue("pair-a-facility", "dc");
+
+    setValue("pair-b-facility", "fw");
+
+    compareNotes();
+
+  });
+
+
+  /* =======================================================
+     OPTIONAL URL PREFILL
+
+     Prefilling does not assume the user's denomination
+     or series unless explicitly supplied.
+     ======================================================= */
+
+  const params = new URLSearchParams(
+    window.location.search
+  );
+
+  const suppliedSerial = params.get("serial");
+
+  if (suppliedSerial) {
+
+    setValue(
+      "duplicate-serial",
+      suppliedSerial.slice(0, 30)
+    );
+
+    if (params.get("series") === "2013") {
+      setValue("duplicate-series", "2013");
+    }
+
+    if (params.get("denomination") === "1") {
+      setValue("duplicate-denomination", "1");
+    }
+
+    const suppliedFacility = params.get("facility");
+
+    if (
+      suppliedFacility === "dc" ||
+      suppliedFacility === "fw"
+    ) {
+
+      setValue(
+        "duplicate-facility",
+        suppliedFacility
+      );
+
+    }
+
+    runMainAnalysis();
+
+  }
+
+</script>

@@ -1,0 +1,35 @@
+---
+import { toolCategories, toolRegistry } from "../data/tools";
+
+const categoryLinks = toolCategories.map((category) => ({
+  category,
+  tools: toolRegistry.filter((tool) => tool.category === category),
+}));
+---
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="/" class="brand" aria-label="NoteFolio home">
+        <span class="brand-icon" aria-hidden="true">N</span>
+        <span class="brand-name">Note<span>Folio.</span></span>
+      </a>
+      <p>Independent banknote reference and research tools.</p>
+    </div>
+    {categoryLinks.map(({ category, tools }) => (
+      <nav class="footer-column" aria-label={category}>
+        <h2>{category}</h2>
+        {tools.map((tool) => <a href={tool.href}>{tool.title}</a>)}
+      </nav>
+    ))}
+  </div>
+  <div class="container footer-bottom">
+    <span>© {new Date().getFullYear()} NoteFolio</span>
+    <nav aria-label="Information">
+      <a href="/about/">About</a>
+      <a href="/privacy-policy/">Privacy</a>
+      <a href="/contact/">Contact</a>
+      <a href="/disclaimer/">Disclaimer</a>
+    </nav>
+  </div>
+</footer>

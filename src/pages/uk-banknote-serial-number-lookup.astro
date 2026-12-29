@@ -1,0 +1,4064 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+
+
+const title = "UK Banknote Serial Number Lookup";
+
+const description =
+  "Check Bank of England note cyphers and serial patterns, with cited information on current polymer notes and historical production disclosures.";
+
+const canonical = Astro.site
+  ? new URL("/uk-banknote-serial-number-lookup/", Astro.site).href
+  : undefined;
+
+const sources = {
+  current: "https://www.bankofengland.co.uk/banknotes/current-banknotes",
+  value: "https://www.bankofengland.co.uk/explainers/how-much-is-a-banknote-worth",
+  production: "https://web.archive.org/web/20191018051905id_/https://www.bankofengland.co.uk/freedom-of-information/2019/information-about-banknote-serial-numbers-and-the-number-of-banknotes-printed-per-sheet",
+  queen: "https://www.bankofengland.co.uk/freedom-of-information/2023/last-banknotes-featuring-queen-image",
+  king: "https://www.bankofengland.co.uk/banknotes/king-charles-banknotes",
+  withdrawn: "https://www.bankofengland.co.uk/banknotes/withdrawn-banknotes",
+  exchange: "https://www.bankofengland.co.uk/banknotes/exchanging-old-banknotes",
+  regional: "https://www.bankofengland.co.uk/banknotes/uk-notes-and-coins",
+  reproduction: "https://www.bankofengland.co.uk/banknotes/using-images-of-banknotes",
+  spink: "https://spink.com/lot/25100000328",
+  auction: "https://www.bankofengland.co.uk/news/2024/august/king-charles-iii-banknote-auctions-raise-914127-for-charity"
+};
+
+const banknotes = [
+  {
+    value: 5,
+    name: "Five pound note",
+    character: "Sir Winston Churchill",
+    colour: "Blue and green",
+    accent: "#487f87",
+    width: 125,
+    height: 65,
+    issued: "13 September 2016",
+    kingCypher: "CA01",
+    queenFinal: "BC60",
+    sheet: 60,
+    sheetNote: "The Bank of England's 2019 disclosure lists 60 notes per £5 production sheet.",
+    tactile: "No raised-dot clusters",
+    image: "https://www.bankofengland.co.uk/banknotes/5-pound-note"
+  },
+  {
+    value: 10,
+    name: "Ten pound note",
+    character: "Jane Austen",
+    colour: "Orange and brown",
+    accent: "#aa7543",
+    width: 132,
+    height: 69,
+    issued: "14 September 2017",
+    kingCypher: "HB01",
+    queenFinal: "EM54",
+    sheet: 54,
+    sheetNote: "The Bank of England's 2019 disclosure lists 54 notes per £10 production sheet.",
+    tactile: "Two clusters of raised dots",
+    image: "https://www.bankofengland.co.uk/banknotes/polymer-10-pound-note"
+  },
+  {
+    value: 20,
+    name: "Twenty pound note",
+    character: "JMW Turner",
+    colour: "Purple",
+    accent: "#80648e",
+    width: 139,
+    height: 73,
+    issued: "20 February 2020",
+    kingCypher: "EH01",
+    queenFinal: "DM45",
+    sheet: 45,
+    sheetNote: "The 2019 disclosure listed 40 notes per sheet, increasing to 45 for the polymer £20 note.",
+    tactile: "Three clusters of raised dots",
+    image: "https://www.bankofengland.co.uk/banknotes/polymer-20-pound-note"
+  },
+  {
+    value: 50,
+    name: "Fifty pound note",
+    character: "Alan Turing",
+    colour: "Red",
+    accent: "#ad6465",
+    width: 146,
+    height: 77,
+    issued: "23 June 2021",
+    kingCypher: "AJ01",
+    queenFinal: "AE80",
+    sheet: 35,
+    sheetNote: "The Bank of England's 2019 disclosure lists 35 notes per £50 production sheet.",
+    tactile: "Four clusters of raised dots",
+    image: "https://www.bankofengland.co.uk/banknotes/polymer-50-pound-note"
+  }
+];
+
+const withdrawnNotes = [
+  {
+    value: "£5",
+    character: "Elizabeth Fry",
+    issued: "21 May 2002",
+    withdrawn: "5 May 2017",
+    series: "Series E variant"
+  },
+  {
+    value: "£10",
+    character: "Charles Darwin",
+    issued: "7 November 2000",
+    withdrawn: "1 March 2018",
+    series: "Series E variant"
+  },
+  {
+    value: "£20",
+    character: "Adam Smith",
+    issued: "13 March 2007",
+    withdrawn: "30 September 2022",
+    series: "Series F"
+  },
+  {
+    value: "£50",
+    character: "Matthew Boulton and James Watt",
+    issued: "2 November 2011",
+    withdrawn: "30 September 2022",
+    series: "Series F"
+  }
+];
+
+const patternExamples = [
+  {
+    name: "Solid number",
+    serial: "777777",
+    description: "All six numeric digits are identical."
+  },
+  {
+    name: "Radar number",
+    serial: "123321",
+    description: "The number reads identically in both directions."
+  },
+  {
+    name: "Repeater",
+    serial: "123123",
+    description: "A three-digit sequence repeats twice."
+  },
+  {
+    name: "Two-digit repeater",
+    serial: "121212",
+    description: "A two-digit sequence repeats three times."
+  },
+  {
+    name: "Ascending ladder",
+    serial: "123456",
+    description: "Each digit increases by one."
+  },
+  {
+    name: "Descending ladder",
+    serial: "654321",
+    description: "Each digit decreases by one."
+  },
+  {
+    name: "Binary serial",
+    serial: "101100",
+    description: "The sequence contains exactly two distinct digits."
+  },
+  {
+    name: "Low serial number",
+    serial: "000042",
+    description: "An unusually small number with leading zeros."
+  }
+];
+
+const faqs = [
+  {
+    q: "How do I check the serial number of a UK banknote?",
+    a: "Select the denomination and enter the full serial number printed on your Bank of England note. Current polymer notes use a two-letter prefix, two cypher digits and a six-digit numeric serial. This checker explains those components and identifies supported numerical patterns."
+  },
+  {
+    q: "Which £5 note serial numbers are worth money?",
+    a: "Collectors sometimes seek early-issue cyphers such as AA01 on the original Queen Elizabeth II polymer £5 issue and CA01 on the first King Charles III £5 issue. Low numbers and unusual patterns may also attract interest. A matching cypher alone does not establish rarity or a guaranteed premium."
+  },
+  {
+    q: "Are King Charles III banknotes valuable?",
+    a: "Ordinary circulating King Charles III banknotes normally retain their stated face value. Selected low-numbered examples, first-issue varieties and exceptionally preserved notes may attract collector premiums. Comparable completed sales are needed to assess a particular banknote."
+  },
+  {
+    q: "What are the first King Charles III banknote prefixes?",
+    a: "Published Spink first-run auction descriptions identify CA01 for £5, HB01 for £10, EH01 for £20 and AJ01 for £50. These are documented first-run cyphers, not proof that every note using them is rare."
+  },
+  {
+    q: "What does AA01 mean on a five pound note?",
+    a: "AA01 is a cypher comprising the letter prefix AA and position number 01. The Bank of England identifies AA01 through AA60 as the cyphers of the original polymer £5 production sheet."
+  },
+  {
+    q: "Are Queen Elizabeth II banknotes still valid?",
+    a: "Current polymer notes featuring Queen Elizabeth II remain legal tender and circulate alongside the King Charles III designs. Withdrawn paper issues have a different status and can be exchanged through the Bank of England."
+  },
+  {
+    q: "What are the last printed Queen Elizabeth II banknote cyphers?",
+    a: "The Bank of England published BC60 for the £5, EM54 for the £10, DM45 for the £20 and AE80 for the £50. These identify the last reported printed cyphers, not the individual final note or circulation date."
+  },
+  {
+    q: "Can I still exchange an old paper £5 or £10 note?",
+    a: "The Bank of England states that there is no deadline for exchanging its withdrawn banknotes. Consult its current exchange instructions for the accepted methods and identification requirements."
+  },
+  {
+    q: "Are AK47 five pound notes valuable?",
+    a: "AK47 is an example of a culturally recognisable cypher. It may appeal to particular collectors, but the letters and numbers do not independently establish rarity or a market price."
+  },
+  {
+    q: "Where is the serial number on British polymer banknotes?",
+    a: "Two serial-number inscriptions appear on the reverse. The horizontal serial is towards the bottom right and uses characters that increase in height. The vertical serial is positioned on the left."
+  },
+  {
+    q: "Can this tool authenticate British banknotes?",
+    a: "No. It analyses entered characters and reported note characteristics. A serial number cannot prove authenticity and does not establish whether a banknote was issued."
+  },
+  {
+    q: "Does this tool support Scottish and Northern Irish banknotes?",
+    a: "The interactive production-cypher analysis focuses on current Bank of England polymer notes. Scottish and Northern Irish banks use their own series and numbering systems. Consult the relevant issuer for those notes."
+  }
+];
+
+const related = [
+  {
+    title: "International Serial Number Lookup",
+    href: "/money-serial-number-lookup/",
+    text: "Identify banknote serial formats across major international currencies."
+  },
+  {
+    title: "Fancy Serial Number Checker",
+    href: "/fancy-serial-number-checker/",
+    text: "Investigate collectible numerical patterns and their mathematical characteristics."
+  },
+  {
+    title: "Australian Banknote Lookup",
+    href: "/australian-banknote-serial-number-lookup/",
+    text: "Explore Australian prefixes, note designs and production information."
+  },
+  {
+    title: "Birthday Serial Number Checker",
+    href: "/birthday-serial-number-checker/",
+    text: "Research banknote serial numbers that resemble calendar dates."
+  },
+  {
+    title: "Banknote Collection Manager",
+    href: "/banknote-collection-manager/",
+    text: "Organise your British and international currency collection."
+  },
+  {
+    title: "Banknote Print Run Lookup",
+    href: "/banknote-print-run-lookup/",
+    text: "Investigate available historical banknote production records."
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      name: title,
+      description,
+      ...(canonical ? { url: canonical } : {}),
+      inLanguage: "en-GB",
+      isAccessibleForFree: true,
+      about: {
+        "@type": "Thing",
+        name: "Bank of England banknote serial numbers"
+      },
+      publisher: {
+        "@type": "Organization",
+        name: "NoteFolio"
+      },
+      mainEntity: {
+        "@type": "WebApplication",
+        name: "NoteFolio UK Banknote Serial Number Checker",
+        applicationCategory: "UtilitiesApplication",
+        operatingSystem: "Any",
+        browserRequirements: "JavaScript enabled",
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "GBP"
+        },
+        ...(canonical ? { url: canonical } : {})
+      }
+    },
+    ...(Astro.site ? [{
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: new URL("/", Astro.site).href
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Banknote Serial Number Lookup",
+          item: new URL("/money-serial-number-lookup/", Astro.site).href
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "UK Banknote Serial Number Checker",
+          item: canonical
+        }
+      ]
+    }] : [])
+  ]
+};
+---
+
+<!doctype html>
+<html lang="en-GB">
+<head>
+    <SEOHead title={title} description={description} lang="en-GB" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+
+<body class="uk-page">
+
+  <a class="uk-skip" href="#uk-main">Skip to main content</a>
+
+  <Header />
+
+  <main id="uk-main" tabindex="-1">
+
+    <!-- HERO -->
+
+    <section class="uk-hero">
+
+      <div class="container">
+
+        <nav class="uk-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <a href="/money-serial-number-lookup/">Banknote Lookup</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">United Kingdom</span>
+        </nav>
+
+        <div class="uk-hero-grid">
+
+          <div>
+
+            <div class="uk-kicker">
+              <span class="uk-live-dot"></span>
+              British Currency Research
+            </div>
+
+            <h1>
+              UK Banknote
+              <em>Serial Number Checker.</em>
+            </h1>
+
+            <p class="uk-hero-description">
+              Discover the meaning of your British banknote's serial number.
+              Identify collectible patterns, first-issue King Charles III
+              cyphers and documented final Queen Elizabeth II prefixes.
+            </p>
+
+            <div class="uk-actions">
+              <a class="uk-button uk-primary" href="#uk-checker">
+                Check my banknote
+                <span aria-hidden="true">↗</span>
+              </a>
+              <a class="uk-button uk-outline" href="#uk-reference">
+                Explore banknotes
+              </a>
+            </div>
+
+            <div class="uk-benefits">
+              <span>✓ Free analysis</span>
+              <span>✓ Four denominations</span>
+              <span>✓ Private processing</span>
+            </div>
+
+          </div>
+
+          <div class="uk-hero-art">
+
+            <div class="uk-art-top">
+              <span>THE BRITISH COLLECTION</span>
+              <span>GBP</span>
+            </div>
+
+            <div class="uk-pound" aria-hidden="true">£</div>
+
+            <div class="uk-art-bottom">
+              <h2>Every note tells a story.</h2>
+              <p>
+                From the first polymer banknotes to the reign
+                of King Charles III.
+              </p>
+            </div>
+
+            <div class="uk-art-denominations">
+              <span>£5</span>
+              <span>£10</span>
+              <span>£20</span>
+              <span>£50</span>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="uk-answer">
+
+          <div>
+            <span class="uk-label">WHAT DOES YOUR SERIAL MEAN?</span>
+
+            <h2>How to check a British banknote.</h2>
+
+            <p>
+              On current Bank of England polymer notes, the first
+              four characters form the <strong>cypher</strong>.
+              The remaining six digits identify the sheet-related
+              serial number. Selected early cyphers and low numbers
+              can attract collector interest.
+            </p>
+
+            <a href={sources.value} target="_blank" rel="noopener noreferrer">
+              Source: Bank of England ↗
+            </a>
+          </div>
+
+          <div class="uk-format-display">
+            <span>EXAMPLE SERIAL FORMAT</span>
+            <strong>CA01 <em>001234</em></strong>
+            <div class="uk-format-legend">
+              <span>Cypher</span>
+              <span>Numeric serial</span>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <div class="container">
+
+      <nav class="uk-jump" aria-label="Page contents">
+        <a href="#uk-checker">Serial checker</a>
+        <a href="#uk-reference">Banknotes</a>
+        <a href="#uk-king">King Charles III</a>
+        <a href="#uk-queen">Queen Elizabeth II</a>
+        <a href="#uk-patterns">Rare serials</a>
+        <a href="#uk-value">Value guide</a>
+        <a href="#uk-withdrawn">Old banknotes</a>
+        <a href="#uk-faq">FAQs</a>
+      </nav>
+
+    </div>
+
+    <!-- INTERACTIVE CHECKER -->
+
+    <section class="uk-section" id="uk-checker">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <div>
+            <span class="uk-label">INTERACTIVE SERIAL LOOKUP</span>
+            <h2>Examine your British banknote.</h2>
+            <p>
+              Select the denomination, identify the portrait and enter
+              the serial number exactly as printed on the reverse.
+            </p>
+          </div>
+        </div>
+
+        <div class="uk-workspace">
+
+          <form
+            id="uk-form"
+            class="uk-form"
+            data-banknotes={JSON.stringify(banknotes)}
+          >
+
+            <div class="uk-form-top">
+              <h3>Banknote details</h3>
+              <button class="uk-text-button" type="reset">Reset</button>
+            </div>
+
+            <fieldset class="uk-fieldset">
+
+              <legend>Denomination</legend>
+
+              <div class="uk-denom-select">
+
+                {banknotes.map((note, index) => (
+                  <label class="uk-denom-option">
+                    <input
+                      type="radio"
+                      name="denomination"
+                      value={note.value}
+                      checked={index === 0}
+                    />
+                    <span style={`--note-accent:${note.accent}`}>
+                      <strong>£{note.value}</strong>
+                      <small>{note.character}</small>
+                    </span>
+                  </label>
+                ))}
+
+              </div>
+
+            </fieldset>
+
+            <div class="uk-preview" aria-live="polite">
+
+              <div id="uk-preview-value" class="uk-preview-value">£5</div>
+
+              <div>
+                <strong id="uk-preview-name">Sir Winston Churchill</strong>
+                <span id="uk-preview-size">125 × 65 mm · Polymer</span>
+              </div>
+
+              <a
+                id="uk-preview-link"
+                href={banknotes[0].image}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View note ↗
+              </a>
+
+            </div>
+
+            <div class="uk-form-row">
+
+              <div class="uk-field">
+
+                <label for="uk-monarch">Portrait on the front</label>
+
+                <select id="uk-monarch" name="monarch">
+                  <option value="unknown">Not sure</option>
+                  <option value="king">King Charles III</option>
+                  <option value="queen">Queen Elizabeth II</option>
+                  <option value="other">Other portrait</option>
+                </select>
+
+              </div>
+
+              <div class="uk-field">
+
+                <label for="uk-material">Banknote material</label>
+
+                <select id="uk-material" name="material">
+                  <option value="polymer">Polymer / plastic</option>
+                  <option value="paper">Traditional paper</option>
+                  <option value="unknown">Not sure</option>
+                </select>
+
+              </div>
+
+            </div>
+
+            <div class="uk-field">
+
+              <label for="uk-serial">Complete serial number</label>
+
+              <input
+                type="text"
+                id="uk-serial"
+                name="serial"
+                required
+                maxlength="24"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                placeholder="CA01 001234"
+                aria-describedby="uk-serial-help"
+              />
+
+              <small id="uk-serial-help">
+                Enter two letters followed by eight digits.
+                Spaces are optional. You can also enter just six numeric
+                digits for pattern analysis.
+              </small>
+
+            </div>
+
+            <div class="uk-example-list">
+
+              <span>Try an example:</span>
+
+              <button
+                type="button"
+                data-example="CA01 000042"
+                data-monarch="king"
+                data-value="5"
+              >
+                Early cypher
+              </button>
+
+              <button
+                type="button"
+                data-example="HB01 123321"
+                data-monarch="king"
+                data-value="10"
+              >
+                Radar
+              </button>
+
+              <button
+                type="button"
+                data-example="DM45 121212"
+                data-monarch="queen"
+                data-value="20"
+              >
+                Final cypher
+              </button>
+
+            </div>
+
+            <div class="uk-form-row">
+
+              <div class="uk-field">
+
+                <label for="uk-condition">Observed condition</label>
+
+                <select id="uk-condition" name="condition">
+                  <option value="unknown">Not assessed</option>
+                  <option value="worn">Heavily worn or damaged</option>
+                  <option value="circulated">Circulated</option>
+                  <option value="light">Lightly handled</option>
+                  <option value="uncirculated">Appears uncirculated</option>
+                </select>
+
+              </div>
+
+              <div class="uk-field">
+
+                <label for="uk-issuer">Issuing bank</label>
+
+                <select id="uk-issuer" name="issuer">
+                  <option value="boe">Bank of England</option>
+                  <option value="scotland">Scottish issuing bank</option>
+                  <option value="ni">Northern Irish issuing bank</option>
+                  <option value="unknown">Not sure</option>
+                </select>
+
+              </div>
+
+            </div>
+
+            <label class="uk-check">
+              <input type="checkbox" id="uk-error" />
+              <span>Possible printing irregularity or mismatched serials</span>
+            </label>
+
+            <p id="uk-validation" class="uk-error" role="alert" hidden></p>
+
+            <button class="uk-button uk-primary uk-submit" type="submit">
+              Analyse banknote
+              <span aria-hidden="true">→</span>
+            </button>
+
+            <p class="uk-privacy">
+              Analysis runs locally in your browser.
+              This checker does not upload your serial number.
+            </p>
+
+            <noscript>
+              JavaScript is required for interactive analysis.
+              The reference tables and educational content remain accessible.
+            </noscript>
+
+          </form>
+
+          <!-- RESULTS -->
+
+          <section
+            class="uk-results"
+            id="uk-results"
+            aria-label="Banknote analysis results"
+          >
+
+            <div class="uk-result-top">
+              <span>COLLECTOR ANALYSIS</span>
+              <span id="uk-result-status">Awaiting input</span>
+            </div>
+
+            <div id="uk-empty" class="uk-empty">
+
+              <div class="uk-empty-mark" aria-hidden="true">£</div>
+
+              <h3>Your banknote decoded.</h3>
+
+              <p>
+                Discover the serial structure, early and final cypher
+                matches, numerical patterns and recommended next steps.
+              </p>
+
+              <div class="uk-empty-tags">
+                <span>Cypher decoding</span>
+                <span>Serial patterns</span>
+                <span>Historical references</span>
+              </div>
+
+            </div>
+
+            <div id="uk-report" class="uk-report" hidden>
+
+              <h3 id="uk-result-title" tabindex="-1"></h3>
+              <p id="uk-result-summary"></p>
+
+              <div class="uk-serial-result">
+                <span>REPORTED SERIAL</span>
+                <strong id="uk-result-serial"></strong>
+              </div>
+
+              <dl class="uk-result-grid">
+
+                <div>
+                  <dt>Denomination</dt>
+                  <dd id="uk-result-value"></dd>
+                </div>
+
+                <div>
+                  <dt>Portrait</dt>
+                  <dd id="uk-result-monarch"></dd>
+                </div>
+
+                <div>
+                  <dt>Cypher</dt>
+                  <dd id="uk-result-cypher"></dd>
+                </div>
+
+                <div>
+                  <dt>Letter prefix</dt>
+                  <dd id="uk-result-prefix"></dd>
+                </div>
+
+                <div>
+                  <dt>Position code</dt>
+                  <dd id="uk-result-position"></dd>
+                </div>
+
+                <div>
+                  <dt>Numeric serial</dt>
+                  <dd id="uk-result-number"></dd>
+                </div>
+
+                <div>
+                  <dt>Condition</dt>
+                  <dd id="uk-result-condition"></dd>
+                </div>
+
+                <div>
+                  <dt>Reference dimensions</dt>
+                  <dd id="uk-result-size"></dd>
+                </div>
+
+              </dl>
+
+              <div class="uk-result-block">
+
+                <h4>Serial number patterns</h4>
+                <div id="uk-result-patterns" class="uk-pattern-tags"></div>
+
+              </div>
+
+              <div class="uk-result-block">
+
+                <h4>Historical findings</h4>
+                <ul id="uk-result-findings"></ul>
+
+              </div>
+
+              <div class="uk-result-block">
+
+                <h4>Collectible value guidance</h4>
+                <p id="uk-result-guidance"></p>
+
+              </div>
+
+              <div class="uk-download-actions">
+
+                <button
+                  id="uk-copy"
+                  type="button"
+                  class="uk-button uk-light"
+                >
+                  Copy analysis
+                </button>
+
+                <button
+                  id="uk-download"
+                  type="button"
+                  class="uk-button uk-light"
+                >
+                  Export report
+                </button>
+
+                <a
+                  id="uk-result-reference"
+                  href={sources.current}
+                  class="uk-button uk-light"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Official reference ↗
+                </a>
+
+              </div>
+
+              <p id="uk-copy-status" role="status"></p>
+
+            </div>
+
+            <div class="uk-result-footer">
+              Research support only. Results do not authenticate notes,
+              confirm issuance or provide certified valuations.
+            </div>
+
+          </section>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- DENOMINATION REFERENCE -->
+
+    <section class="uk-section uk-tinted" id="uk-reference">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">BRITISH BANKNOTE LIBRARY</span>
+          <h2>Identify your £5, £10, £20 or £50 note.</h2>
+          <p>
+            Explore the four current polymer denominations issued
+            by the Bank of England.
+          </p>
+        </div>
+
+        <div class="uk-note-grid">
+
+          {banknotes.map(note => (
+            <article
+              class="uk-note-card"
+              style={`--note-accent:${note.accent}`}
+            >
+
+              <div class="uk-note-banner">
+                <span>Bank of England</span>
+                <strong>£{note.value}</strong>
+              </div>
+
+              <div class="uk-note-body">
+
+                <h3>{note.name}</h3>
+                <p>{note.character}</p>
+
+                <dl class="uk-specifications">
+
+                  <div>
+                    <dt>Material</dt>
+                    <dd>Polymer</dd>
+                  </div>
+
+                  <div>
+                    <dt>Dimensions</dt>
+                    <dd>{note.width} × {note.height} mm</dd>
+                  </div>
+
+                  <div>
+                    <dt>Design introduced</dt>
+                    <dd>{note.issued}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Charles III first cypher</dt>
+                    <dd>{note.kingCypher}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Elizabeth II final cypher</dt>
+                    <dd>{note.queenFinal}</dd>
+                  </div>
+
+                  <div>
+                    <dt>Tactile feature</dt>
+                    <dd>{note.tactile}</dd>
+                  </div>
+
+                </dl>
+
+                <a
+                  href={note.image}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="uk-note-link"
+                >
+                  View official front and back images ↗
+                </a>
+
+              </div>
+
+            </article>
+          ))}
+
+        </div>
+
+        <p class="uk-source-note">
+          Design information and photographs are available directly from
+          the <a href={sources.current} target="_blank" rel="noopener noreferrer">
+            Bank of England's current banknote library
+          </a>.
+          The coloured cards above are navigation graphics rather than
+          reproductions of currency.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- SERIAL ANATOMY -->
+
+    <section class="uk-section">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">UNDERSTANDING SERIAL NUMBERS</span>
+          <h2>What do UK banknote serial numbers mean?</h2>
+          <p>
+            The serial on a modern British polymer note contains
+            three identifiable components.
+          </p>
+        </div>
+
+        <div class="uk-anatomy">
+
+          <div>
+            <strong>AA</strong>
+            <h3>Letter prefix</h3>
+            <p>
+              Identifies the letter portion of the production cypher.
+              Prefixes change as production progresses.
+            </p>
+          </div>
+
+          <div>
+            <strong>01</strong>
+            <h3>Position code</h3>
+            <p>
+              The two-digit component forms part of the cypher
+              associated with a note's sheet position.
+            </p>
+          </div>
+
+          <div>
+            <strong>001945</strong>
+            <h3>Numeric serial</h3>
+            <p>
+              The six-digit sequence relates to the production sheet.
+              Leading zeros are meaningful for collecting.
+            </p>
+          </div>
+
+        </div>
+
+        <div class="uk-callout">
+
+          <h3>Where can you find the serial number?</h3>
+
+          <p>
+            Current polymer banknotes have serial inscriptions on the
+            reverse. One is horizontal near the bottom right and the
+            other is vertical along the left. Both should represent
+            the same serial.
+          </p>
+
+          <a href={sources.current} target="_blank" rel="noopener noreferrer">
+            Explore official banknote diagrams ↗
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- KING CHARLES DATA -->
+
+    <section class="uk-section uk-dark" id="uk-king">
+
+      <div class="container">
+
+        <div class="uk-heading">
+
+          <span class="uk-label">THE CAROLEAN ERA</span>
+
+          <h2>King Charles III rare banknote serial numbers.</h2>
+
+          <p>
+            The first banknotes featuring King Charles III entered
+            circulation on 5 June 2024. The reverse designs of the
+            four existing denominations were retained.
+          </p>
+
+        </div>
+
+        <div class="uk-cypher-grid">
+
+          {banknotes.map(note => (
+            <article class="uk-cypher-card">
+              <span>£{note.value} · {note.character}</span>
+              <strong>{note.kingCypher}</strong>
+              <small>Documented first-run cypher</small>
+              <a href={sources.spink} target="_blank" rel="noopener noreferrer">
+                Auction reference ↗
+              </a>
+            </article>
+          ))}
+
+        </div>
+
+        <div class="uk-dark-note">
+
+          <h3>Does a first-run cypher guarantee rarity?</h3>
+
+          <p>
+            No. A first-run cypher can contain many individual serial numbers.
+            Exceptionally low numbers, condition and provenance can be
+            important to collectors, but a matching cypher does not independently
+            establish scarcity or a particular market value.
+          </p>
+
+          <p>
+            The cyphers above are documented in Spink's published
+            first-run set descriptions. They are not presented as
+            a complete database of King Charles III production.
+          </p>
+
+          <a href={sources.king} target="_blank" rel="noopener noreferrer">
+            Official King Charles III banknote information ↗
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- QUEEN ELIZABETH DATA -->
+
+    <section class="uk-section" id="uk-queen">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">HISTORICAL PRODUCTION RECORDS</span>
+          <h2>Last Queen Elizabeth II banknote cyphers.</h2>
+          <p>
+            In a disclosure dated 9 June 2023, the Bank of England
+            published the final printed cyphers for the four denominations.
+          </p>
+        </div>
+
+        <div class="uk-table-wrap">
+
+          <table class="uk-table">
+
+            <caption>
+              Official final printed Queen Elizabeth II banknote cyphers.
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">Denomination</th>
+                <th scope="col">Reverse portrait</th>
+                <th scope="col">Final printed cypher</th>
+                <th scope="col">Material</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {banknotes.map(note => (
+                <tr>
+                  <th scope="row">£{note.value}</th>
+                  <td>{note.character}</td>
+                  <td><code>{note.queenFinal}</code></td>
+                  <td>Polymer</td>
+                </tr>
+              ))}
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <p class="uk-source-note">
+          Source:
+          <a href={sources.queen} target="_blank" rel="noopener noreferrer">
+            Bank of England freedom-of-information disclosure, 9 June 2023
+          </a>.
+          These are final printed cyphers, not exact last individual
+          serial numbers or last circulation dates.
+        </p>
+
+        <div class="uk-callout">
+          <h3>Can you still spend Queen Elizabeth II banknotes?</h3>
+          <p>
+            Current Queen Elizabeth II polymer banknotes remain valid
+            alongside the corresponding King Charles III notes.
+            A change of monarch does not automatically make the
+            previous polymer designs withdrawn or valuable.
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- PRODUCTION DATA -->
+
+    <section class="uk-section uk-tinted" id="uk-production">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">PRODUCTION RESEARCH</span>
+          <h2>How many British banknotes are printed per sheet?</h2>
+          <p>
+            The figures below come from a 2019 Bank of England disclosure.
+            They are historical sheet capacities, not live production totals.
+          </p>
+        </div>
+
+        <div class="uk-production-grid">
+
+          {banknotes.map(note => (
+            <article class="uk-production-card">
+              <span>£{note.value} denomination — historical disclosure</span>
+              <strong>{note.sheet ?? "—"}</strong>
+              <p>{note.sheetNote}</p>
+            </article>
+          ))}
+
+        </div>
+
+        <div class="uk-figure">
+
+          <div>
+            <span class="uk-label">ORIGINAL POLYMER £5 ISSUE</span>
+            <strong>Up to 60 million</strong>
+            <p>
+              The 2019 disclosure described capacity for up to 60 million
+              notes per cypher in its original polymer £5 example.
+            </p>
+          </div>
+
+          <div class="uk-formula">
+            <span>Historical theoretical capacity</span>
+            <small>
+              Produced or potentially available positions are not
+              equivalent to confirmed circulation or surviving stock.
+            </small>
+          </div>
+
+        </div>
+
+        <p class="uk-source-note">
+          References:
+          <a href={sources.production} target="_blank" rel="noopener noreferrer">
+            2019 Bank of England disclosure (archived copy)
+          </a>
+          and
+          <a href={sources.value} target="_blank" rel="noopener noreferrer">
+            Bank of England explanation of banknote serials
+          </a>.
+          The calculation applies to the documented original £5 example,
+          not every denomination or production period.
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- FANCY SERIALS -->
+
+    <section class="uk-section" id="uk-patterns">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">COLLECTIBLE NUMBER PATTERNS</span>
+          <h2>Rare UK banknote serial numbers to look for.</h2>
+          <p>
+            Certain mathematical arrangements can be appealing
+            to banknote collectors.
+          </p>
+        </div>
+
+        <div class="uk-pattern-grid">
+
+          {patternExamples.map(pattern => (
+            <article class="uk-pattern-card">
+
+              <h3>{pattern.name}</h3>
+              <strong>{pattern.serial}</strong>
+              <p>{pattern.description}</p>
+
+            </article>
+          ))}
+
+        </div>
+
+        <p class="uk-source-note">
+          These sequences are illustrative mathematical examples.
+          They do not establish that a particular banknote was issued,
+          survives today or attracts a specific monetary premium.
+        </p>
+
+        <a href="/fancy-serial-number-checker/" class="uk-button uk-primary">
+          Explore more serial number patterns →
+        </a>
+
+        <div class="uk-callout">
+          <h3>What about AK47 £5 notes?</h3>
+          <p>
+            AK47 is a recognisable combination of letters and digits,
+            not a mathematical pattern in the six-digit numeric serial.
+            It can have novelty appeal, but online asking prices alone
+            are not evidence of completed sales or rarity.
+          </p>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VALUE AND AUCTION EVIDENCE -->
+
+    <section class="uk-section uk-tinted" id="uk-value">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">MARKET RESEARCH</span>
+          <h2>How much is my UK banknote worth?</h2>
+          <p>
+            Separate the banknote's face value from any premium
+            that an individual collector may be willing to pay.
+          </p>
+        </div>
+
+        <div class="uk-table-wrap">
+
+          <table class="uk-table">
+
+            <caption>British banknote collectible-value research guide.</caption>
+
+            <thead>
+              <tr>
+                <th scope="col">Reported feature</th>
+                <th scope="col">Potential significance</th>
+                <th scope="col">Research required</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              <tr>
+                <th scope="row">Ordinary circulating note</th>
+                <td>Stated denomination</td>
+                <td>No special collectible feature established</td>
+              </tr>
+
+              <tr>
+                <th scope="row">First-run cypher</th>
+                <td>Historical collecting interest</td>
+                <td>Compare denomination, portrait and complete serial</td>
+              </tr>
+
+              <tr>
+                <th scope="row">Very low numeric serial</th>
+                <td>Potential specialist demand</td>
+                <td>Compare documented sales with similar numbers</td>
+              </tr>
+
+              <tr>
+                <th scope="row">Final printed cypher</th>
+                <td>Historical production interest</td>
+                <td>Confirm the series and reported portrait</td>
+              </tr>
+
+              <tr>
+                <th scope="row">Fancy serial number</th>
+                <td>Pattern-based collecting</td>
+                <td>Assess the exact pattern and physical condition</td>
+              </tr>
+
+              <tr>
+                <th scope="row">Possible production error</th>
+                <td>Requires expert examination</td>
+                <td>Distinguish genuine production errors from damage</td>
+              </tr>
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <div class="uk-auction-heading">
+          <h3>Documented King Charles III charity auction results</h3>
+          <p>
+            Exceptional results from the official 2024 auction programme
+            illustrate why provenance and precise serial numbers matter.
+          </p>
+        </div>
+
+        <div class="uk-auction-grid">
+
+          <article class="uk-auction">
+
+            <span>Single £10 banknote</span>
+            <strong>£17,000</strong>
+            <p>
+              An exceptionally low-numbered King Charles III note
+              from cypher HB01 sold during the 2024 charity auctions.
+            </p>
+
+          </article>
+
+          <article class="uk-auction">
+
+            <span>Uncut £50 banknote sheet</span>
+            <strong>£26,000</strong>
+            <p>
+              A complete sheet of £50 notes achieved the highest
+              individual lot result in the reported auction event.
+            </p>
+
+          </article>
+
+          <article class="uk-auction">
+
+            <span>Total fundraising</span>
+            <strong>£914,447</strong>
+            <p>
+              Combined proceeds from the auctions and public ballot,
+              allocated to ten charities.
+            </p>
+
+          </article>
+
+        </div>
+
+        <p class="uk-source-note">
+
+          Source:
+          <a href={sources.auction} target="_blank" rel="noopener noreferrer">
+            Bank of England's 2024 charity auction announcement
+          </a>.
+
+          These exceptional charity auction outcomes are not ordinary
+          banknote valuations or expected resale prices.
+
+        </p>
+
+      </div>
+
+    </section>
+
+    <!-- WITHDRAWN BANKNOTES -->
+
+    <section class="uk-section" id="uk-withdrawn">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">OLDER BRITISH CURRENCY</span>
+          <h2>Are old UK paper banknotes still worth anything?</h2>
+          <p>
+            Withdrawn notes and current polymer notes have different
+            legal-tender and exchange characteristics.
+          </p>
+        </div>
+
+        <div class="uk-table-wrap">
+
+          <table class="uk-table">
+
+            <caption>
+              Selected withdrawn Bank of England paper banknotes.
+            </caption>
+
+            <thead>
+              <tr>
+                <th scope="col">Denomination</th>
+                <th scope="col">Reverse character</th>
+                <th scope="col">Series</th>
+                <th scope="col">Issued</th>
+                <th scope="col">Withdrawn</th>
+              </tr>
+            </thead>
+
+            <tbody>
+
+              {withdrawnNotes.map(note => (
+                <tr>
+                  <th scope="row">{note.value}</th>
+                  <td>{note.character}</td>
+                  <td>{note.series}</td>
+                  <td>{note.issued}</td>
+                  <td>{note.withdrawn}</td>
+                </tr>
+              ))}
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+        <p class="uk-source-note">
+          <a href={sources.withdrawn} target="_blank" rel="noopener noreferrer">
+            Official withdrawn banknote gallery and images ↗
+          </a>
+        </p>
+
+        <div class="uk-callout">
+          <h3>Exchanging old British banknotes</h3>
+          <p>
+            The Bank of England states that there is no deadline for
+            exchanging its withdrawn banknotes. Current instructions
+            describe the available exchange methods and requirements.
+            Collectible premiums are separate from face-value redemption.
+          </p>
+          <a
+            href={sources.exchange}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="uk-button uk-outline"
+          >
+            Official banknote exchange guidance ↗
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- REGIONAL BANKNOTES -->
+
+    <section class="uk-section uk-tinted">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">UK CURRENCY COVERAGE</span>
+          <h2>Scottish and Northern Irish banknotes.</h2>
+          <p>
+            Not every British banknote is issued by the Bank of England.
+            Regional issuing banks have distinct banknote designs,
+            series histories and serial numbering systems.
+          </p>
+        </div>
+
+        <div class="uk-regional-grid">
+
+          <article>
+            <h3>Scotland</h3>
+            <ul>
+              <li>Bank of Scotland</li>
+              <li>Royal Bank of Scotland</li>
+              <li>Clydesdale Bank</li>
+            </ul>
+          </article>
+
+          <article>
+            <h3>Northern Ireland</h3>
+            <ul>
+              <li>Bank of Ireland</li>
+              <li>Danske Bank</li>
+              <li>Ulster Bank</li>
+            </ul>
+          </article>
+
+        </div>
+
+        <p>
+          The interactive cypher checks on this page apply to the supported
+          Bank of England polymer designs. They should not be interpreted
+          using another issuing bank's production system.
+        </p>
+
+        <a
+          href={sources.regional}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Official UK notes and coins references ↗
+        </a>
+
+      </div>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section class="uk-section" id="uk-faq">
+
+      <div class="container uk-faq-layout">
+
+        <div>
+
+          <span class="uk-label">COMMON QUESTIONS</span>
+          <h2>British banknote FAQs.</h2>
+
+          <p>
+            Practical answers about British currency, collectible
+            serial numbers and withdrawn banknotes.
+          </p>
+
+          <a href="#uk-checker" class="uk-button uk-primary">
+            Check my banknote →
+          </a>
+
+        </div>
+
+        <div class="uk-faq-list">
+
+          {faqs.map(faq => (
+            <details class="uk-faq">
+              <summary>
+                {faq.q}
+                <span aria-hidden="true">+</span>
+              </summary>
+              <p>{faq.a}</p>
+            </details>
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- SOURCES -->
+
+    <section class="uk-section uk-tinted" id="uk-sources">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">RESEARCH TRANSPARENCY</span>
+          <h2>Data sources and methodology.</h2>
+          <p>
+            NoteFolio separates central-bank documentation,
+            auction evidence and mathematical serial analysis.
+          </p>
+        </div>
+
+        <div class="uk-source-grid">
+
+          {[
+            {
+              title: "Current British banknotes",
+              type: "Official source",
+              text: "Denominations, designs, portraits, dimensions and banknote photographs.",
+              url: sources.current
+            },
+            {
+              title: "Banknote serial number structure",
+              type: "Official source",
+              text: "Cypher structure and original polymer £5 production examples.",
+              url: sources.value
+            },
+            {
+              title: "Final Elizabeth II cyphers",
+              type: "Official disclosure",
+              text: "Reported final printed cyphers for four denominations.",
+              url: sources.queen
+            },
+            {
+              title: "Banknotes per production sheet",
+              type: "Official disclosure",
+              text: "Historical production sheet capacities and cypher context.",
+              url: sources.production
+            },
+            {
+              title: "King Charles III first-run notes",
+              type: "Auction catalogue",
+              text: "Documented first-run cyphers for all four denominations.",
+              url: sources.spink
+            },
+            {
+              title: "Withdrawn currency archive",
+              type: "Official source",
+              text: "Historical banknote images and issue and withdrawal dates.",
+              url: sources.withdrawn
+            }
+          ].map(source => (
+            <article class="uk-source-card">
+              <span>{source.type}</span>
+              <h3>{source.title}</h3>
+              <p>{source.text}</p>
+              <a href={source.url} target="_blank" rel="noopener noreferrer">
+                Open reference ↗
+              </a>
+            </article>
+          ))}
+
+        </div>
+
+        <div class="uk-methodology">
+
+          <h3>Analysis methodology and limitations</h3>
+
+          <p>
+            This tool separates the letter prefix, position code and
+            six-digit numeric serial from supported modern Bank of England
+            serial formats. It compares exact cyphers against selected
+            documented historical records and evaluates mathematical
+            patterns in the numeric portion.
+          </p>
+
+          <p>
+            The checker uses 1–100 as a low-number research threshold and
+            1–10 as a very-low-number threshold. These are transparent
+            NoteFolio classification rules, not official market-value
+            or professional grading standards.
+          </p>
+
+          <p>
+            It does not maintain a comprehensive issued-note register,
+            establish a banknote's exact printing date, confirm authenticity,
+            measure surviving supply or calculate monetary valuations.
+          </p>
+
+          <p>
+            Banknote images are linked to official sources rather than
+            reproduced without reviewing the applicable
+            <a
+              href={sources.reproduction}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Bank of England reproduction conditions
+            </a>.
+          </p>
+
+          <small>
+            References reviewed
+            <time datetime="2026-12-28">28 December 2026</time>.
+          </small>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- INTERNAL LINKS -->
+
+    <section class="uk-section">
+
+      <div class="container">
+
+        <div class="uk-heading">
+          <span class="uk-label">CONTINUE EXPLORING</span>
+          <h2>More banknote research tools.</h2>
+        </div>
+
+        <div class="uk-related-grid">
+
+          {related.map(tool => (
+            <a href={tool.href} class="uk-related-card">
+              <h3>{tool.title}</h3>
+              <p>{tool.text}</p>
+              <span aria-hidden="true">↗</span>
+            </a>
+          ))}
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <Footer />
+
+  <script>
+    import { analyzeSerialPatterns } from "../lib/serial-patterns";
+
+
+    import "../animations.js";
+
+    type Banknote = {
+      value: number;
+      name: string;
+      character: string;
+      width: number;
+      height: number;
+      accent: string;
+      kingCypher: string;
+      queenFinal: string;
+      sheet: number | null;
+      sheetNote: string;
+      image: string;
+    };
+
+    const form = document.querySelector<HTMLFormElement>("#uk-form");
+
+    const banknotes: Banknote[] = JSON.parse(
+      form?.dataset.banknotes || "[]"
+    );
+
+    const get = (id: string) => document.getElementById(id);
+
+    function text(id: string, value: string) {
+      const element = get(id);
+      if (element) element.textContent = value;
+    }
+
+    function selected(id: string): string {
+      const field = get(id);
+      return field instanceof HTMLInputElement ||
+        field instanceof HTMLSelectElement
+        ? field.value
+        : "";
+    }
+
+    const conditionNames: Record<string, string> = {
+      unknown: "Not assessed",
+      worn: "Heavily worn or damaged",
+      circulated: "Circulated",
+      light: "Lightly handled",
+      uncirculated: "Appears uncirculated"
+    };
+
+    const monarchNames: Record<string, string> = {
+      king: "King Charles III",
+      queen: "Queen Elizabeth II",
+      unknown: "Not identified",
+      other: "Other portrait"
+    };
+
+    let reportText = "";
+
+    function currentDenomination(): number {
+      return Number(
+        form?.querySelector<HTMLInputElement>(
+          'input[name="denomination"]:checked'
+        )?.value || "5"
+      );
+    }
+
+    function updatePreview() {
+
+      const note = banknotes.find(
+        item => item.value === currentDenomination()
+      );
+
+      if (!note) return;
+
+      text("uk-preview-value", `£${note.value}`);
+      text("uk-preview-name", note.character);
+      text("uk-preview-size", `${note.width} × ${note.height} mm · Polymer`);
+
+      const link = get("uk-preview-link");
+
+      if (link instanceof HTMLAnchorElement) {
+        link.href = note.image;
+      }
+
+      get("uk-preview-value")?.style.setProperty(
+        "background",
+        note.accent
+      );
+
+    }
+
+    function normalizeSerial(value: string): string {
+      return value.trim().toUpperCase().replace(/\s+/g, "");
+    }
+
+    function findPatterns(digits: string): string[] {
+
+      if (!/^\d{6}$/.test(digits)) return [];
+
+      const labels: Record<string, string> = {
+        solid: "Solid number",
+        radar: "Radar number",
+        repeater: "Repeater",
+        "super-repeater": "Super repeater",
+        ascending: "Ascending ladder",
+        descending: "Descending ladder",
+        binary: "0–1 binary",
+        "two-digit": "Two distinct digits",
+        low: "Low numeric serial",
+        high: "High numeric serial",
+      };
+
+      const results = analyzeSerialPatterns(digits)
+        .filter((pattern) => pattern !== "birthday")
+        .map((pattern) => labels[pattern])
+        .filter((label): label is string => Boolean(label));
+
+      const number = Number(digits);
+      const unique = new Set(digits);
+
+      if (number >= 1 && number <= 10) {
+        results.push("Very low numeric serial");
+      }
+
+      if (number === 1) {
+        results.push("Numeric serial number one");
+      }
+
+      if (/^(\d)\1{4}\d$/.test(digits) && unique.size > 1) {
+        results.push("Five identical leading digits");
+      }
+
+      if (/^\d(\d)\1{4}$/.test(digits) && unique.size > 1) {
+        results.push("Five identical trailing digits");
+      }
+
+      if (number >= 999900) {
+        results.push("High numeric sequence — verify issuance");
+      }
+
+      return results;
+    }
+
+    function clearError() {
+
+      const message = get("uk-validation");
+
+      if (message) {
+        message.hidden = true;
+        message.textContent = "";
+      }
+
+      get("uk-serial")?.removeAttribute("aria-invalid");
+
+    }
+
+    function invalidateReport(message = "Awaiting input") {
+
+      reportText = "";
+
+      const empty = get("uk-empty");
+      const report = get("uk-report");
+
+      if (empty) empty.hidden = false;
+      if (report) report.hidden = true;
+
+      text("uk-result-status", message);
+      text("uk-copy-status", "");
+
+    }
+
+    function fail(message: string) {
+
+      invalidateReport("Input needs review");
+
+      const element = get("uk-validation");
+
+      if (element) {
+        element.textContent = message;
+        element.hidden = false;
+      }
+
+      get("uk-serial")?.setAttribute("aria-invalid", "true");
+      get("uk-serial")?.focus();
+
+    }
+
+    function renderItems(
+      id: string,
+      items: string[],
+      tag: "span" | "li"
+    ) {
+
+      const element = get(id);
+
+      if (!element) return;
+
+      element.replaceChildren();
+
+      items.forEach(item => {
+        const child = document.createElement(tag);
+        child.textContent = item;
+        element.appendChild(child);
+      });
+
+    }
+
+    form?.addEventListener("submit", event => {
+
+      event.preventDefault();
+      clearError();
+
+      const note = banknotes.find(
+        item => item.value === currentDenomination()
+      );
+
+      if (!note) return;
+
+      const serial = normalizeSerial(selected("uk-serial"));
+      const monarch = selected("uk-monarch");
+      const material = selected("uk-material");
+      const issuer = selected("uk-issuer");
+      const condition = selected("uk-condition");
+
+      const errorInput = get("uk-error");
+
+      const possibleError =
+        errorInput instanceof HTMLInputElement &&
+        errorInput.checked;
+
+      let prefix = "";
+      let position = "";
+      let digits = "";
+      let cypher = "";
+
+      const match = serial.match(/^([A-Z]{2})(\d{2})(\d{6})$/);
+
+      if (match) {
+
+        prefix = match[1];
+        position = match[2];
+        digits = match[3];
+        cypher = prefix + position;
+
+      } else if (/^\d{6}$/.test(serial)) {
+
+        digits = serial;
+
+      } else {
+
+        fail(
+          "Enter a supported serial such as CA01 001234, " +
+          "or six numeric digits for pattern-only analysis."
+        );
+
+        return;
+      }
+
+      if (digits === "000000") {
+
+        fail(
+          "An all-zero numeric serial is not a normal issued serial " +
+          "in the documented modern format. Recheck your input."
+        );
+
+        return;
+      }
+
+      if (position === "00") {
+
+        fail(
+          "Position 00 is outside the supported modern Bank of England " +
+          "cypher identification format."
+        );
+
+        return;
+      }
+
+      const patterns = findPatterns(digits);
+      const findings: string[] = [];
+
+      const supported =
+        issuer === "boe" &&
+        material === "polymer" &&
+        monarch !== "other";
+
+      let title = "Serial analysis complete";
+
+      let summary =
+        "Your reported serial has been analysed against the supported rules.";
+
+      let historicalMatch = false;
+
+      if (issuer !== "boe") {
+
+        findings.push(
+          "Bank of England-specific historical cypher rules " +
+          "cannot be applied confidently to this issuing bank."
+        );
+
+      }
+
+      if (material !== "polymer") {
+
+        findings.push(
+          "The selected material is outside confirmed current polymer coverage. " +
+          "Only general numerical-pattern analysis is applied."
+        );
+
+      }
+
+      if (monarch === "other") {
+
+        findings.push(
+          "The reported portrait does not match the supported modern designs."
+        );
+
+      }
+
+      if (!cypher) {
+
+        findings.push(
+          "Only numeric digits were provided. " +
+          "Historical production cypher identification requires the full serial."
+        );
+
+      }
+
+      if (supported && cypher) {
+
+        if (cypher === note.kingCypher) {
+
+          if (monarch === "king") {
+
+            historicalMatch = true;
+
+            findings.push(
+              `${cypher} matches the documented first-run King Charles III ` +
+              `£${note.value} cypher. This does not establish the rarity of the individual note.`
+            );
+
+          } else {
+
+            findings.push(
+              "The entered cypher matches a documented King Charles III " +
+              "first-run reference. Confirm the monarch before applying that classification."
+            );
+
+          }
+
+        }
+
+        if (cypher === note.queenFinal) {
+
+          if (monarch === "queen") {
+
+            historicalMatch = true;
+
+            findings.push(
+              `${cypher} matches the officially reported final printed ` +
+              `Queen Elizabeth II £${note.value} cypher.`
+            );
+
+          } else {
+
+            findings.push(
+              "The cypher matches a published Queen Elizabeth II final-cypher " +
+              "reference, but the reported portrait must be confirmed."
+            );
+
+          }
+
+        }
+
+        if (
+          note.value === 5 &&
+          prefix === "AA" &&
+          monarch === "queen" &&
+          Number(position) >= 1 &&
+          Number(position) <= 60
+        ) {
+
+          historicalMatch = true;
+
+          findings.push(
+            "This matches a cypher in the documented original polymer " +
+            "£5 AA01–AA60 production group."
+          );
+
+        }
+
+        if (
+          note.value === 5 &&
+          prefix === "AA" &&
+          monarch === "queen" &&
+          Number(digits) > 999000
+        ) {
+
+          findings.push(
+            "The numeric serial exceeds the original polymer £5 range " +
+            "described by the Bank of England. Recheck the note and reference."
+          );
+
+        }
+
+        if (cypher === "AK47" && note.value === 5) {
+
+          findings.push(
+            "AK47 is a recognisable novelty cypher. " +
+            "It does not independently establish scarcity or value."
+          );
+
+        }
+
+        if (
+          note.sheet !== null &&
+          Number(position) > note.sheet
+        ) {
+
+          findings.push(
+            "The position code exceeds the documented historical sheet " +
+            "reference for this denomination. Production arrangements may vary; " +
+            "this is not proof of an invalid or counterfeit note."
+          );
+
+        }
+
+        if (!historicalMatch) {
+
+          findings.push(
+            "No confirmed exact match was established against the limited " +
+            "first-run and final-cypher reference records."
+          );
+
+        }
+
+      }
+
+      if (patterns.length > 0) {
+
+        findings.push(
+          "Numerical characteristics were detected. " +
+          "They do not establish an actual market premium."
+        );
+
+      }
+
+      if (possibleError) {
+
+        findings.push(
+          "A possible irregularity was reported. " +
+          "Physical specialist examination is needed to distinguish " +
+          "genuine production errors from damage or alteration."
+        );
+
+      }
+
+      if (condition === "unknown") {
+
+        findings.push(
+          "Condition remains unassessed. Comparable market results " +
+          "cannot be interpreted reliably without condition information."
+        );
+
+      }
+
+      if (!supported) {
+
+        title = "Pattern-only analysis";
+
+        summary =
+          "The note is outside confirmed modern Bank of England coverage.";
+
+      } else if (historicalMatch || patterns.length || possibleError) {
+
+        title = "Collector research recommended";
+
+        summary =
+          "One or more reported features warrant additional research.";
+
+      } else if (monarch === "unknown") {
+
+        title = "Confirm the monarch";
+
+        summary =
+          "The serial has been analysed, but the portrait must be confirmed " +
+          "for historical cypher classification.";
+
+      } else {
+
+        title = "Standard serial characteristics";
+
+        summary =
+          "No confirmed special historical reference or supported numerical " +
+          "pattern was established.";
+
+      }
+
+      let guidance: string;
+
+      if (!supported) {
+
+        guidance =
+          "Confirm the issuing authority and banknote series before applying " +
+          "any Bank of England value guidance.";
+
+      } else if (
+        historicalMatch ||
+        patterns.length ||
+        possibleError
+      ) {
+
+        guidance =
+          `The stated denomination is £${note.value}. A collectible premium ` +
+          "cannot be calculated from the serial number alone. Compare completed " +
+          "sales with the same denomination, monarch, cypher and condition.";
+
+      } else {
+
+        guidance =
+          `The stated denomination is £${note.value}. No additional premium ` +
+          "has been established from the characteristics entered.";
+
+      }
+
+      const formattedSerial = cypher ? `${cypher} ${digits}` : digits;
+
+      text("uk-result-title", title);
+      text("uk-result-summary", summary);
+      text("uk-result-serial", formattedSerial);
+      text("uk-result-value", `£${note.value}`);
+      text("uk-result-monarch", monarchNames[monarch] || "Unknown");
+
+      text("uk-result-cypher", cypher || "Not provided");
+      text("uk-result-prefix", prefix || "Not provided");
+      text("uk-result-position", position || "Not provided");
+      text("uk-result-number", digits);
+
+      text(
+        "uk-result-condition",
+        conditionNames[condition] || "Not assessed"
+      );
+
+      text(
+        "uk-result-size",
+        supported
+          ? `${note.width} × ${note.height} mm`
+          : "Not established"
+      );
+
+      text("uk-result-guidance", guidance);
+      text("uk-result-status", "Analysis complete");
+
+      renderItems(
+        "uk-result-patterns",
+        patterns.length
+          ? patterns
+          : ["No supported special pattern"],
+        "span"
+      );
+
+      renderItems(
+        "uk-result-findings",
+        findings.length
+          ? findings
+          : ["Review the physical banknote and official reference."],
+        "li"
+      );
+
+      const reference = get("uk-result-reference");
+
+      if (reference instanceof HTMLAnchorElement) {
+
+        reference.href = supported
+          ? note.image
+          : "https://www.bankofengland.co.uk/banknotes/uk-notes-and-coins";
+
+      }
+
+      const empty = get("uk-empty");
+      const report = get("uk-report");
+
+      if (empty) empty.hidden = true;
+      if (report) report.hidden = false;
+
+      reportText = [
+        "NOTEFOLIO — UK BANKNOTE RESEARCH REPORT",
+        "",
+        `Serial: ${formattedSerial}`,
+        `Denomination: £${note.value}`,
+        `Issuer selection: ${issuer}`,
+        `Reported portrait: ${monarchNames[monarch] || monarch}`,
+        `Material: ${material}`,
+        `Cypher: ${cypher || "Not supplied"}`,
+        `Condition: ${conditionNames[condition] || condition}`,
+        `Patterns: ${patterns.join(", ") || "None established"}`,
+        "",
+        title,
+        summary,
+        "",
+        "HISTORICAL FINDINGS",
+        ...findings.map(item => `- ${item}`),
+        "",
+        "VALUE RESEARCH",
+        guidance,
+        "",
+        "Educational analysis only. Not an authentication or appraisal.",
+        `Generated: ${new Date().toISOString()}`
+      ].join("\n");
+
+      get("uk-result-title")?.focus({ preventScroll: true });
+
+      if (window.matchMedia("(max-width: 800px)").matches) {
+
+        get("uk-results")?.scrollIntoView({
+          behavior: window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches ? "instant" : "smooth",
+          block: "start"
+        });
+
+      }
+
+    });
+
+    form?.addEventListener("input", () => {
+
+      clearError();
+      updatePreview();
+
+      if (reportText) {
+        invalidateReport("Inputs changed — analyse again");
+      }
+
+    });
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-example]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          invalidateReport();
+
+          const serial = get("uk-serial");
+          const monarch = get("uk-monarch");
+          const issuer = get("uk-issuer");
+          const material = get("uk-material");
+
+          if (serial instanceof HTMLInputElement) {
+            serial.value = button.dataset.example || "";
+          }
+
+          if (monarch instanceof HTMLSelectElement) {
+            monarch.value = button.dataset.monarch || "unknown";
+          }
+
+          if (issuer instanceof HTMLSelectElement) {
+            issuer.value = "boe";
+          }
+
+          if (material instanceof HTMLSelectElement) {
+            material.value = "polymer";
+          }
+
+          form
+            ?.querySelectorAll<HTMLInputElement>(
+              'input[name="denomination"]'
+            )
+            .forEach(input => {
+              input.checked = input.value === button.dataset.value;
+            });
+
+          clearError();
+          updatePreview();
+
+          serial?.focus();
+
+        });
+
+      });
+
+    form?.addEventListener("reset", () => {
+
+      clearError();
+      invalidateReport();
+
+      window.setTimeout(updatePreview, 0);
+
+    });
+
+    get("uk-copy")?.addEventListener("click", async () => {
+
+      if (!reportText) return;
+
+      try {
+
+        await navigator.clipboard.writeText(reportText);
+        text("uk-copy-status", "Analysis copied.");
+
+      } catch {
+
+        text(
+          "uk-copy-status",
+          "Clipboard access is unavailable. Use Export report instead."
+        );
+
+      }
+
+    });
+
+    get("uk-download")?.addEventListener("click", () => {
+
+      if (!reportText) return;
+
+      const blob = new Blob(
+        [reportText],
+        { type: "text/plain;charset=utf-8" }
+      );
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "notefolio-uk-banknote-analysis.txt";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      text("uk-copy-status", "Report exported.");
+
+    });
+
+    updatePreview();
+
+  </script>
+
+  <style is:global>
+
+    .uk-page {
+      --uk-green: #102e26;
+      --uk-ink: #17352b;
+      --uk-gold: #b39459;
+      --uk-muted: #657368;
+      --uk-border: #dce3da;
+      --uk-ivory: #f7f5ef;
+      color: var(--uk-ink);
+      background: #fdfcf9;
+      font-family: "Manrope Variable", Manrope, sans-serif;
+    }
+
+    .uk-page [hidden] {
+      display: none !important;
+    }
+
+    .uk-page main h1,
+    .uk-page main h2 {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -.045em;
+      line-height: 1.12;
+    }
+
+    .uk-page main h2 {
+      font-size: clamp(2rem, 4vw, 3.4rem);
+      margin: 12px 0 17px;
+    }
+
+    .uk-page main h3 {
+      letter-spacing: -.025em;
+      line-height: 1.45;
+    }
+
+    .uk-page main p {
+      line-height: 1.8;
+    }
+
+    .uk-page main section[id] {
+      scroll-margin-top: 100px;
+    }
+
+    .uk-page a {
+      text-underline-offset: 4px;
+    }
+
+    .uk-page :focus-visible {
+      outline: 2px solid #ad915d;
+      outline-offset: 4px;
+    }
+
+    .uk-skip {
+      position: fixed;
+      top: -100px;
+      left: 12px;
+      z-index: 1000;
+      background: white;
+      padding: 12px;
+    }
+
+    .uk-skip:focus {
+      top: 12px;
+    }
+
+    .uk-mobile {
+      display: none;
+    }
+
+    .uk-hero {
+      padding: 30px 0 40px;
+      background:
+        radial-gradient(ellipse at 90% 0%, #dfe6d7, transparent 48%),
+        var(--uk-ivory);
+    }
+
+    .uk-breadcrumb {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: .76rem;
+      color: var(--uk-muted);
+      margin-bottom: 38px;
+    }
+
+    .uk-breadcrumb a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .uk-hero-grid {
+      display: grid;
+      grid-template-columns: 1.12fr .88fr;
+      align-items: center;
+      gap: clamp(30px, 6vw, 80px);
+    }
+
+    .uk-label,
+    .uk-kicker {
+      color: #806a40;
+      font-size: .69rem;
+      text-transform: uppercase;
+      letter-spacing: .13em;
+      font-weight: 800;
+    }
+
+    .uk-kicker {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .uk-live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #719a70;
+    }
+
+    .uk-hero h1 {
+      font-size: clamp(3.3rem, 6.2vw, 5.9rem);
+      margin: 24px 0;
+    }
+
+    .uk-hero h1 em {
+      display: block;
+      font-weight: 400;
+      color: #70836e;
+    }
+
+    .uk-hero-description {
+      max-width: 630px;
+      font-size: 1rem;
+      color: var(--uk-muted);
+    }
+
+    .uk-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 28px 0 18px;
+    }
+
+    .uk-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 14px 19px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 750;
+      font-size: .82rem;
+      line-height: 1.5;
+      text-decoration: none;
+      cursor: pointer;
+      transition:
+        background .2s ease,
+        transform .2s ease,
+        border-color .2s ease,
+        box-shadow .2s ease;
+    }
+
+    .uk-button:hover {
+      transform: translateY(-2px);
+    }
+
+    .uk-primary {
+      background: var(--uk-green);
+      color: #fff;
+    }
+
+    .uk-primary:hover {
+      background: #285244;
+      box-shadow: 0 8px 25px #102e2616;
+    }
+
+    .uk-outline {
+      color: var(--uk-green);
+      border-color: var(--uk-border);
+      background: transparent;
+    }
+
+    .uk-outline:hover {
+      background: #fff;
+      border-color: #819686;
+    }
+
+    .uk-benefits {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: .72rem;
+      color: var(--uk-muted);
+    }
+
+    .uk-hero-art {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      min-height: 410px;
+      padding: clamp(25px, 4vw, 40px);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #f4f6ec;
+      background:
+        repeating-radial-gradient(
+          ellipse at 110% 0%,
+          transparent 0 13px,
+          #dac39012 14px 15px
+        ),
+        linear-gradient(140deg, #315747, #102e26 80%);
+      box-shadow: 0 25px 60px #102e2620;
+    }
+
+    .uk-art-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: .65rem;
+      letter-spacing: .13em;
+      color: #dec99b;
+    }
+
+    .uk-pound {
+      align-self: center;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(9rem, 17vw, 15rem);
+      line-height: .95;
+      color: #d9c292;
+      margin: 25px 0 10px;
+    }
+
+    .uk-art-bottom h2 {
+      color: #f2f4ec;
+      font-size: 2.1rem !important;
+      margin: 8px 0 !important;
+    }
+
+    .uk-art-bottom p {
+      font-size: .8rem;
+      color: #c3d3c4;
+      margin: 0;
+    }
+
+    .uk-art-denominations {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 22px;
+    }
+
+    .uk-art-denominations span {
+      text-align: center;
+      padding: 9px;
+      border: 1px solid #ffffff24;
+      border-radius: 6px;
+      color: #e7d6ad;
+      font-size: .85rem;
+    }
+
+    .uk-answer {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      align-items: center;
+      gap: 30px;
+      margin-top: 38px;
+      padding: 28px;
+      border: 1px solid var(--uk-border);
+      border-radius: 12px;
+      background: #ffffffb8;
+    }
+
+    .uk-answer h2 {
+      font-size: 2rem !important;
+    }
+
+    .uk-answer p {
+      font-size: .86rem;
+      color: var(--uk-muted);
+      margin: 0 0 10px;
+    }
+
+    .uk-answer a {
+      color: var(--uk-green);
+      font-size: .73rem;
+    }
+
+    .uk-format-display {
+      background: #eaf0e6;
+      padding: 23px;
+      border-radius: 9px;
+      min-width: 0;
+    }
+
+    .uk-format-display > span {
+      display: block;
+      font-size: .66rem;
+      letter-spacing: .1em;
+      font-weight: 700;
+      color: var(--uk-muted);
+      margin-bottom: 12px;
+    }
+
+    .uk-format-display strong {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: clamp(1.15rem, 3vw, 2rem);
+      letter-spacing: .06em;
+      display: block;
+    }
+
+    .uk-format-display em {
+      color: #806a40;
+      font-style: normal;
+    }
+
+    .uk-format-legend {
+      display: flex;
+      gap: 20px;
+      font-size: .7rem;
+      color: var(--uk-muted);
+      margin-top: 10px;
+    }
+
+    .uk-jump {
+      display: flex;
+      gap: 8px;
+      padding: 18px 0;
+      overflow-x: auto;
+      border-bottom: 1px solid var(--uk-border);
+      scrollbar-width: thin;
+    }
+
+    .uk-jump a {
+      flex: 0 0 auto;
+      padding: 8px 13px;
+      border-radius: 6px;
+      background: var(--uk-ivory);
+      font-size: .74rem;
+      text-decoration: none;
+      color: var(--uk-ink);
+    }
+
+    .uk-jump a:hover {
+      background: #e7eee3;
+    }
+
+    .uk-section {
+      padding: clamp(45px, 6vw, 82px) 0;
+    }
+
+    .uk-heading {
+      margin-bottom: 30px;
+    }
+
+    .uk-heading p {
+      max-width: 800px;
+      font-size: .92rem;
+      color: var(--uk-muted);
+      margin: 0;
+    }
+
+    .uk-workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .uk-form {
+      padding: clamp(20px, 3vw, 32px);
+      border: 1px solid var(--uk-border);
+      border-radius: 14px;
+      background: white;
+      min-width: 0;
+    }
+
+    .uk-form-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .uk-form-top h3 {
+      margin: 0;
+      font-size: 1.08rem;
+    }
+
+    .uk-text-button {
+      border: 0;
+      background: transparent;
+      color: var(--uk-muted);
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .76rem;
+    }
+
+    .uk-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 16px;
+      min-width: 0;
+    }
+
+    .uk-fieldset legend {
+      font-size: .79rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .uk-denom-select {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .uk-denom-option {
+      position: relative;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .uk-denom-option input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+    }
+
+    .uk-denom-option > span {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: #f8f9f6;
+      border: 1px solid var(--uk-border);
+      border-top: 3px solid var(--note-accent);
+      border-radius: 8px;
+      padding: 12px 4px;
+      min-height: 77px;
+      transition:
+        background .2s ease,
+        border-color .2s ease;
+    }
+
+    .uk-denom-option strong {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 500;
+    }
+
+    .uk-denom-option small {
+      font-size: .59rem;
+      text-align: center;
+      line-height: 1.45;
+      color: var(--uk-muted);
+    }
+
+    .uk-denom-option input:checked + span {
+      background: #e8efe4;
+      border-color: #698674;
+      box-shadow: inset 0 0 0 1px #698674;
+    }
+
+    .uk-denom-option input:focus-visible + span {
+      outline: 2px solid var(--uk-gold);
+      outline-offset: 3px;
+    }
+
+    .uk-preview {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px;
+      background: #f5f6f2;
+      border: 1px solid var(--uk-border);
+      border-radius: 8px;
+      margin-bottom: 22px;
+    }
+
+    .uk-preview-value {
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      width: 53px;
+      height: 42px;
+      border-radius: 6px;
+      font-weight: 800;
+      color: white;
+      background: #487f87;
+    }
+
+    .uk-preview > div:nth-child(2) {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .uk-preview strong {
+      display: block;
+      font-size: .78rem;
+      line-height: 1.5;
+    }
+
+    .uk-preview span {
+      display: block;
+      color: var(--uk-muted);
+      font-size: .67rem;
+    }
+
+    .uk-preview a {
+      font-size: .68rem;
+      color: var(--uk-green);
+      flex-shrink: 0;
+    }
+
+    .uk-form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .uk-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 19px;
+      min-width: 0;
+    }
+
+    .uk-field label {
+      font-weight: 800;
+      font-size: .77rem;
+    }
+
+    .uk-field input,
+    .uk-field select {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      padding: 12px;
+      border: 1px solid var(--uk-border);
+      border-radius: 8px;
+      min-height: 45px;
+      color: var(--uk-ink);
+      background: #fafbf8;
+      font-family: inherit;
+      font-size: .82rem;
+    }
+
+    .uk-field small {
+      color: var(--uk-muted);
+      font-size: .7rem;
+      line-height: 1.55;
+    }
+
+    #uk-serial {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 1.45rem;
+      letter-spacing: .08em;
+      padding: 16px;
+      text-transform: uppercase;
+    }
+
+    .uk-field input[aria-invalid="true"] {
+      border-color: #ba5147;
+    }
+
+    .uk-example-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: .67rem;
+      color: var(--uk-muted);
+      margin: -7px 0 22px;
+    }
+
+    .uk-example-list button {
+      font-family: inherit;
+      background: white;
+      border: 1px solid var(--uk-border);
+      border-radius: 5px;
+      font-size: .67rem;
+      padding: 6px 9px;
+      cursor: pointer;
+      color: var(--uk-green);
+    }
+
+    .uk-example-list button:hover {
+      background: #eef2e9;
+    }
+
+    .uk-check {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      border: 1px solid var(--uk-border);
+      padding: 13px;
+      border-radius: 7px;
+      font-size: .76rem;
+      line-height: 1.6;
+      cursor: pointer;
+      margin-bottom: 20px;
+    }
+
+    .uk-check input {
+      margin-top: 4px;
+      accent-color: var(--uk-green);
+    }
+
+    .uk-check:has(input:checked) {
+      background: #eaf0e7;
+    }
+
+    .uk-submit {
+      width: 100%;
+      min-height: 50px;
+      justify-content: space-between;
+    }
+
+    .uk-privacy {
+      color: var(--uk-muted);
+      font-size: .66rem;
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    .uk-error {
+      background: #fff0eb;
+      color: #9a3d31;
+      padding: 12px;
+      border-radius: 7px;
+      font-size: .8rem;
+    }
+
+    .uk-results {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background:
+        radial-gradient(ellipse at 100% 0%, #365747, transparent 65%),
+        var(--uk-green);
+      color: #eef4eb;
+      padding: clamp(20px, 3vw, 32px);
+      border-radius: 14px;
+    }
+
+    .uk-result-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #dfc799;
+      font-size: .66rem;
+      letter-spacing: .08em;
+      padding-bottom: 17px;
+      border-bottom: 1px solid #ffffff25;
+    }
+
+    #uk-result-status {
+      color: #b9cdbd;
+      letter-spacing: 0;
+      text-align: right;
+    }
+
+    .uk-empty {
+      flex: 1;
+      min-height: 390px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px 0;
+    }
+
+    .uk-empty-mark {
+      font-family: "Newsreader Variable", Georgia, serif;
+      width: 90px;
+      height: 90px;
+      display: grid;
+      place-items: center;
+      border-radius: 23px;
+      background: #ffffff09;
+      border: 1px solid #ffffff27;
+      color: #d9c292;
+      font-size: 3.8rem;
+      margin-bottom: 22px;
+    }
+
+    .uk-empty h3,
+    .uk-report h3 {
+      color: #f0f3ea;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-weight: 500;
+      font-size: 2.2rem;
+      margin: 0 0 12px;
+    }
+
+    .uk-empty p {
+      max-width: 330px;
+      font-size: .84rem;
+      color: #bdcec0;
+    }
+
+    .uk-empty-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 20px;
+    }
+
+    .uk-empty-tags span,
+    .uk-pattern-tags span {
+      border: 1px solid #ffffff24;
+      padding: 7px 10px;
+      border-radius: 7px;
+      color: #dac99f;
+      font-size: .66rem;
+    }
+
+    .uk-result-footer {
+      border-top: 1px solid #ffffff20;
+      padding-top: 15px;
+      font-size: .67rem;
+      line-height: 1.6;
+      color: #b1c5b4;
+      margin-top: auto;
+    }
+
+    .uk-report {
+      padding: 22px 0;
+    }
+
+    .uk-report p,
+    .uk-report li {
+      font-size: .8rem;
+      color: #cfddd1;
+    }
+
+    .uk-serial-result {
+      background: #ffffff08;
+      border: 1px solid #ffffff22;
+      border-radius: 8px;
+      padding: 17px;
+      margin: 18px 0;
+    }
+
+    .uk-serial-result span {
+      display: block;
+      color: #b2c8b6;
+      font-size: .66rem;
+      margin-bottom: 9px;
+    }
+
+    .uk-serial-result strong {
+      color: #e5d0a3;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: clamp(1.1rem, 3vw, 1.8rem);
+      letter-spacing: .06em;
+      overflow-wrap: anywhere;
+    }
+
+    .uk-result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: #ffffff20;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .uk-result-grid > div {
+      padding: 13px;
+      background: #1b3a30;
+    }
+
+    .uk-result-grid dt {
+      color: #adc2b0;
+      font-size: .66rem;
+    }
+
+    .uk-result-grid dd {
+      margin: 7px 0 0;
+      font-size: .78rem;
+      color: #f2f5ed;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .uk-result-block {
+      padding: 16px 0;
+      border-top: 1px solid #ffffff20;
+    }
+
+    .uk-result-block h4 {
+      font-size: .84rem;
+      color: white;
+      margin: 0 0 11px;
+    }
+
+    .uk-result-block ul {
+      padding-left: 17px;
+      margin: 0;
+      line-height: 1.7;
+    }
+
+    .uk-result-block li + li {
+      margin-top: 7px;
+    }
+
+    .uk-pattern-tags,
+    .uk-download-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .uk-light {
+      background: #ffffff0b;
+      border-color: #ffffff27;
+      color: white;
+      padding: 10px 13px;
+      font-size: .73rem;
+    }
+
+    .uk-light:hover {
+      background: #ffffff18;
+    }
+
+    .uk-tinted {
+      background: var(--uk-ivory);
+      border-top: 1px solid #e6e9e0;
+      border-bottom: 1px solid #e6e9e0;
+    }
+
+    .uk-note-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+    }
+
+    .uk-note-card {
+      overflow: hidden;
+      background: white;
+      border: 1px solid var(--uk-border);
+      border-radius: 12px;
+      transition: transform .2s ease;
+    }
+
+    .uk-note-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .uk-note-banner {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 130px;
+      padding: 20px;
+      background:
+        repeating-radial-gradient(
+          ellipse at 100% 0%,
+          transparent 0 9px,
+          #ffffff18 10px 11px
+        ),
+        var(--note-accent);
+      color: white;
+    }
+
+    .uk-note-banner span {
+      font-size: .69rem;
+      font-weight: 750;
+    }
+
+    .uk-note-banner strong {
+      font-size: 3.25rem;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-weight: 500;
+      line-height: 1;
+    }
+
+    .uk-note-body {
+      padding: 19px;
+    }
+
+    .uk-note-body h3 {
+      margin: 0;
+      font-size: 1rem;
+    }
+
+    .uk-note-body > p {
+      color: var(--uk-muted);
+      font-size: .79rem;
+      margin-top: 6px;
+    }
+
+    .uk-specifications {
+      margin: 18px 0;
+    }
+
+    .uk-specifications > div {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--uk-border);
+    }
+
+    .uk-specifications dt {
+      font-size: .67rem;
+      color: var(--uk-muted);
+    }
+
+    .uk-specifications dd {
+      margin: 5px 0 0;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+
+    .uk-note-link {
+      display: inline-block;
+      color: var(--uk-green);
+      font-size: .73rem;
+      font-weight: 750;
+      line-height: 1.6;
+    }
+
+    .uk-source-note {
+      font-size: .74rem;
+      color: var(--uk-muted);
+      margin: 18px 0;
+    }
+
+    .uk-source-note a {
+      color: var(--uk-green);
+    }
+
+    .uk-anatomy,
+    .uk-auction-grid,
+    .uk-source-grid,
+    .uk-related-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .uk-anatomy > div {
+      background: white;
+      border: 1px solid var(--uk-border);
+      border-radius: 10px;
+      padding: 25px;
+    }
+
+    .uk-anatomy strong {
+      display: block;
+      color: #826b3f;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: clamp(1.5rem, 3vw, 2.4rem);
+      letter-spacing: .06em;
+    }
+
+    .uk-anatomy h3 {
+      font-size: 1rem;
+      margin: 15px 0 10px;
+    }
+
+    .uk-anatomy p {
+      color: var(--uk-muted);
+      font-size: .82rem;
+      margin: 0;
+    }
+
+    .uk-callout {
+      background: #eaf0e5;
+      border: 1px solid #dbe3d7;
+      border-radius: 10px;
+      padding: 23px;
+      margin-top: 25px;
+    }
+
+    .uk-callout h3 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .uk-callout p {
+      color: var(--uk-muted);
+      font-size: .85rem;
+      margin: 0 0 12px;
+    }
+
+    .uk-callout a {
+      font-size: .76rem;
+      color: var(--uk-green);
+    }
+
+    .uk-dark {
+      background: var(--uk-green);
+      color: #eef4eb;
+    }
+
+    .uk-dark h2,
+    .uk-dark h3 {
+      color: #f3f5ec;
+    }
+
+    .uk-dark .uk-label {
+      color: #e0c798;
+    }
+
+    .uk-dark .uk-heading p {
+      color: #b9cdbd;
+    }
+
+    .uk-cypher-grid,
+    .uk-production-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .uk-cypher-card {
+      padding: 23px;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff08;
+      border: 1px solid #ffffff23;
+      border-radius: 10px;
+    }
+
+    .uk-cypher-card span {
+      font-size: .72rem;
+      color: #c4d5c5;
+    }
+
+    .uk-cypher-card strong {
+      display: block;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 2.2rem;
+      color: #dfc89b;
+      letter-spacing: .07em;
+      margin: 17px 0;
+    }
+
+    .uk-cypher-card small {
+      font-size: .7rem;
+      color: #c5d4c5;
+    }
+
+    .uk-cypher-card a {
+      color: #dfcda8;
+      font-size: .7rem;
+      margin-top: 15px;
+    }
+
+    .uk-dark-note {
+      border-top: 1px solid #ffffff23;
+      padding-top: 20px;
+      margin-top: 25px;
+    }
+
+    .uk-dark-note p {
+      font-size: .83rem;
+      color: #bed0bf;
+    }
+
+    .uk-dark-note a {
+      color: #e3d2a9;
+      font-size: .8rem;
+    }
+
+    .uk-table-wrap {
+      overflow-x: auto;
+      background: white;
+      border: 1px solid var(--uk-border);
+      border-radius: 10px;
+    }
+
+    .uk-table {
+      min-width: 650px;
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .82rem;
+    }
+
+    .uk-table caption {
+      text-align: left;
+      padding: 15px 18px;
+      color: var(--uk-muted);
+      font-size: .75rem;
+    }
+
+    .uk-table th,
+    .uk-table td {
+      text-align: left;
+      padding: 17px 18px;
+      border-bottom: 1px solid var(--uk-border);
+      line-height: 1.6;
+    }
+
+    .uk-table thead {
+      color: white;
+      background: var(--uk-green);
+    }
+
+    .uk-table tbody th {
+      font-weight: 750;
+    }
+
+    .uk-table td {
+      color: var(--uk-muted);
+    }
+
+    .uk-table tbody tr:last-child > * {
+      border-bottom: 0;
+    }
+
+    .uk-table tbody tr:hover {
+      background: #f8faf6;
+    }
+
+    .uk-table code {
+      font-weight: 800;
+      color: var(--uk-green);
+      background: #e9efe5;
+      border-radius: 4px;
+      padding: 6px 9px;
+    }
+
+    .uk-production-card {
+      min-width: 0;
+      padding: 23px;
+      border: 1px solid var(--uk-border);
+      border-radius: 10px;
+      background: white;
+    }
+
+    .uk-production-card span {
+      color: var(--uk-muted);
+      font-size: .75rem;
+    }
+
+    .uk-production-card strong {
+      font-family: "Newsreader Variable", Georgia, serif;
+      display: block;
+      font-size: 3.3rem;
+      font-weight: 500;
+      color: var(--uk-green);
+      margin: 13px 0;
+    }
+
+    .uk-production-card p {
+      font-size: .73rem;
+      color: var(--uk-muted);
+      margin: 0;
+    }
+
+    .uk-figure {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      gap: 25px;
+      border: 1px solid var(--uk-border);
+      background: white;
+      padding: 27px;
+      border-radius: 10px;
+      margin-top: 18px;
+    }
+
+    .uk-figure strong {
+      display: block;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(2.3rem, 5vw, 4.1rem);
+      font-weight: 500;
+      margin: 12px 0;
+      overflow-wrap: anywhere;
+    }
+
+    .uk-figure p {
+      color: var(--uk-muted);
+      font-size: .8rem;
+    }
+
+    .uk-formula {
+      background: #edf2e9;
+      border-radius: 8px;
+      padding: 23px;
+    }
+
+    .uk-formula span {
+      display: block;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 750;
+      margin-bottom: 12px;
+    }
+
+    .uk-formula small {
+      display: block;
+      color: var(--uk-muted);
+      font-size: .72rem;
+      line-height: 1.7;
+    }
+
+    .uk-pattern-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+    }
+
+    .uk-pattern-card {
+      background: white;
+      border: 1px solid var(--uk-border);
+      padding: 23px;
+      border-radius: 10px;
+    }
+
+    .uk-pattern-card h3 {
+      font-size: .94rem;
+      margin: 0 0 14px;
+    }
+
+    .uk-pattern-card strong {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 1.35rem;
+      letter-spacing: .09em;
+      color: var(--uk-green);
+    }
+
+    .uk-pattern-card p {
+      font-size: .77rem;
+      color: var(--uk-muted);
+      margin: 12px 0 0;
+    }
+
+    .uk-auction-heading {
+      margin: 32px 0 20px;
+    }
+
+    .uk-auction-heading p {
+      color: var(--uk-muted);
+      font-size: .84rem;
+    }
+
+    .uk-auction {
+      background: var(--uk-green);
+      border-radius: 10px;
+      padding: 25px;
+      color: #f0f4eb;
+    }
+
+    .uk-auction > span {
+      font-size: .76rem;
+      color: #c1d0c1;
+    }
+
+    .uk-auction strong {
+      display: block;
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(2.3rem, 4vw, 3.5rem);
+      font-weight: 400;
+      color: #e1cca0;
+      margin: 17px 0;
+    }
+
+    .uk-auction p {
+      margin: 0;
+      color: #c2d3c3;
+      font-size: .77rem;
+    }
+
+    .uk-regional-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .uk-regional-grid article {
+      border: 1px solid var(--uk-border);
+      border-radius: 10px;
+      background: white;
+      padding: 23px;
+    }
+
+    .uk-regional-grid h3 {
+      margin: 0 0 12px;
+    }
+
+    .uk-regional-grid ul {
+      padding-left: 18px;
+      font-size: .86rem;
+      line-height: 1.9;
+      color: var(--uk-muted);
+    }
+
+    .uk-faq-layout {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: clamp(30px, 6vw, 75px);
+      align-items: start;
+    }
+
+    .uk-faq-layout > div:first-child p {
+      color: var(--uk-muted);
+      font-size: .9rem;
+      margin-bottom: 25px;
+    }
+
+    .uk-faq-list {
+      border-top: 1px solid var(--uk-border);
+    }
+
+    .uk-faq {
+      border-bottom: 1px solid var(--uk-border);
+    }
+
+    .uk-faq summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      cursor: pointer;
+      list-style: none;
+      font-size: .86rem;
+      font-weight: 750;
+      padding: 19px 0;
+    }
+
+    .uk-faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .uk-faq summary span {
+      font-size: 1.4rem;
+      transition: transform .2s ease;
+    }
+
+    .uk-faq[open] summary span {
+      transform: rotate(45deg);
+    }
+
+    .uk-faq p {
+      font-size: .83rem;
+      color: var(--uk-muted);
+      margin: 0;
+      padding-bottom: 18px;
+    }
+
+    .uk-source-card,
+    .uk-related-card {
+      display: block;
+      min-width: 0;
+      padding: 24px;
+      background: white;
+      border: 1px solid var(--uk-border);
+      border-radius: 10px;
+    }
+
+    .uk-source-card > span {
+      font-size: .65rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      color: #806a40;
+    }
+
+    .uk-source-card h3,
+    .uk-related-card h3 {
+      font-size: 1.04rem;
+      margin: 12px 0;
+      color: var(--uk-ink);
+    }
+
+    .uk-source-card p,
+    .uk-related-card p {
+      color: var(--uk-muted);
+      font-size: .8rem;
+      margin: 10px 0 17px;
+    }
+
+    .uk-source-card a {
+      color: var(--uk-green);
+      font-weight: 750;
+      font-size: .75rem;
+    }
+
+    .uk-related-card {
+      text-decoration: none;
+      transition:
+        transform .2s ease,
+        box-shadow .2s ease,
+        border-color .2s ease;
+    }
+
+    .uk-related-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 30px #102e260a;
+      border-color: #a4b79e;
+    }
+
+    .uk-related-card > span {
+      color: #987a45;
+      font-size: 1.25rem;
+    }
+
+    .uk-methodology {
+      margin-top: 25px;
+      border-left: 3px solid var(--uk-gold);
+      padding: 25px;
+      background: white;
+    }
+
+    .uk-methodology h3 {
+      margin: 0 0 15px;
+    }
+
+    .uk-methodology p {
+      font-size: .83rem;
+      color: var(--uk-muted);
+    }
+
+    .uk-methodology small {
+      color: var(--uk-muted);
+      font-size: .72rem;
+    }
+
+    @media (max-width: 1050px) {
+
+      .uk-note-grid,
+      .uk-cypher-grid,
+      .uk-production-grid,
+      .uk-pattern-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .uk-source-grid,
+      .uk-related-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+    }
+
+    @media (max-width: 800px) {
+
+      .uk-page .desktop-nav,
+      .uk-page .nav-cta {
+        display: none !important;
+      }
+
+      .uk-mobile {
+        display: block;
+        position: relative;
+      }
+
+      .uk-mobile summary {
+        cursor: pointer;
+        border: 1px solid var(--uk-border);
+        border-radius: 6px;
+        padding: 9px 14px;
+        font-size: .78rem;
+      }
+
+      .uk-mobile nav {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 100;
+        min-width: 200px;
+        display: flex;
+        flex-direction: column;
+        background: white;
+        border: 1px solid var(--uk-border);
+        padding: 10px;
+        border-radius: 8px;
+        box-shadow: 0 10px 30px #102e261a;
+      }
+
+      .uk-mobile nav a {
+        font-size: .8rem;
+        padding: 10px;
+        color: var(--uk-green);
+        text-decoration: none;
+      }
+
+      .uk-hero-grid,
+      .uk-workspace,
+      .uk-answer,
+      .uk-faq-layout,
+      .uk-figure {
+        grid-template-columns: 1fr;
+      }
+
+      .uk-hero-art {
+        min-height: 340px;
+      }
+
+      .uk-empty {
+        min-height: 270px;
+      }
+
+      .uk-anatomy,
+      .uk-auction-grid {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+    @media (max-width: 520px) {
+
+      .uk-hero {
+        padding-top: 20px;
+      }
+
+      .uk-breadcrumb {
+        margin-bottom: 25px;
+      }
+
+      .uk-hero h1 {
+        font-size: clamp(2.8rem, 12vw, 4.1rem);
+      }
+
+      .uk-actions > a {
+        width: 100%;
+      }
+
+      .uk-benefits {
+        gap: 9px;
+      }
+
+      .uk-answer {
+        padding: 20px;
+      }
+
+      .uk-form,
+      .uk-results {
+        padding: 18px;
+      }
+
+      .uk-form-row,
+      .uk-source-grid,
+      .uk-related-grid,
+      .uk-regional-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .uk-note-grid,
+      .uk-cypher-grid,
+      .uk-production-grid,
+      .uk-pattern-grid {
+        gap: 8px;
+      }
+
+      .uk-note-body,
+      .uk-cypher-card,
+      .uk-production-card,
+      .uk-pattern-card {
+        padding: 15px;
+      }
+
+      .uk-pattern-card strong {
+        font-size: 1.05rem;
+      }
+
+      .uk-cypher-card strong {
+        font-size: 1.8rem;
+      }
+
+      .uk-field input,
+      .uk-field select {
+        font-size: 16px;
+      }
+
+      .uk-denom-option small {
+        font-size: .53rem;
+      }
+
+      .uk-note-banner {
+        min-height: 100px;
+        padding: 15px;
+      }
+
+      .uk-note-banner strong {
+        font-size: 2.7rem;
+      }
+
+      .uk-preview a {
+        max-width: 70px;
+        line-height: 1.5;
+      }
+
+      .uk-source-card,
+      .uk-related-card {
+        padding: 20px;
+      }
+
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .uk-page *,
+      .uk-page *::before,
+      .uk-page *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+      .uk-page .uk-button:hover,
+      .uk-page .uk-note-card:hover,
+      .uk-page .uk-related-card:hover {
+        transform: none;
+      }
+
+    }
+
+  </style>
+
+</body>
+</html>

@@ -1,0 +1,4183 @@
+
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+import RelatedTools from "../components/RelatedTools.astro";
+
+
+const title = "Two-Dollar Bill Serial Number Lookup";
+const description = "Identify a US $2 bill's series, seal and district, then review serial patterns and available production references.";
+
+const canonical = Astro.site
+  ? new URL("/two-dollar-bill-lookup/", Astro.site).href
+  : undefined;
+
+const districts = [
+  { letter: "A", number: 1, city: "Boston" },
+  { letter: "B", number: 2, city: "New York" },
+  { letter: "C", number: 3, city: "Philadelphia" },
+  { letter: "D", number: 4, city: "Cleveland" },
+  { letter: "E", number: 5, city: "Richmond" },
+  { letter: "F", number: 6, city: "Atlanta" },
+  { letter: "G", number: 7, city: "Chicago" },
+  { letter: "H", number: 8, city: "St. Louis" },
+  { letter: "I", number: 9, city: "Minneapolis" },
+  { letter: "J", number: 10, city: "Kansas City" },
+  { letter: "K", number: 11, city: "Dallas" },
+  { letter: "L", number: 12, city: "San Francisco" }
+];
+
+const series = [
+  {
+    group: "1928",
+    variants: ["1928", "1928A", "1928B", "1928C", "1928D", "1928E", "1928F", "1928G"],
+    kind: "usn",
+    seal: "red",
+    reverse: "Monticello",
+    description: "Early small-size United States Notes featuring Thomas Jefferson."
+  },
+  {
+    group: "1953",
+    variants: ["1953", "1953A", "1953B", "1953C"],
+    kind: "usn",
+    seal: "red",
+    reverse: "Monticello",
+    description: "Historical red-seal United States Notes issued in multiple signature varieties."
+  },
+  {
+    group: "1963",
+    variants: ["1963", "1963A"],
+    kind: "usn",
+    seal: "red",
+    reverse: "Monticello",
+    description: "Later red-seal United States Notes preceding the modern Federal Reserve design."
+  },
+  {
+    group: "1976",
+    variants: ["1976"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "The bicentennial Federal Reserve Note design introduced in 1976."
+  },
+  {
+    group: "1995",
+    variants: ["1995"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "A subsequent issue of the modern two-dollar Federal Reserve Note."
+  },
+  {
+    group: "2003",
+    variants: ["2003"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "Federal Reserve Notes bearing the Snow–Marin signature combination."
+  },
+  {
+    group: "2003A",
+    variants: ["2003A"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "Federal Reserve Notes bearing the Snow–Cabral signature combination."
+  },
+  {
+    group: "2009",
+    variants: ["2009"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "Federal Reserve Notes bearing the Geithner–Rios signature combination."
+  },
+  {
+    group: "2013",
+    variants: ["2013"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "Regular and replacement two-dollar notes documented in BEP production reports."
+  },
+  {
+    group: "2017A",
+    variants: ["2017A"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "Federal Reserve Notes bearing the Mnuchin–Carranza signature combination."
+  },
+  {
+    group: "2021",
+    variants: ["2021"],
+    kind: "frn",
+    seal: "green",
+    reverse: "Declaration of Independence",
+    description: "Modern Federal Reserve Notes documented in selected 2025 production reports."
+  }
+];
+
+const reports = {
+  feb2012: {
+    date: "February 2012",
+    url: "https://www.bep.gov/system/files/2022-02/mpr-februaryfy2012.pdf"
+  },
+  nov2013: {
+    date: "November 2013",
+    url: "https://www.bep.gov/system/files/2022-02/mpr-novemberfy2014.pdf"
+  },
+  mar2025: {
+    date: "March 2025",
+    url: "https://www.bep.gov/system/files/documents/March%20CY25%20End%20of%20the%20Month%20Report%204-8-2025%20508%20compliant.pdf"
+  },
+  aug2025: {
+    date: "August 2025",
+    url: "https://www.bep.gov/system/files/documents/August%202025%20Monthly%20Production%20Report.pdf"
+  },
+  oct2025: {
+    date: "October 2025",
+    url: "https://www.bep.gov/system/files/documents/October%202025%20Monthly%20Production%20Report.pdf"
+  }
+};
+
+// Selected, independently sourced production intervals.
+// This is deliberately NOT presented as a complete historical database.
+// Repeated report entries are kept as one interval with multiple references.
+
+const production = [
+  {
+    series: "2009", bank: "K", suffix: "*",
+    start: 1, end: 512000,
+    reported: "512,000 notes",
+    sources: ["feb2012"]
+  },
+  {
+    series: "2013", bank: "F", suffix: "A",
+    start: 1, end: 19200000,
+    reported: "19,200,000 notes",
+    sources: ["nov2013"]
+  },
+  {
+    series: "2013", bank: "F", suffix: "*",
+    start: 1, end: 640000,
+    reported: "640,000 notes",
+    sources: ["nov2013"]
+  },
+  {
+    series: "2021", bank: "J", suffix: "*",
+    start: 1, end: 500000,
+    reported: "10,000 sheets",
+    sources: ["mar2025", "aug2025"]
+  },
+  {
+    series: "2021", bank: "J", suffix: "*",
+    start: 3200001, end: 6400000,
+    reported: "3,200,000 notes",
+    sources: ["mar2025", "aug2025"]
+  },
+  {
+    series: "2021", bank: "J", suffix: "A",
+    start: 1, end: 38400000,
+    reported: "38,400,000 notes",
+    sources: ["aug2025"]
+  },
+  {
+    series: "2021", bank: "L", suffix: "A",
+    start: 1, end: 25600000,
+    reported: "25,600,000 notes",
+    sources: ["aug2025"]
+  },
+  {
+    series: "2021", bank: "E", suffix: "A",
+    start: 1, end: 12800000,
+    reported: "12,800,000 notes",
+    sources: ["oct2025"]
+  },
+  {
+    series: "2021", bank: "F", suffix: "A",
+    start: 38400001, end: 76800000,
+    reported: "38,400,000 notes",
+    sources: ["oct2025"]
+  },
+  {
+    series: "2021", bank: "L", suffix: "A",
+    start: 76800001, end: 96000000,
+    reported: "19,200,000 notes",
+    sources: ["oct2025"]
+  },
+  {
+    series: "2021", bank: "L", suffix: "B",
+    start: 1, end: 32000000,
+    reported: "32,000,000 notes",
+    sources: ["oct2025"]
+  },
+  {
+    series: "2021", bank: "E", suffix: "*",
+    start: 1, end: 3200000,
+    reported: "3,200,000 notes",
+    sources: ["oct2025"]
+  }
+];
+
+const circulation = [
+  { year: 2015, notes: 1.1 },
+  { year: 2016, notes: 1.1 },
+  { year: 2017, notes: 1.2 },
+  { year: 2018, notes: 1.2 },
+  { year: 2019, notes: 1.3 },
+  { year: 2020, notes: 1.4 },
+  { year: 2021, notes: 1.4 },
+  { year: 2022, notes: 1.5 },
+  { year: 2023, notes: 1.6 },
+  { year: 2024, notes: 1.7 },
+  { year: 2025, notes: 1.8 }
+];
+
+const tools = [
+  {
+    icon: "09",
+    title: "1976 $2 Bill Value Checker",
+    href: "/1976-two-dollar-bill-value/",
+    description: "Research Series 1976 serial patterns, star notes, districts and value factors."
+  },
+  {
+    icon: "01",
+    title: "Fancy Serial Number Checker",
+    href: "/fancy-serial-number-checker/",
+    description: "Explore numerical patterns and collectible serial characteristics."
+  },
+  {
+    icon: "02",
+    title: "Star Note Lookup",
+    href: "/star-note-lookup/",
+    description: "Research replacement notes and documented production ranges."
+  },
+  {
+    icon: "03",
+    title: "Money Serial Number Lookup",
+    href: "/money-serial-number-lookup/",
+    description: "Decode banknote serial information across supported currencies."
+  },
+  {
+    icon: "04",
+    title: "Banknote Print Run Lookup",
+    href: "/banknote-print-run-lookup/",
+    description: "Investigate published currency manufacturing records."
+  },
+  {
+    icon: "05",
+    title: "Birthday Serial Checker",
+    href: "/birthday-serial-number-checker/",
+    description: "Discover recognizable calendar dates in banknote serial numbers."
+  },
+  {
+    icon: "06",
+    title: "Bulk Serial Number Checker",
+    href: "/bulk-serial-number-checker/",
+    description: "Analyze multiple banknotes in one session."
+  },
+  {
+    icon: "07",
+    title: "Duplicate Star Note Checker",
+    href: "/duplicate-star-note-checker/",
+    description: "Research the documented 2013 B one-dollar duplicate issue."
+  },
+  {
+    icon: "08",
+    title: "Banknote Collection Manager",
+    href: "/banknote-collection-manager/",
+    description: "Organize, record and preserve your personal currency collection."
+  }
+];
+
+const faqs = [
+  {
+    q: "How do I check the value of my $2 bill?",
+    a: "Identify its printed series, Treasury seal, note type, serial number and condition. Then compare genuinely comparable completed sales or consult a qualified currency specialist. A serial number alone does not establish a market value."
+  },
+  {
+    q: "Are all two-dollar bills rare?",
+    a: "No. The Federal Reserve reported approximately 1.8 billion two-dollar notes in circulation at the end of 2025. Particular historical varieties and replacement notes are a different matter and require individual research."
+  },
+  {
+    q: "Is a 1976 $2 bill valuable?",
+    a: "Series 1976 introduced the modern bicentennial design. Its age alone does not establish a premium. Condition, replacement status, unusual serial characteristics and comparable sales are relevant."
+  },
+  {
+    q: "What does a red seal on a $2 bill mean?",
+    a: "On supported small-size historical two-dollar notes, a red Treasury seal helps identify a United States Note rather than the modern green-seal Federal Reserve Note. Older large-size notes require additional identification."
+  },
+  {
+    q: "What does a star mean on a two-dollar bill?",
+    a: "For modern Federal Reserve Notes, a star replacing the final serial-number letter identifies a replacement note. Historical replacement-note conventions can differ."
+  },
+  {
+    q: "Can I identify the series from the serial number?",
+    a: "Not reliably on a two-dollar Federal Reserve Note. Unlike newer higher denominations, the first letter identifies a Federal Reserve district rather than the series. Enter the printed series separately."
+  },
+  {
+    q: "What is the difference between a series year and printing year?",
+    a: "The series designation reflects an approved design or signature configuration. Notes bearing that series can be manufactured in later calendar years."
+  },
+  {
+    q: "Does a low serial number guarantee additional value?",
+    a: "No. A low serial number is a characteristic some collectors appreciate, but demand, condition, note variety and actual sales determine whether a premium exists."
+  },
+  {
+    q: "Why is my serial number not in the production database?",
+    a: "This page includes selected verified report intervals, not every two-dollar note manufactured. An unmatched serial is not evidence that a note is rare, invalid or counterfeit."
+  },
+  {
+    q: "Does this tool authenticate banknotes?",
+    a: "No. It analyzes the details you enter and checks selected reference records. It cannot examine the physical security features or authenticate a banknote."
+  }
+];
+
+const sources = [
+  {
+    title: "Bureau of Engraving and Printing — $2 note",
+    url: "https://www.bep.gov/currency/circulating-currency/2-note"
+  },
+  {
+    title: "Bureau of Engraving and Printing — Serial numbers",
+    url: "https://www.bep.gov/currency/serial-numbers"
+  },
+  {
+    title: "BEP — Monthly production reports",
+    url: "https://www.bep.gov/currency/production-figures/monthly-production-reports"
+  },
+  {
+    title: "U.S. Currency Education Program — Banknote identifiers",
+    url: "https://www.uscurrency.gov/denominations/bank-note-identifiers"
+  },
+  {
+    title: "Federal Reserve — Currency in circulation",
+    url: "https://www.federalreserve.gov/paymentsystems/coin_currcircvolume.htm"
+  },
+  {
+    title: "Smithsonian — Series 1953 United States Note",
+    url: "https://americanhistory.si.edu/collections/object/nmah_1839918"
+  },
+  {
+    title: "Smithsonian — Series 1963 United States Note",
+    url: "https://americanhistory.si.edu/collections/object/nmah_1878393"
+  },
+  {
+    title: "Heritage Auctions — Series 1995 reference specimen",
+    url: "https://currency.ha.com/itm/small-size/federal-reserve-notes/radar-55544555-fr-1936-f-2-1995-federal-reserve-note-gem-crisp-uncirculated-repeater-55545554-fr-1936-f-2-1995-fede-total-/a/62250-94188.s"
+  }
+];
+
+const schema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      name: "NoteFolio Two-Dollar Bill Lookup",
+      description,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      browserRequirements: "JavaScript-enabled web browser",
+      isAccessibleForFree: true,
+      offers: {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD"
+      },
+      ...(canonical ? { url: canonical } : {})
+    },
+    {
+      "@type": "WebPage",
+      name: title,
+      description,
+      ...(canonical ? { url: canonical } : {})
+    },
+    ...(canonical && Astro.site ? [{
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: new URL("/", Astro.site).href
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Two-Dollar Bill Lookup",
+          item: canonical
+        }
+      ]
+    }] : [])
+  ]
+};
+
+const serialFormat = (bank: string, value: number, suffix: string) =>
+  `${bank}${String(value).padStart(8, "0")}${suffix}`;
+---
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+  </head>
+
+<body>
+
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <Header />
+
+  <main id="main-content" class="two-page">
+
+    <!-- HERO -->
+
+    <section class="two-hero">
+
+      <div class="container">
+
+        <nav class="two-breadcrumb" aria-label="Breadcrumb">
+          <a href="/">Home</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">$2 Bill Lookup</span>
+        </nav>
+
+        <div class="two-hero-grid">
+
+          <div class="two-hero-copy">
+
+            <span class="two-eyebrow">United States Currency Research</span>
+
+            <h1>
+              $2 Bill Serial
+              <em>Number Lookup.</em>
+            </h1>
+
+            <p>
+              Identify your two-dollar bill, explore its history,
+              uncover unusual serial patterns and investigate
+              what may make it interesting to collectors.
+            </p>
+
+            <div class="two-hero-actions">
+              <a href="#lookup" class="two-gold-button">
+                Research My Bill <span aria-hidden="true">↗</span>
+              </a>
+              <a href="#series-guide" class="two-ghost-button">
+                Explore Series
+              </a>
+              <a href="/1976-two-dollar-bill-value/" class="two-ghost-button">
+                1976 $2 Bill Value Checker
+              </a>
+            </div>
+
+            <div class="two-trust">
+              <span>Free research</span>
+              <span>Private processing</span>
+              <span>Official references</span>
+            </div>
+
+          </div>
+
+          <div class="two-hero-art">
+
+            <div class="archive-ticket">
+              <div class="ticket-header">
+                <span>NOTEFOLIO / USD</span>
+                <span>ARCHIVE</span>
+              </div>
+
+              <div class="ticket-main">
+                <div class="ticket-denomination">
+                  <small>UNITED STATES</small>
+                  <strong>$2</strong>
+                  <span>Two Dollars</span>
+                </div>
+
+                <div class="ticket-orbit" aria-hidden="true">
+                  <span>NF</span>
+                </div>
+              </div>
+
+              <div class="ticket-footer">
+                <span>Denomination research</span>
+                <span>1862 — Present</span>
+              </div>
+            </div>
+
+            <div class="hero-stat">
+              <strong>1.8B</strong>
+              <div>
+                <span>$2 notes in circulation</span>
+                <small>Federal Reserve · Dec 2025 · Rounded</small>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <div class="two-section-nav">
+      <div class="container">
+        <a href="#lookup">Lookup</a>
+        <a href="#series-guide">Series Guide</a>
+        <a href="#production">Production Records</a>
+        <a href="#districts">Federal Reserve</a>
+        <a href="#value-guide">Value Research</a>
+        <a href="#faq">FAQ</a>
+      </div>
+    </div>
+
+    <!-- IDENTIFICATION WORKSPACE -->
+
+    <section class="section" id="lookup">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Identification workspace</span>
+          <h2>Tell us about your two-dollar bill.</h2>
+          <p>
+            Enter the details printed on your note. You can research
+            a series even if you do not know its complete serial number.
+          </p>
+        </div>
+
+        <div class="two-workspace">
+
+          <div class="two-panel">
+
+            <div class="two-panel-heading">
+              <div>
+                <span class="two-small-label">Banknote details</span>
+                <h3>Identify your note</h3>
+              </div>
+              <span class="two-currency-pill">USD · $2</span>
+            </div>
+
+            <form id="two-form">
+
+              <div class="two-field">
+                <label for="two-serial">Serial number</label>
+                <input id="two-serial" name="serial"
+                  class="two-mono-input"
+                  type="text" maxlength="26"
+                  placeholder="F12344321A"
+                  autocomplete="off"
+                  autocapitalize="characters"
+                  spellcheck="false"
+                  aria-describedby="serial-hint" />
+
+                <small id="serial-hint">
+                  Include leading zeros, letters and any printed star.
+                </small>
+              </div>
+
+              <div class="two-form-grid">
+
+                <div class="two-field">
+                  <label for="two-series">Printed series</label>
+                  <input id="two-series" name="series"
+                    type="text" list="series-options"
+                    maxlength="12" placeholder="e.g. 1976"
+                    autocomplete="off" />
+
+                  <datalist id="series-options">
+                    {series.flatMap(item => item.variants).map(value => (
+                      <option value={value} />
+                    ))}
+                  </datalist>
+                  <small>Retain suffix letters such as 2003A.</small>
+                </div>
+
+                <div class="two-field">
+                  <label for="two-type">Printed note type</label>
+                  <select id="two-type" name="type">
+                    <option value="">Not sure</option>
+                    <option value="frn">Federal Reserve Note</option>
+                    <option value="usn">United States Note</option>
+                    <option value="other">Other / historical note</option>
+                  </select>
+                  <small>Read the heading on the note.</small>
+                </div>
+
+              </div>
+
+              <fieldset class="two-seal-fieldset">
+                <legend>Treasury seal color</legend>
+
+                <div class="two-seal-options">
+
+                  <label class="two-seal-option">
+                    <input type="radio" name="seal" value="green" />
+                    <span class="seal-swatch seal-green"></span>
+                    <strong>Green</strong>
+                    <small>Federal Reserve</small>
+                  </label>
+
+                  <label class="two-seal-option">
+                    <input type="radio" name="seal" value="red" />
+                    <span class="seal-swatch seal-red"></span>
+                    <strong>Red</strong>
+                    <small>Historical notes</small>
+                  </label>
+
+                  <label class="two-seal-option">
+                    <input type="radio" name="seal" value="" checked />
+                    <span class="seal-swatch seal-unknown">?</span>
+                    <strong>Unknown</strong>
+                    <small>Not identified</small>
+                  </label>
+
+                </div>
+              </fieldset>
+
+              <div class="two-field">
+                <label for="two-condition">Observed condition</label>
+                <select id="two-condition" name="condition">
+                  <option value="Not assessed">Not assessed</option>
+                  <option value="Appears uncirculated">Appears uncirculated</option>
+                  <option value="Lightly circulated">Lightly circulated</option>
+                  <option value="Moderately circulated">Moderately circulated</option>
+                  <option value="Heavily circulated">Heavily circulated</option>
+                  <option value="Damaged">Damaged or impaired</option>
+                  <option value="Professionally graded">Professionally graded</option>
+                </select>
+              </div>
+
+              <details class="two-extra-fields">
+                <summary>Additional identifiers</summary>
+
+                <div class="two-form-grid">
+
+                  <div class="two-field">
+                    <label for="two-district">Printed district seal</label>
+                    <select id="two-district">
+                      <option value="">Not sure / not applicable</option>
+                      {districts.map(district => (
+                        <option value={district.letter}>
+                          {district.letter}{district.number} — {district.city}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div class="two-field">
+                    <label for="two-reverse">Reverse design</label>
+                    <select id="two-reverse">
+                      <option value="">Not sure</option>
+                      <option value="declaration">Declaration of Independence</option>
+                      <option value="monticello">Monticello</option>
+                      <option value="other">Other design</option>
+                    </select>
+                  </div>
+
+                </div>
+              </details>
+
+              <div id="two-error" class="two-error" role="alert" hidden></div>
+
+              <div class="two-form-actions">
+                <button type="submit" class="button button-primary">
+                  Analyze My $2 Bill <span aria-hidden="true">↗</span>
+                </button>
+                <button type="reset" class="button button-outline">
+                  Reset
+                </button>
+              </div>
+
+              <div class="two-example-list">
+                <span>Try an example:</span>
+
+                <button type="button"
+                  data-example-series="1976"
+                  data-example-serial="B12344321A"
+                  data-example-seal="green">
+                  1976 Radar
+                </button>
+
+                <button type="button"
+                  data-example-series="1963"
+                  data-example-serial="A00001234A"
+                  data-example-seal="red">
+                  Red Seal
+                </button>
+
+                <button type="button"
+                  data-example-series="2021"
+                  data-example-serial="J00000100*"
+                  data-example-seal="green">
+                  2021 Star
+                </button>
+              </div>
+
+              <p class="two-private-note">
+                Analysis runs in your browser. Your entries are not
+                automatically uploaded or saved.
+              </p>
+
+            </form>
+
+            <noscript>
+              <p class="two-error">
+                Enable JavaScript to use interactive analysis.
+                The reference guides below remain accessible.
+              </p>
+            </noscript>
+
+          </div>
+
+          <!-- LIVE RESEARCH PANEL -->
+
+          <div class="two-panel two-analysis-panel">
+
+            <div class="two-panel-heading">
+              <div>
+                <span class="two-small-label">Research report</span>
+                <h3>Your banknote profile</h3>
+              </div>
+            </div>
+
+            <div class="two-preview" id="two-preview">
+
+              <div class="preview-top">
+                <span>NOTE IDENTIFICATION</span>
+                <span>USD</span>
+              </div>
+
+              <div class="preview-body">
+                <strong>$2</strong>
+                <div>
+                  <small>PRINTED SERIES</small>
+                  <span id="preview-series">Not entered</span>
+                </div>
+                <span id="preview-seal" class="preview-seal">NF</span>
+              </div>
+
+              <div class="preview-bottom">
+                <span id="preview-serial">SERIAL NUMBER</span>
+                <small>RESEARCH ONLY</small>
+              </div>
+
+            </div>
+
+            <div id="two-idle" class="two-idle">
+              <div class="two-idle-icon" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="1.4">
+                  <circle cx="10.5" cy="10.5" r="6.5" />
+                  <path d="m15.5 15.5 5 5M8 10.5h5M10.5 8v5" />
+                </svg>
+              </div>
+              <h4>Ready to explore your note</h4>
+              <p>
+                Complete the fields or select an example to generate
+                an identification and research report.
+              </p>
+            </div>
+
+            <div id="two-results" class="result-panel" hidden>
+
+              <p id="two-status" class="two-result-status" role="status"></p>
+
+              <h3 id="result-family" tabindex="-1"></h3>
+              <p id="result-description"></p>
+
+              <dl class="two-result-grid">
+                <div>
+                  <dt>Series</dt>
+                  <dd id="result-series">—</dd>
+                </div>
+                <div>
+                  <dt>Federal Reserve district</dt>
+                  <dd id="result-district">—</dd>
+                </div>
+                <div>
+                  <dt>Numeric serial</dt>
+                  <dd id="result-digits" class="two-mono">—</dd>
+                </div>
+                <div>
+                  <dt>Replacement status</dt>
+                  <dd id="result-star">—</dd>
+                </div>
+                <div>
+                  <dt>Face denomination</dt>
+                  <dd>$2 USD</dd>
+                </div>
+                <div>
+                  <dt>Condition</dt>
+                  <dd id="result-condition">—</dd>
+                </div>
+              </dl>
+
+              <div id="two-warnings" class="two-warnings" hidden>
+                <h4>Details to verify</h4>
+                <ul id="warning-list"></ul>
+              </div>
+
+              <div class="two-result-section">
+                <h4>Serial number characteristics</h4>
+                <ul id="pattern-results" class="two-pattern-results"></ul>
+              </div>
+
+              <div class="two-result-section">
+                <h4>Documented production records</h4>
+                <p id="production-summary"></p>
+                <div id="matched-runs"></div>
+              </div>
+
+              <div class="two-result-section">
+                <h4>Continue your research</h4>
+                <div class="two-result-links">
+                  <a id="fancy-link" href="/fancy-serial-number-checker/">
+                    Fancy serial analysis ↗
+                  </a>
+                  <a id="star-link" href="/star-note-lookup/" hidden>
+                    Star note lookup ↗
+                  </a>
+                  <a id="money-link" href="/money-serial-number-lookup/">
+                    Full serial lookup ↗
+                  </a>
+                  <a id="print-link" href="/banknote-print-run-lookup/">
+                    Production research ↗
+                  </a>
+                  <a id="sold-link"
+                    href="https://www.ebay.com/sch/i.html?_nkw=two+dollar+bill&amp;LH_Sold=1&amp;LH_Complete=1"
+                    target="_blank" rel="noopener noreferrer">
+                    Research completed sales ↗
+                  </a>
+                </div>
+              </div>
+
+              <div class="two-export-actions">
+                <button type="button" id="copy-report" class="button button-outline">
+                  Copy Report
+                </button>
+                <button type="button" id="download-report" class="button button-outline">
+                  Download TXT
+                </button>
+              </div>
+
+              <p id="export-status" role="status" class="two-private-note"></p>
+
+              <a class="two-collection-link" href="/banknote-collection-manager/">
+                Open your banknote collection manager ↗
+              </a>
+
+            </div>
+
+            <div class="two-disclaimer">
+              <strong>Identification, not appraisal.</strong>
+              <p>
+                A matching serial interval does not establish authenticity,
+                scarcity among surviving notes or current market value.
+              </p>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- HISTORICAL SERIES -->
+
+    <section class="section section-alternate" id="series-guide">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Historical reference</span>
+          <h2>Two-dollar bill series guide</h2>
+          <p>
+            Understand the distinction between historical United States Notes
+            and modern Federal Reserve Notes.
+          </p>
+        </div>
+
+        <div class="two-types-grid">
+
+          <article class="two-type-card historical-type">
+
+            <div class="type-sample">
+              <span>UNITED STATES NOTE</span>
+              <strong>$2</strong>
+              <span class="type-marker red-marker">RED SEAL</span>
+            </div>
+
+            <div class="type-content">
+              <h3>Historical red-seal notes</h3>
+              <p>
+                Recognizable small-size series include 1928, 1953 and 1963
+                families. These notes use Monticello as the reverse design.
+              </p>
+              <button type="button" data-series-filter="usn">Explore red-seal series ↓</button>
+            </div>
+
+          </article>
+
+          <article class="two-type-card modern-type">
+
+            <div class="type-sample">
+              <span>FEDERAL RESERVE NOTE</span>
+              <strong>$2</strong>
+              <span class="type-marker green-marker">GREEN SEAL</span>
+            </div>
+
+            <div class="type-content">
+              <h3>Modern green-seal notes</h3>
+              <p>
+                The modern design began with Series 1976 and features
+                a scene from the Declaration of Independence on the reverse.
+              </p>
+              <button type="button" data-series-filter="frn">Explore green-seal series ↓</button>
+            </div>
+
+          </article>
+
+        </div>
+
+        <div id="series-table" class="two-reference-panel">
+
+          <div class="two-reference-toolbar">
+            <h3>Supported series families</h3>
+
+            <div class="two-filter-group" role="group" aria-label="Filter note types">
+              <button type="button" data-series-filter="all" aria-pressed="true">All</button>
+              <button type="button" data-series-filter="usn" aria-pressed="false">Red seal</button>
+              <button type="button" data-series-filter="frn" aria-pressed="false">Green seal</button>
+            </div>
+          </div>
+
+          <div class="two-table-scroll">
+            <table class="two-table">
+              <thead>
+                <tr>
+                  <th scope="col">Series family</th>
+                  <th scope="col">Note classification</th>
+                  <th scope="col">Seal</th>
+                  <th scope="col">Reference information</th>
+                  <th scope="col">Research</th>
+                </tr>
+              </thead>
+              <tbody>
+                {series.map(item => (
+                  <tr data-series-row={item.kind}>
+                    <th scope="row">
+                      <strong>{item.group}</strong>
+                      <small>{item.variants.length > 1 ? `${item.variants.length} variants` : "Series"}</small>
+                    </th>
+                    <td>{item.kind === "frn" ? "Federal Reserve Note" : "United States Note"}</td>
+                    <td>
+                      <span class:list={["two-seal-label", item.seal]}>
+                        <span></span>{item.seal}
+                      </span>
+                    </td>
+                    <td>{item.description}</td>
+                    <td>
+                      <button type="button" class="two-table-button"
+                        data-load-series={item.group}
+                        data-load-seal={item.seal}>
+                        Identify ↗
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p class="two-table-caption">
+            This reference covers selected small-size series families,
+            not every historical large-size note, signature combination
+            or collectible catalog variety.
+          </p>
+
+        </div>
+
+        <div class="two-timeline">
+
+          <article>
+            <span>1862</span>
+            <h3>The first $2 notes</h3>
+            <p>The federal government introduces two-dollar United States Notes.</p>
+          </article>
+
+          <article>
+            <span>1869</span>
+            <h3>Thomas Jefferson</h3>
+            <p>Jefferson's portrait first appears on the denomination.</p>
+          </article>
+
+          <article>
+            <span>1928</span>
+            <h3>Monticello</h3>
+            <p>The new small-size note presents Jefferson's Virginia estate on its reverse.</p>
+          </article>
+
+          <article>
+            <span>1976</span>
+            <h3>The modern design</h3>
+            <p>The bicentennial issue introduces the familiar green-seal Federal Reserve Note.</p>
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- PRODUCTION RECORDS -->
+
+    <section class="section" id="production">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Official production research</span>
+          <h2>Selected $2 bill production records</h2>
+          <p>
+            Explore documented serial intervals from the Bureau
+            of Engraving and Printing's monthly reports.
+          </p>
+        </div>
+
+        <div class="two-stat-grid">
+          <div class="two-stat-card">
+            <span>VERIFIED INTERVALS</span>
+            <strong>{production.length}</strong>
+            <small>Selected report records</small>
+          </div>
+          <div class="two-stat-card">
+            <span>REFERENCE SERIES</span>
+            <strong>{new Set(production.map(item => item.series)).size}</strong>
+            <small>2009, 2013 and 2021</small>
+          </div>
+          <div class="two-stat-card">
+            <span>OFFICIAL REPORTS</span>
+            <strong>{Object.keys(reports).length}</strong>
+            <small>Linked primary documents</small>
+          </div>
+        </div>
+
+        <div class="two-reference-panel">
+
+          <div class="two-reference-toolbar">
+            <h3>Production database</h3>
+
+            <div class="two-record-filters">
+              <label>
+                <span class="two-small-label">Series</span>
+                <select id="production-series">
+                  <option value="all">All series</option>
+                  <option value="2009">2009</option>
+                  <option value="2013">2013</option>
+                  <option value="2021">2021</option>
+                </select>
+              </label>
+
+              <label>
+                <span class="two-small-label">Note type</span>
+                <select id="production-type">
+                  <option value="all">All types</option>
+                  <option value="regular">Regular</option>
+                  <option value="star">Replacement</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <div class="two-table-scroll">
+            <table class="two-table">
+              <thead>
+                <tr>
+                  <th scope="col">Series</th>
+                  <th scope="col">District</th>
+                  <th scope="col">Serial interval</th>
+                  <th scope="col">Reported quantity</th>
+                  <th scope="col">Source</th>
+                </tr>
+              </thead>
+              <tbody>
+                {production.map(record => (
+                  <tr data-production-series={record.series}
+                    data-production-kind={record.suffix === "*" ? "star" : "regular"}>
+                    <th scope="row">{record.series}</th>
+                    <td>
+                      {record.bank} — {districts.find(d => d.letter === record.bank)?.city}
+                    </td>
+                    <td>
+                      <strong class="two-mono">
+                        {serialFormat(record.bank, record.start, record.suffix)}
+                      </strong>
+                      <small class="two-mono">
+                        to {serialFormat(record.bank, record.end, record.suffix)}
+                      </small>
+                    </td>
+                    <td>{record.reported}</td>
+                    <td>
+                      {record.sources.map(key => (
+                        <a class="two-source-link"
+                          href={reports[key as keyof typeof reports].url}
+                          target="_blank" rel="noopener noreferrer">
+                          {reports[key as keyof typeof reports].date} ↗
+                        </a>
+                      ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <p id="production-count" class="two-table-caption" role="status">
+            Showing {production.length} selected production intervals.
+          </p>
+
+          <div class="two-notice">
+            <strong>About the data:</strong>
+            The 2021 Kansas City replacement intervals appear in more
+            than one published report. They are represented once here.
+            Repeated reporting does not independently prove duplicate printing.
+            This table is not a complete production history.
+            Reported sheet quantities are retained separately from note quantities.
+          </div>
+
+        </div>
+
+        <div class="two-inline-link">
+          <a href="/banknote-print-run-lookup/" class="button button-outline">
+            Open Banknote Print Run Lookup ↗
+          </a>
+          <a href="/star-note-lookup/" class="button button-outline">
+            Explore Star Note Records ↗
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- FEDERAL RESERVE DISTRICTS -->
+
+    <section class="section section-alternate" id="districts">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Federal Reserve network</span>
+          <h2>What does the first serial letter mean?</h2>
+          <p>
+            On modern two-dollar Federal Reserve Notes, the first serial
+            letter identifies a Federal Reserve district, not the printed series.
+          </p>
+        </div>
+
+        <div class="two-district-layout">
+
+          <div class="two-district-grid">
+            {districts.map((district, index) => (
+              <button type="button"
+                class="two-district-button"
+                data-district={district.letter}
+                aria-pressed={index === 0 ? "true" : "false"}>
+                <strong>{district.letter}</strong>
+                <span>{district.city}</span>
+                <small>District {district.number}</small>
+              </button>
+            ))}
+          </div>
+
+          <aside class="two-district-focus">
+
+            <span class="two-small-label">Federal Reserve district</span>
+
+            <div class="district-letter" id="district-letter">A</div>
+
+            <h3 id="district-name">Boston</h3>
+            <p id="district-description">
+              District 1. Modern $2 Federal Reserve Notes associated
+              with this district begin their serial number with A.
+            </p>
+
+            <div class="district-example" id="district-example">
+              A 12345678 B
+            </div>
+
+            <button class="two-gold-button" type="button" id="apply-district">
+              Use this district ↗
+            </button>
+
+            <p class="district-clarification">
+              The district does not necessarily identify the physical
+              facility where the note was printed.
+            </p>
+
+          </aside>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- CIRCULATION CHART -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="two-circulation-layout">
+
+          <div class="two-circulation-copy">
+            <span class="eyebrow">Currency circulation</span>
+
+            <h2>Are $2 bills actually rare?</h2>
+
+            <div class="two-big-number">
+              1.8<span>B</span>
+            </div>
+
+            <p>
+              Approximately 1.8 billion two-dollar notes were in circulation
+              at the end of 2025, according to Federal Reserve statistics.
+            </p>
+
+            <p>
+              The denomination may be unfamiliar to many people,
+              but limited everyday visibility does not make every note rare.
+            </p>
+
+            <a href="https://www.federalreserve.gov/paymentsystems/coin_currcircvolume.htm"
+              target="_blank" rel="noopener noreferrer"
+              class="two-source-link">
+              View official Federal Reserve statistics ↗
+            </a>
+
+          </div>
+
+          <div class="two-reference-panel two-chart-panel">
+
+            <h3>$2 notes in circulation</h3>
+            <p>Billions of notes · December 31 of each year</p>
+
+            <div class="two-chart" aria-label="Two-dollar currency circulation from 2015 to 2025">
+
+              {circulation.map(item => (
+                <div class="two-chart-column">
+                  <div class="chart-bar-space">
+                    <div class="two-chart-bar"
+                      style={`--bar-height: ${(item.notes / 1.8) * 100}%`}
+                      title={`${item.year}: ${item.notes} billion notes`}>
+                      <span>{item.notes.toFixed(1)}</span>
+                    </div>
+                  </div>
+                  <small>{String(item.year).slice(-2)}</small>
+                </div>
+              ))}
+
+            </div>
+
+            <p class="two-table-caption">
+              Rounded estimates of circulation volume, not annual production.
+            </p>
+
+            <details class="two-extra-fields">
+              <summary>View numerical data</summary>
+              <div class="two-table-scroll">
+                <table class="two-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Year</th>
+                      <th scope="col">Billions of notes</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {circulation.map(item => (
+                      <tr>
+                        <th scope="row">{item.year}</th>
+                        <td>{item.notes.toFixed(1)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </details>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- VALUE RESEARCH -->
+
+    <section class="section section-alternate" id="value-guide">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Collector education</span>
+          <h2>How much is a two-dollar bill worth?</h2>
+          <p>
+            Six characteristics worth investigating before forming
+            an opinion about a note's collectible value.
+          </p>
+        </div>
+
+        <div class="two-factor-grid">
+
+          {[
+            {
+              title: "Correct identification",
+              text: "Identify the note type, series and distinguishing design characteristics before comparing it with other notes."
+            },
+            {
+              title: "Physical condition",
+              text: "Folds, stains, tears, writing and other damage can materially affect collector interest."
+            },
+            {
+              title: "Replacement status",
+              text: "Modern star notes can be researched using their district, series and production intervals."
+            },
+            {
+              title: "Unusual serial patterns",
+              text: "Radars, repeaters, solids and low numbers may interest collectors, but do not guarantee a premium."
+            },
+            {
+              title: "Historical significance",
+              text: "Historical varieties, signature combinations and specialized catalog classifications deserve additional research."
+            },
+            {
+              title: "Comparable sales",
+              text: "Compare actual completed transactions for similar examples rather than relying on optimistic asking prices."
+            }
+          ].map(item => (
+            <article class="two-factor-card">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))}
+
+        </div>
+
+        <div class="two-value-callout">
+          <div>
+            <h3>Research the note, not just the number.</h3>
+            <p>
+              NoteFolio does not calculate speculative market prices.
+              Use the identification results to narrow your research
+              and consult qualified specialists for unusual or historical varieties.
+            </p>
+          </div>
+
+          <a href="#lookup" class="two-gold-button">
+            Identify My Bill ↗
+          </a>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- RELATED UTILITIES -->
+
+    <section class="section">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Continue exploring</span>
+          <h2>More banknote research tools</h2>
+          <p>Everything you need to investigate and organize your banknotes.</p>
+        </div>
+
+        <div class="two-tools-grid">
+          {tools.map(tool => (
+            <a href={tool.href} class="two-tool-card tool-card">
+              <div class="two-tool-top">
+                <span class="two-tool-symbol" aria-hidden="true">↗</span>
+              </div>
+              <h3>{tool.title}</h3>
+              <p>{tool.description}</p>
+              <span class="two-tool-link">Open tool ↗</span>
+            </a>
+          ))}
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- FAQ -->
+
+    <section class="section section-alternate" id="faq">
+
+      <div class="container two-faq-layout">
+
+        <div>
+          <span class="eyebrow">Common questions</span>
+          <h2>Two-dollar bill questions</h2>
+          <p>
+            Understand serial numbers, series information,
+            historical notes and collectible characteristics.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          {faqs.map(item => (
+            <details class="faq-item">
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- DATA SOURCES -->
+
+    <section class="section" id="sources">
+
+      <div class="container">
+
+        <div class="section-heading">
+          <span class="eyebrow">Transparency</span>
+          <h2>Data sources and methodology</h2>
+        </div>
+
+        <div class="two-sources-grid">
+
+          <div class="two-reference-panel two-source-panel">
+            <h3>Reference sources</h3>
+
+            <ul>
+              {sources.map(source => (
+                <li>
+                  <a href={source.url}
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    {source.title} ↗
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="two-reference-panel two-source-panel">
+            <h3>How this tool works</h3>
+
+            <p>
+              NoteFolio compares your entered note details against supported
+              historical series classifications and published Federal Reserve
+              serial-format information.
+            </p>
+
+            <p>
+              Production matching requires a series, a complete modern serial
+              number and a matching documented interval.
+              The available records are intentionally limited to
+              independently checked report entries.
+            </p>
+
+            <p>
+              Numerical patterns use mathematical rules. Low and high
+              serial thresholds are screening conventions, not
+              measured production rarity or price estimates.
+            </p>
+
+            <p>
+              NoteFolio is an independent educational utility
+              and is not affiliated with any government agency.
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <RelatedTools toolId="two-dollar" />
+  </main>
+
+  <Footer />
+
+  <script type="application/json" id="two-data"
+    set:html={JSON.stringify({ districts, series, production, reports })} />
+
+  <script>
+
+    import "../animations.js";
+
+    type District = {
+      letter: string;
+      number: number;
+      city: string;
+    };
+
+    type SeriesRecord = {
+      group: string;
+      variants: string[];
+      kind: string;
+      seal: string;
+      reverse: string;
+      description: string;
+    };
+
+    type ProductionRecord = {
+      series: string;
+      bank: string;
+      suffix: string;
+      start: number;
+      end: number;
+      reported: string;
+      sources: string[];
+    };
+
+    type Report = {
+      date: string;
+      url: string;
+    };
+
+    type Pattern = {
+      name: string;
+      explanation: string;
+    };
+
+    const data = JSON.parse(
+      document.getElementById("two-data")!.textContent || "{}"
+    ) as {
+      districts: District[];
+      series: SeriesRecord[];
+      production: ProductionRecord[];
+      reports: Record<string, Report>;
+    };
+
+    const get = (id: string) => document.getElementById(id)!;
+
+    const form = get("two-form") as HTMLFormElement;
+    const serialInput = get("two-serial") as HTMLInputElement;
+    const seriesInput = get("two-series") as HTMLInputElement;
+    const typeInput = get("two-type") as HTMLSelectElement;
+    const conditionInput = get("two-condition") as HTMLSelectElement;
+    const districtInput = get("two-district") as HTMLSelectElement;
+    const reverseInput = get("two-reverse") as HTMLSelectElement;
+
+    const error = get("two-error");
+    const results = get("two-results");
+    const idle = get("two-idle");
+
+    let reportText = "";
+    let selectedDistrict = "A";
+
+    const numberFormat = new Intl.NumberFormat("en-US");
+
+    function normalizeSerial(value: string) {
+      return value
+        .trim()
+        .toUpperCase()
+        .replace(/[★☆]/g, "*")
+        .replace(/[\s-]/g, "");
+    }
+
+    function normalizeSeries(value: string) {
+      return value
+        .trim()
+        .toUpperCase()
+        .replace(/^SERIES\s*/, "")
+        .replace(/\s+/g, "");
+    }
+
+    function getSeal() {
+      return (
+        form.querySelector<HTMLInputElement>('input[name="seal"]:checked')?.value || ""
+      );
+    }
+
+    function setSeal(value: string) {
+      form.querySelectorAll<HTMLInputElement>('input[name="seal"]').forEach(input => {
+        input.checked = input.value === value;
+      });
+    }
+
+    function setText(id: string, text: string) {
+      get(id).textContent = text;
+    }
+
+    function make<K extends keyof HTMLElementTagNameMap>(
+      tag: K,
+      text?: string,
+      className?: string
+    ): HTMLElementTagNameMap[K] {
+
+      const element = document.createElement(tag);
+
+      if (text !== undefined) element.textContent = text;
+      if (className) element.className = className;
+
+      return element;
+    }
+
+    function updatePreview() {
+
+      const serial = normalizeSerial(serialInput.value);
+      const series = normalizeSeries(seriesInput.value);
+      const seal = getSeal();
+
+      setText("preview-series", series || "Not entered");
+      setText("preview-serial", serial || "SERIAL NUMBER");
+
+      const sealElement = get("preview-seal");
+
+      sealElement.dataset.seal = seal;
+      sealElement.textContent =
+        seal === "red" ? "RED" :
+        seal === "green" ? "GRN" : "NF";
+    }
+
+    function formatSerial(bank: string, number: number, suffix: string) {
+      return `${bank}${String(number).padStart(8, "0")}${suffix}`;
+    }
+
+    function parseSerial(serial: string) {
+
+      if (!serial) return null;
+
+      // Historical notes may use different serial conventions.
+      // A leading star is accepted for limited historical analysis,
+      // but the modern Federal Reserve parser remains strict.
+
+      const match = serial.match(/^([A-Z]{0,2}|\*)([0-9]{1,10})([A-Z*]?)$/);
+
+      if (!match) return null;
+
+      const [, prefix, digits, suffix] = match;
+
+      const modern =
+        /^[A-L][0-9]{8}(?:[A-NP-Y]|\*)$/.test(serial) &&
+        Number(digits) > 0;
+
+      return {
+        prefix,
+        digits,
+        suffix,
+        numeric: Number(digits),
+        modern,
+        modernStar: modern && suffix === "*"
+      };
+    }
+
+    function isCalendarDate(year: number, month: number, day: number) {
+
+      if (
+        year < 1800 ||
+        year > 2099 ||
+        month < 1 ||
+        month > 12 ||
+        day < 1
+      ) return false;
+
+      const date = new Date(Date.UTC(year, month - 1, day));
+
+      return (
+        date.getUTCFullYear() === year &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day
+      );
+    }
+
+    function detectPatterns(digits: string): Pattern[] {
+
+      if (!/^\d{8}$/.test(digits) || Number(digits) === 0) return [];
+
+      const patterns: Pattern[] = [];
+      const unique = new Set(digits).size;
+      const numbers = digits.split("").map(Number);
+      const numeric = Number(digits);
+
+      function add(name: string, explanation: string) {
+        patterns.push({ name, explanation });
+      }
+
+      if (unique === 1) {
+        add("Solid", "All eight digits are identical.");
+      }
+
+      if (digits === digits.split("").reverse().join("")) {
+        add("Radar", "The digits read identically in both directions.");
+      }
+
+      if (
+        unique > 1 &&
+        digits.slice(0, 2).repeat(4) === digits
+      ) {
+        add("Super repeater", "A two-digit group repeats four times.");
+      } else if (
+        unique > 1 &&
+        digits.slice(0, 4).repeat(2) === digits
+      ) {
+        add("Repeater", "The first four digits repeat in the second half.");
+      }
+
+      if (numbers.every((n, i) => i === 0 || n === numbers[i - 1] + 1)) {
+        add("Ascending ladder", "Each digit increases by one without wrapping.");
+      }
+
+      if (numbers.every((n, i) => i === 0 || n === numbers[i - 1] - 1)) {
+        add("Descending ladder", "Each digit decreases by one without wrapping.");
+      }
+
+      if (unique === 2) {
+        add("Binary", "The serial contains exactly two distinct digits.");
+      }
+
+      if (unique === 3) {
+        add("Trinary", "The serial contains exactly three distinct digits.");
+      }
+
+      if (numeric >= 1 && numeric <= 1000) {
+        add("Low serial", "The numerical portion is between 1 and 1,000.");
+      }
+
+      if (numeric >= 99000000) {
+        add("High serial", "The numerical portion is at least 99 million. Actual issue limits vary.");
+      }
+
+      if (/^(.)\1{5}(.)\2?$/.test(digits)) {
+        // A specialized pattern must meet its actual full-length rule.
+        // No classification is assigned from a partial match.
+      }
+
+      if (/(.)\1{5}/.test(digits) && unique > 1) {
+        add("Six or more consecutive digits", "At least six consecutive digits are identical.");
+      }
+
+      if (/(.)\1{4}/.test(digits) && !/(.)\1{5}/.test(digits)) {
+        add("Five consecutive digits", "Five identical digits appear consecutively.");
+      }
+
+      const first = Number(digits.slice(0, 2));
+      const second = Number(digits.slice(2, 4));
+      const lastYear = Number(digits.slice(4));
+      const firstYear = Number(digits.slice(0, 4));
+      const monthAfterYear = Number(digits.slice(4, 6));
+      const dayAfterYear = Number(digits.slice(6));
+
+      const dates: string[] = [];
+
+      if (isCalendarDate(lastYear, first, second)) {
+        dates.push(`MMDDYYYY: ${lastYear}-${String(first).padStart(2, "0")}-${String(second).padStart(2, "0")}`);
+      }
+
+      if (isCalendarDate(lastYear, second, first)) {
+        dates.push(`DDMMYYYY: ${lastYear}-${String(second).padStart(2, "0")}-${String(first).padStart(2, "0")}`);
+      }
+
+      if (isCalendarDate(firstYear, monthAfterYear, dayAfterYear)) {
+        dates.push(`YYYYMMDD: ${firstYear}-${String(monthAfterYear).padStart(2, "0")}-${String(dayAfterYear).padStart(2, "0")}`);
+      }
+
+      if (dates.length) {
+        add("Calendar date", dates.join(" · "));
+      }
+
+      return patterns;
+    }
+
+    function showError(message: string) {
+
+      error.textContent = message;
+      error.hidden = false;
+      results.hidden = true;
+      idle.hidden = false;
+      reportText = "";
+    }
+
+    function researchLink(id: string, pathname: string, params: Record<string, string>) {
+
+      const link = get(id) as HTMLAnchorElement;
+
+      const search = new URLSearchParams();
+
+      Object.entries(params).forEach(([key, value]) => {
+        if (value) search.set(key, value);
+      });
+
+      link.href = `${pathname}${search.size ? `?${search.toString()}` : ""}`;
+    }
+
+    function analyze(focusResult = true) {
+
+      error.hidden = true;
+
+      const enteredSerial = normalizeSerial(serialInput.value);
+      const enteredSeries = normalizeSeries(seriesInput.value);
+      const enteredType = typeInput.value;
+      const seal = getSeal();
+      const reverse = reverseInput.value;
+      const printedDistrict = districtInput.value;
+
+      if (
+        !enteredSerial &&
+        !enteredSeries &&
+        !enteredType &&
+        !seal &&
+        !reverse &&
+        !printedDistrict
+      ) {
+        showError("Enter a serial number, printed series or another identifying characteristic.");
+        return;
+      }
+
+      if (enteredSeries && !/^\d{4}[A-Z]?$/.test(enteredSeries)) {
+        showError("Enter the printed series in a format such as 1976 or 2003A.");
+        seriesInput.focus();
+        return;
+      }
+
+      const parsed = parseSerial(enteredSerial);
+
+      if (enteredSerial && !parsed) {
+        showError("Enter letters, digits and an optional printed star. Check the serial number and preserve its leading zeros.");
+        serialInput.focus();
+        return;
+      }
+
+      const match = data.series.find(item =>
+        item.variants.includes(enteredSeries)
+      );
+
+      const warnings: string[] = [];
+      const signals = new Set<string>();
+      const historicalLargeSize =
+        enteredSeries !== "" &&
+        Number(enteredSeries.slice(0, 4)) < 1928;
+
+      if (match) signals.add(match.kind);
+      if (enteredType) signals.add(enteredType);
+
+      if (!historicalLargeSize && enteredType !== "other") {
+        if (seal === "green") signals.add("frn");
+        if (seal === "red") signals.add("usn");
+        if (reverse === "declaration") signals.add("frn");
+        if (reverse === "monticello") signals.add("usn");
+      }
+
+      const conflict = signals.size > 1;
+
+      let kind = conflict ? "" : Array.from(signals)[0] || "";
+
+      // An unknown note is never promoted into a verified identification
+      // merely because its serial resembles a modern serial number.
+
+      if (conflict) {
+        warnings.push(
+          "The selected series, note type, seal or reverse design suggest different classifications. Recheck the printed details."
+        );
+      }
+
+      if (enteredSeries && !match) {
+        warnings.push(
+          "This series is outside the page's supported classification list. Consult historical references or a specialist."
+        );
+      }
+
+      if (historicalLargeSize) {
+        kind = enteredType || "other";
+
+        warnings.push(
+          "Early large-size notes may use different designs, seals and serial conventions. Small-size assumptions have not been applied."
+        );
+      }
+
+      if (parsed && parsed.numeric === 0) {
+        warnings.push(
+          "The numeric portion contains only zeros. Verify that you have copied a complete issued-note serial."
+        );
+      }
+
+      if (kind === "frn" && parsed && !parsed.modern) {
+        warnings.push(
+          "The entered number does not match the usual complete modern $2 Federal Reserve serial format: one district letter, eight digits and one permitted suffix letter or star."
+        );
+      }
+
+      if (kind === "usn" && parsed?.prefix === "*") {
+        warnings.push(
+          "A leading star can occur on historical replacement notes. Historical replacement classification requires series-specific research."
+        );
+      }
+
+      if (!enteredSeries) {
+        warnings.push(
+          "The printed series is required for production-range matching; it cannot be reliably inferred from the first letter of a $2 serial."
+        );
+      }
+
+      const modernDistrict =
+        !conflict && kind === "frn" && parsed?.modern
+          ? data.districts.find(item => item.letter === parsed.prefix)
+          : undefined;
+
+      if (
+        modernDistrict &&
+        printedDistrict &&
+        printedDistrict !== modernDistrict.letter
+      ) {
+        warnings.push(
+          "The entered district seal differs from the district letter of the complete serial. Recheck both identifiers."
+        );
+      }
+
+      const districtConflict =
+        modernDistrict &&
+        printedDistrict &&
+        modernDistrict.letter !== printedDistrict;
+
+      let family = "Further identification needed";
+      let explanation =
+        "The available details do not establish a supported note classification.";
+
+      if (!conflict && kind === "frn") {
+        family = "Federal Reserve Note candidate";
+
+        explanation = match?.description ||
+          "The entered characteristics are compatible with a Federal Reserve Note.";
+      } else if (!conflict && kind === "usn") {
+        family = "United States Note candidate";
+
+        explanation = match?.description ||
+          "The selected characteristics suggest a historical United States Note.";
+      } else if (!conflict && kind === "other") {
+        family = "Historical or other note";
+
+        explanation =
+          "Use its printed inscriptions, design, signatures and catalog references for identification.";
+      }
+
+      const patterns = parsed ? detectPatterns(parsed.digits) : [];
+
+      const matches = (
+        !conflict &&
+        !districtConflict &&
+        !historicalLargeSize &&
+        kind === "frn" &&
+        parsed?.modern &&
+        enteredSeries
+      ) ? data.production.filter(record =>
+        record.series === enteredSeries &&
+        record.bank === parsed.prefix &&
+        record.suffix === parsed.suffix &&
+        parsed.numeric >= record.start &&
+        parsed.numeric <= record.end
+      ) : [];
+
+      const replacementStatus =
+        !conflict && kind === "frn" && parsed?.modern
+          ? parsed.modernStar
+            ? "Star suffix"
+            : "Regular suffix"
+          : "Not established";
+
+      setText(
+        "two-status",
+        conflict || districtConflict
+          ? "Review inconsistent identifiers"
+          : "Research profile generated"
+      );
+
+      setText("result-family", family);
+      setText("result-description", explanation);
+      setText("result-series", enteredSeries || "Not entered");
+
+      setText(
+        "result-district",
+        modernDistrict
+          ? `${modernDistrict.letter}${modernDistrict.number} — ${modernDistrict.city}`
+          : "Not established"
+      );
+
+      setText("result-digits", parsed?.digits || "Not entered");
+      setText("result-star", replacementStatus);
+      setText("result-condition", conditionInput.value);
+
+      const warningList = get("warning-list");
+
+      warningList.replaceChildren();
+
+      warnings.forEach(message => {
+        warningList.append(make("li", message));
+      });
+
+      get("two-warnings").hidden = warnings.length === 0;
+
+      const patternList = get("pattern-results");
+
+      patternList.replaceChildren();
+
+      if (!patterns.length) {
+
+        patternList.append(
+          make(
+            "li",
+            parsed?.digits.length === 8
+              ? "No supported special numerical pattern identified."
+              : "Enter an eight-digit numeric serial to analyze patterns."
+          )
+        );
+
+      } else {
+
+        patterns.forEach(pattern => {
+
+          const item = make("li");
+
+          item.append(
+            make("strong", pattern.name),
+            make("p", pattern.explanation)
+          );
+
+          patternList.append(item);
+        });
+      }
+
+      const matchContainer = get("matched-runs");
+
+      matchContainer.replaceChildren();
+
+      if (matches.length) {
+
+        setText(
+          "production-summary",
+          `${matches.length} selected official production interval${matches.length === 1 ? "" : "s"} matched. This is a reference match, not authentication.`
+        );
+
+        matches.forEach(record => {
+
+          const card = make("div", undefined, "two-match-card");
+
+          const range =
+            `${formatSerial(record.bank, record.start, record.suffix)} – ${formatSerial(record.bank, record.end, record.suffix)}`;
+
+          card.append(
+            make("strong", record.suffix === "*" ? "Replacement interval" : "Regular production interval"),
+            make("p", range),
+            make("p", `Reported quantity: ${record.reported}`),
+            make("p", `Numeric interval: ${numberFormat.format(record.end - record.start + 1)} identifiers`)
+          );
+
+          record.sources.forEach(source => {
+
+            const report = data.reports[source];
+
+            if (!report) return;
+
+            const link = make("a", `${report.date} official report ↗`);
+
+            link.href = report.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+
+            card.append(link);
+          });
+
+          matchContainer.append(card);
+        });
+
+      } else {
+
+        setText(
+          "production-summary",
+          "No matching interval in this selected dataset, or more identifying details are required. This does not establish rarity or invalidity."
+        );
+      }
+
+      const sharedParams = {
+        currency: "USD",
+        denomination: "2",
+        series: enteredSeries,
+        serial: enteredSerial
+      };
+
+      researchLink("money-link", "/money-serial-number-lookup/", sharedParams);
+      researchLink("print-link", "/banknote-print-run-lookup/", sharedParams);
+
+      researchLink("fancy-link", "/fancy-serial-number-checker/", {
+        serial: parsed?.digits.length === 8 ? parsed.digits : ""
+      });
+
+      const starLink = get("star-link");
+
+      starLink.hidden = !(
+        !conflict &&
+        !districtConflict &&
+        kind === "frn" &&
+        parsed?.modernStar
+      );
+
+      researchLink("star-link", "/star-note-lookup/", sharedParams);
+
+      // External search excludes the user's exact serial number.
+      // It uses only the broad note classification and printed series.
+
+      const searchTerms = [
+        enteredSeries,
+        "2 dollar bill",
+        kind === "usn" ? "red seal" : "",
+        parsed?.modernStar && kind === "frn" ? "star note" : ""
+      ].filter(Boolean).join(" ");
+
+      const soldUrl = new URL("https://www.ebay.com/sch/i.html");
+
+      soldUrl.searchParams.set("_nkw", searchTerms);
+      soldUrl.searchParams.set("LH_Sold", "1");
+      soldUrl.searchParams.set("LH_Complete", "1");
+
+      (get("sold-link") as HTMLAnchorElement).href = soldUrl.href;
+
+      const productionReportLines = matches.flatMap(record => [
+        `${formatSerial(record.bank, record.start, record.suffix)} to ${formatSerial(record.bank, record.end, record.suffix)}`,
+        `Reported quantity: ${record.reported}`,
+        ...record.sources.map(source => {
+          const report = data.reports[source];
+          return `${report.date}: ${report.url}`;
+        })
+      ]);
+
+      reportText = [
+        "NOTEFOLIO — TWO-DOLLAR BILL RESEARCH REPORT",
+        "",
+        `Classification: ${family}`,
+        `Serial: ${enteredSerial || "Not entered"}`,
+        `Series: ${enteredSeries || "Not entered"}`,
+        `Treasury seal: ${seal || "Unknown"}`,
+        `District: ${modernDistrict?.city || "Not established"}`,
+        `Replacement status: ${replacementStatus}`,
+        `Condition: ${conditionInput.value}`,
+        "",
+        "SERIAL CHARACTERISTICS",
+        ...(
+          patterns.length
+            ? patterns.map(pattern => `${pattern.name}: ${pattern.explanation}`)
+            : ["No supported pattern identified or insufficient data."]
+        ),
+        "",
+        "PRODUCTION REFERENCES",
+        ...(productionReportLines.length
+          ? productionReportLines
+          : ["No selected interval matched. Coverage is incomplete."]),
+        "",
+        "DETAILS TO VERIFY",
+        ...(warnings.length ? warnings : ["No inconsistencies flagged by supported rules."]),
+        "",
+        "This report does not authenticate or appraise a banknote.",
+        "Production records are selected, not comprehensive."
+      ].join("\n");
+
+      idle.hidden = true;
+      results.hidden = false;
+
+      setText("export-status", "");
+
+      updatePreview();
+
+      if (focusResult) {
+
+        get("result-family").focus({ preventScroll: true });
+
+        if (window.innerWidth <= 850) {
+          results.scrollIntoView({
+            behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+              ? "instant" : "smooth",
+            block: "start"
+          });
+        }
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      analyze();
+    });
+
+    form.addEventListener("input", () => {
+
+      updatePreview();
+
+      if (!results.hidden) {
+        results.hidden = true;
+        idle.hidden = false;
+        reportText = "";
+      }
+
+      error.hidden = true;
+    });
+
+    form.addEventListener("reset", () => {
+      requestAnimationFrame(() => {
+        error.hidden = true;
+        results.hidden = true;
+        idle.hidden = false;
+        reportText = "";
+        updatePreview();
+      });
+    });
+
+    function scrollToLookup() {
+      get("lookup").scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant" : "smooth",
+        block: "start"
+      });
+    }
+
+    document.querySelectorAll<HTMLButtonElement>("[data-example-series]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          form.reset();
+
+          requestAnimationFrame(() => {
+
+            const seal = button.dataset.exampleSeal || "";
+
+            seriesInput.value = button.dataset.exampleSeries || "";
+            serialInput.value = button.dataset.exampleSerial || "";
+
+            typeInput.value = seal === "red" ? "usn" : "frn";
+
+            setSeal(seal);
+            analyze(false);
+          });
+
+        });
+      });
+
+    document.querySelectorAll<HTMLButtonElement>("[data-load-series]")
+      .forEach(button => {
+
+        button.addEventListener("click", () => {
+
+          form.reset();
+
+          requestAnimationFrame(() => {
+
+            seriesInput.value = button.dataset.loadSeries || "";
+
+            const seal = button.dataset.loadSeal || "";
+
+            setSeal(seal);
+            typeInput.value = seal === "red" ? "usn" : "frn";
+
+            analyze(false);
+            scrollToLookup();
+          });
+
+        });
+
+      });
+
+    const seriesRows = document.querySelectorAll<HTMLElement>("[data-series-row]");
+    const seriesButtons = document.querySelectorAll<HTMLButtonElement>("[data-series-filter]");
+
+    seriesButtons.forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        const filter = button.dataset.seriesFilter || "all";
+
+        seriesRows.forEach(row => {
+          row.hidden = filter !== "all" && row.dataset.seriesRow !== filter;
+        });
+
+        seriesButtons.forEach(item => {
+
+          if (item.hasAttribute("aria-pressed")) {
+            item.setAttribute(
+              "aria-pressed",
+              String(item.dataset.seriesFilter === filter)
+            );
+          }
+
+        });
+
+        if (!button.hasAttribute("aria-pressed")) {
+          get("series-table").scrollIntoView({ block: "start" });
+        }
+      });
+    });
+
+    const productionSeries = get("production-series") as HTMLSelectElement;
+    const productionType = get("production-type") as HTMLSelectElement;
+
+    function filterProduction() {
+
+      let count = 0;
+
+      document.querySelectorAll<HTMLElement>("[data-production-series]")
+        .forEach(row => {
+
+          const seriesMatches =
+            productionSeries.value === "all" ||
+            row.dataset.productionSeries === productionSeries.value;
+
+          const typeMatches =
+            productionType.value === "all" ||
+            row.dataset.productionKind === productionType.value;
+
+          row.hidden = !(seriesMatches && typeMatches);
+
+          if (!row.hidden) count++;
+        });
+
+      setText(
+        "production-count",
+        count
+          ? `Showing ${count} selected production interval${count === 1 ? "" : "s"}.`
+          : "No records match the selected filters."
+      );
+    }
+
+    productionSeries.addEventListener("change", filterProduction);
+    productionType.addEventListener("change", filterProduction);
+
+    const districtButtons = document.querySelectorAll<HTMLButtonElement>("[data-district]");
+
+    districtButtons.forEach(button => {
+
+      button.addEventListener("click", () => {
+
+        const district = data.districts.find(item =>
+          item.letter === button.dataset.district
+        );
+
+        if (!district) return;
+
+        selectedDistrict = district.letter;
+
+        districtButtons.forEach(item => {
+          item.setAttribute("aria-pressed", String(item === button));
+        });
+
+        setText("district-letter", district.letter);
+        setText("district-name", district.city);
+
+        setText(
+          "district-description",
+          `District ${district.number}. Modern $2 Federal Reserve Notes associated with this district begin their serial number with ${district.letter}.`
+        );
+
+        setText("district-example", `${district.letter} 12345678 B`);
+      });
+    });
+
+    get("apply-district").addEventListener("click", () => {
+
+      districtInput.value = selectedDistrict;
+
+      const details = districtInput.closest("details");
+
+      if (details) details.open = true;
+
+      form.dispatchEvent(new Event("input", { bubbles: true }));
+      scrollToLookup();
+
+      districtInput.focus({ preventScroll: true });
+    });
+
+    get("copy-report").addEventListener("click", async () => {
+
+      if (!reportText) return;
+
+      try {
+
+        await navigator.clipboard.writeText(reportText);
+        setText("export-status", "Research report copied.");
+
+      } catch {
+
+        setText("export-status", "Clipboard unavailable. Use Download TXT instead.");
+      }
+
+    });
+
+    get("download-report").addEventListener("click", () => {
+
+      if (!reportText) return;
+
+      const blob = new Blob([reportText], {
+        type: "text/plain;charset=utf-8"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download = "notefolio-two-dollar-research.txt";
+
+      document.body.append(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      setText("export-status", "Research report download requested.");
+    });
+
+    const params = new URLSearchParams(window.location.search);
+
+    const initialSerial = params.get("serial")?.slice(0, 26);
+    const initialSeries = params.get("series")?.slice(0, 12);
+
+    if (initialSerial || initialSeries) {
+
+      serialInput.value = initialSerial || "";
+      seriesInput.value = initialSeries || "";
+
+      analyze(false);
+    }
+
+    updatePreview();
+
+  </script>
+
+  <style>
+
+    /* =========================================================
+       NoteFolio — Denomination research workspace
+       Page-specific extensions to the universal design system
+       ========================================================= */
+
+    .two-page {
+      --two-green: #102e26;
+      --two-emerald: #21483c;
+      --two-ink: #192f29;
+      --two-gold: #b39459;
+      --two-ivory: #f7f5ef;
+      --two-border: #e1e4dd;
+      --two-muted: #61736a;
+      color: var(--two-ink);
+    }
+
+    .two-page [hidden] {
+      display: none !important;
+    }
+
+    .two-page section[id],
+    .two-page div[id="series-table"] {
+      scroll-margin-top: 105px;
+    }
+
+    .two-page h2,
+    .two-page .two-hero h1 {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-weight: 450;
+      letter-spacing: -0.045em;
+    }
+
+    .two-mono,
+    .two-mono-input,
+    .preview-bottom,
+    .district-example {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .two-hero {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 85% 25%, #376052 0, transparent 42%),
+        linear-gradient(130deg, #0b231d 0%, #163b30 100%);
+      color: #fff;
+      padding: 34px 0 77px;
+    }
+
+    .two-hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: .08;
+      pointer-events: none;
+      background-image: repeating-radial-gradient(
+        ellipse at 85% 45%,
+        transparent 0 13px,
+        #d5c394 14px 15px,
+        transparent 16px 24px
+      );
+    }
+
+    .two-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b6c9ba;
+      font-size: 12px;
+      margin-bottom: 46px;
+    }
+
+    .two-breadcrumb a {
+      color: #e9eddf;
+      text-decoration: none;
+    }
+
+    .two-hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      align-items: center;
+      gap: clamp(35px, 6vw, 95px);
+    }
+
+    .two-eyebrow {
+      color: #d9c38d;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .two-hero h1 {
+      color: #fff;
+      font-size: clamp(3.25rem, 6.4vw, 6.2rem);
+      line-height: .99;
+      margin: 22px 0;
+    }
+
+    .two-hero h1 em {
+      display: block;
+      color: #d9c38d;
+      font-weight: 400;
+    }
+
+    .two-hero-copy > p {
+      color: #cad7cf;
+      max-width: 570px;
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .two-hero-actions,
+    .two-inline-link,
+    .two-export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 25px;
+    }
+
+    .two-gold-button,
+    .two-ghost-button {
+      min-height: 47px;
+      border-radius: 10px;
+      padding: 13px 21px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-decoration: none;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .2s, background .2s;
+    }
+
+    .two-gold-button {
+      background: #d7c18b;
+      color: #14291f;
+      border: 1px solid #d7c18b;
+    }
+
+    .two-gold-button:hover {
+      background: #e8d7ac;
+      transform: translateY(-2px);
+    }
+
+    .two-ghost-button {
+      background: #ffffff09;
+      color: #fff;
+      border: 1px solid #ffffff32;
+    }
+
+    .two-ghost-button:hover {
+      background: #ffffff15;
+    }
+
+    .two-trust {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 25px;
+      color: #cbd9d0;
+      font-size: 11px;
+    }
+
+    .two-trust span::before {
+      content: "✓";
+      color: #d5bf8a;
+      margin-right: 6px;
+    }
+
+    .two-hero-art {
+      min-width: 0;
+    }
+
+    .archive-ticket {
+      padding: clamp(20px, 3vw, 32px);
+      border: 1px solid #e8d49a50;
+      border-radius: 22px;
+      background:
+        linear-gradient(145deg, #41645780, #15382e80);
+      box-shadow: 0 32px 80px #04171080;
+      backdrop-filter: blur(12px);
+    }
+
+    .ticket-header,
+    .ticket-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #d9cba5;
+      font-size: 10px;
+      letter-spacing: .05em;
+    }
+
+    .ticket-main {
+      min-height: 205px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .ticket-denomination {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ticket-denomination small {
+      color: #bdcfc2;
+      font-size: 10px;
+      letter-spacing: .15em;
+    }
+
+    .ticket-denomination strong {
+      font-family: "Newsreader Variable", Georgia, serif;
+      font-size: clamp(6rem, 10vw, 9rem);
+      font-weight: 350;
+      line-height: 1.1;
+      color: #f1e4bd;
+    }
+
+    .ticket-denomination > span {
+      color: #d2ddcf;
+      font-size: 14px;
+    }
+
+    .ticket-orbit {
+      aspect-ratio: 1;
+      width: min(36%, 145px);
+      border: 1px solid #d2b97980;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        circle, transparent 0 6px,
+        #d2b97920 7px 8px
+      );
+      display: grid;
+      place-items: center;
+    }
+
+    .ticket-orbit span {
+      display: grid;
+      place-items: center;
+      width: 55%;
+      aspect-ratio: 1;
+      border: 1px solid #d2b97990;
+      border-radius: 50%;
+      font: 30px "Newsreader Variable", Georgia, serif;
+      color: #d9c38d;
+      background: #24473b;
+    }
+
+    .ticket-footer {
+      padding-top: 18px;
+      border-top: 1px solid #ffffff20;
+    }
+
+    .hero-stat {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-top: 20px;
+      padding: 17px 21px;
+      border: 1px solid #ffffff1e;
+      border-radius: 13px;
+      background: #ffffff08;
+    }
+
+    .hero-stat strong {
+      font: 42px "Newsreader Variable", Georgia, serif;
+      color: #e0cc99;
+      line-height: 1;
+    }
+
+    .hero-stat div {
+      display: grid;
+      gap: 4px;
+      font-size: 12px;
+    }
+
+    .hero-stat small {
+      color: #b0c3b9;
+      font-size: 10px;
+    }
+
+    .two-section-nav {
+      background: #fff;
+      border-bottom: 1px solid var(--two-border);
+    }
+
+    .two-section-nav .container {
+      display: flex;
+      gap: 27px;
+      align-items: center;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .two-section-nav a {
+      padding: 18px 0;
+      color: var(--two-emerald);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .two-section-nav a:hover {
+      color: #9d7642;
+    }
+
+    /* Workspace */
+
+    .two-workspace {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+      gap: 24px;
+    }
+
+    .two-panel,
+    .two-reference-panel {
+      background: #fff;
+      border: 1px solid var(--two-border);
+      border-radius: 21px;
+      box-shadow: 0 12px 40px #18382b07;
+      min-width: 0;
+    }
+
+    .two-panel {
+      padding: clamp(20px, 3vw, 32px);
+    }
+
+    .two-panel-heading,
+    .two-reference-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 25px;
+    }
+
+    .two-small-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 750;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--two-muted);
+      margin-bottom: 6px;
+    }
+
+    .two-panel h3 {
+      font-size: 20px;
+      margin: 0;
+      letter-spacing: -.04em;
+    }
+
+    .two-currency-pill {
+      background: #edf2eb;
+      color: #315746;
+      padding: 7px 10px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 750;
+      white-space: nowrap;
+    }
+
+    #two-form {
+      display: grid;
+      gap: 21px;
+    }
+
+    .two-field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .two-field label,
+    .two-seal-fieldset legend {
+      font-weight: 750;
+      font-size: 12px;
+      color: var(--two-ink);
+    }
+
+    .two-field input,
+    .two-field select,
+    .two-record-filters select {
+      width: 100%;
+      min-width: 0;
+      height: 49px;
+      padding: 0 12px;
+      border: 1px solid #d7dfd6;
+      border-radius: 10px;
+      color: #18342a;
+      background: #f9faf7;
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border .2s, box-shadow .2s;
+    }
+
+    .two-field input:focus,
+    .two-field select:focus,
+    .two-record-filters select:focus {
+      border-color: #68927b;
+      box-shadow: 0 0 0 3px #68927b24;
+    }
+
+    .two-field .two-mono-input {
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: clamp(15px, 2vw, 19px);
+      letter-spacing: .06em;
+      height: 58px;
+      text-transform: uppercase;
+    }
+
+    .two-field small,
+    .two-private-note {
+      color: var(--two-muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .two-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .two-seal-fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+
+    .two-seal-fieldset legend {
+      margin-bottom: 10px;
+    }
+
+    .two-seal-options {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .two-seal-option {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      padding: 15px 6px;
+      border: 1px solid var(--two-border);
+      border-radius: 12px;
+      cursor: pointer;
+      background: #fdfdfb;
+      transition: border .2s, background .2s;
+    }
+
+    .two-seal-option:has(input:checked) {
+      border-color: #56836b;
+      background: #eef4ee;
+      box-shadow: 0 0 0 1px #56836b;
+    }
+
+    .two-seal-option input {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      width: 15px;
+      height: 15px;
+      accent-color: #315e49;
+    }
+
+    .two-seal-option strong {
+      font-size: 12px;
+    }
+
+    .two-seal-option small {
+      font-size: 9px;
+      color: var(--two-muted);
+    }
+
+    .seal-swatch {
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+    }
+
+    .seal-green {
+      background: #367749;
+      box-shadow: inset 0 0 0 5px #ffffff32;
+    }
+
+    .seal-red {
+      background: #a74648;
+      box-shadow: inset 0 0 0 5px #ffffff32;
+    }
+
+    .seal-unknown {
+      background: #e4e8df;
+      color: #566259;
+    }
+
+    .two-extra-fields {
+      padding: 15px;
+      background: #f5f7f2;
+      border: 1px solid var(--two-border);
+      border-radius: 10px;
+    }
+
+    .two-extra-fields summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .two-extra-fields[open] summary {
+      margin-bottom: 17px;
+    }
+
+    .two-form-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .two-example-list {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .two-example-list > span {
+      font-size: 11px;
+      color: var(--two-muted);
+    }
+
+    .two-example-list button,
+    .two-table-button,
+    .two-filter-group button {
+      border: 1px solid #dce4da;
+      border-radius: 7px;
+      padding: 7px 9px;
+      background: #fff;
+      color: #315746;
+      font: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .two-example-list button:hover,
+    .two-table-button:hover,
+    .two-filter-group button[aria-pressed="true"] {
+      background: var(--two-green);
+      border-color: var(--two-green);
+      color: #fff;
+    }
+
+    .two-error {
+      background: #fff0ed;
+      border: 1px solid #e7b6ae;
+      padding: 13px 15px;
+      border-radius: 9px;
+      color: #923c31;
+      font-size: 12px;
+    }
+
+    /* Live report */
+
+    .two-preview {
+      position: relative;
+      overflow: hidden;
+      padding: 21px;
+      border-radius: 15px;
+      background:
+        repeating-radial-gradient(
+          ellipse at 75% 50%,
+          transparent 0 14px,
+          #c9b47a0c 15px 16px
+        ),
+        linear-gradient(140deg, #102e26, #2c5142);
+      color: #fff;
+    }
+
+    .preview-top,
+    .preview-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #d7c79a;
+      font-size: 10px;
+    }
+
+    .preview-body {
+      display: flex;
+      gap: 19px;
+      align-items: center;
+      min-height: 108px;
+    }
+
+    .preview-body > strong {
+      font: 78px "Newsreader Variable", Georgia, serif;
+      color: #f2e4bd;
+      line-height: 1;
+    }
+
+    .preview-body > div {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+    }
+
+    .preview-body small {
+      font-size: 9px;
+      color: #bdd1c3;
+    }
+
+    #preview-series {
+      font-size: 16px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .preview-seal {
+      width: 47px;
+      height: 47px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d6c28c90;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      color: #e7d7ab;
+    }
+
+    .preview-seal[data-seal="green"] {
+      background: #3e7953;
+    }
+
+    .preview-seal[data-seal="red"] {
+      background: #9d4747;
+    }
+
+    .preview-bottom {
+      border-top: 1px solid #ffffff22;
+      padding-top: 15px;
+    }
+
+    #preview-serial {
+      color: #fff;
+      font-size: clamp(12px, 2vw, 17px);
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+
+    .preview-bottom small {
+      font-size: 8px;
+      white-space: nowrap;
+    }
+
+    .two-idle {
+      text-align: center;
+      padding: 42px 18px 35px;
+    }
+
+    .two-idle-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 17px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 18px;
+      background: #edf2eb;
+      color: #39644c;
+    }
+
+    .two-idle h4 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .two-idle p {
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--two-muted);
+      max-width: 300px;
+      margin: auto;
+    }
+
+    .two-analysis-panel .result-panel {
+      margin-top: 23px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+
+    .two-result-status {
+      display: inline-flex;
+      background: #eaf2ea;
+      color: #315d46;
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 750;
+      margin-bottom: 13px;
+    }
+
+    #result-description {
+      font-size: 13px;
+      color: var(--two-muted);
+      line-height: 1.7;
+      margin: 9px 0 20px;
+    }
+
+    .two-result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .two-result-grid > div {
+      min-width: 0;
+      border: 1px solid #e3e9e0;
+      border-radius: 9px;
+      padding: 13px;
+      background: #f8faf6;
+    }
+
+    .two-result-grid dt {
+      color: var(--two-muted);
+      font-size: 10px;
+      margin-bottom: 6px;
+    }
+
+    .two-result-grid dd {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 750;
+      overflow-wrap: anywhere;
+    }
+
+    .two-warnings,
+    .two-notice {
+      background: #fcf7e9;
+      border: 1px solid #eadcbd;
+      padding: 14px;
+      border-radius: 10px;
+      color: #6d5935;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+
+    .two-warnings {
+      margin-top: 20px;
+    }
+
+    .two-warnings h4 {
+      margin: 0;
+    }
+
+    .two-warnings ul {
+      padding-left: 18px;
+      margin: 8px 0 0;
+    }
+
+    .two-result-section {
+      padding-top: 17px;
+      margin-top: 17px;
+      border-top: 1px solid #e4e8e1;
+    }
+
+    .two-result-section h4 {
+      font-size: 13px;
+      margin: 0 0 13px;
+    }
+
+    .two-result-section p {
+      font-size: 12px;
+      line-height: 1.7;
+      color: var(--two-muted);
+    }
+
+    .two-pattern-results {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      display: grid;
+      gap: 8px;
+    }
+
+    .two-pattern-results :global(li) {
+      background: #eef4ed;
+      padding: 11px 13px;
+      border-radius: 8px;
+      color: #2f5943;
+      font-size: 12px;
+    }
+
+    .two-pattern-results :global(p) {
+      margin: 3px 0 0;
+    }
+
+    .two-analysis-panel :global(.two-match-card) {
+      border: 1px solid #dbe5d8;
+      border-radius: 9px;
+      background: #f5f8f2;
+      padding: 14px;
+      margin-top: 12px;
+      overflow-wrap: anywhere;
+      font-size: 12px;
+    }
+
+    .two-analysis-panel :global(.two-match-card p) {
+      margin: 6px 0;
+    }
+
+    .two-analysis-panel :global(.two-match-card a) {
+      display: block;
+      margin-top: 7px;
+      color: #285740;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    .two-result-links {
+      display: grid;
+      gap: 8px;
+    }
+
+    .two-result-links a {
+      border: 1px solid var(--two-border);
+      text-decoration: none;
+      color: #285740;
+      padding: 11px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+    }
+
+    .two-result-links a:hover {
+      background: #eef4eb;
+    }
+
+    .two-collection-link {
+      display: block;
+      font-size: 12px;
+      color: #285740;
+      margin-top: 17px;
+      font-weight: 750;
+    }
+
+    .two-disclaimer {
+      background: #f3f0e7;
+      padding: 14px;
+      margin-top: 23px;
+      border-radius: 10px;
+      color: #665b42;
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .two-disclaimer p {
+      margin: 5px 0 0;
+    }
+
+    /* Reference cards */
+
+    .two-types-grid,
+    .two-sources-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .two-type-card {
+      background: #fff;
+      border: 1px solid var(--two-border);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .type-sample {
+      background: #eee7dc;
+      min-height: 170px;
+      padding: 24px;
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      justify-content: center;
+    }
+
+    .type-sample::after {
+      content: "";
+      position: absolute;
+      right: -20px;
+      top: -90px;
+      width: 260px;
+      height: 260px;
+      border: 1px solid #ffffff75;
+      border-radius: 50%;
+      background: repeating-radial-gradient(
+        circle, transparent 0 11px, #ffffff30 12px 13px
+      );
+      z-index: -1;
+    }
+
+    .modern-type .type-sample {
+      background: #e1ebdc;
+    }
+
+    .type-sample > span:first-child {
+      font-size: 10px;
+      letter-spacing: .09em;
+      font-weight: 750;
+    }
+
+    .type-sample strong {
+      font: 76px "Newsreader Variable", Georgia, serif;
+      line-height: 1.1;
+    }
+
+    .type-marker {
+      padding: 5px 9px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: .06em;
+    }
+
+    .red-marker {
+      background: #913f42;
+      color: #fff;
+    }
+
+    .green-marker {
+      background: #315e40;
+      color: #fff;
+    }
+
+    .type-content {
+      padding: 23px;
+    }
+
+    .type-content h3 {
+      font-size: 19px;
+      margin-bottom: 8px;
+    }
+
+    .type-content p,
+    .two-factor-card p,
+    .two-source-panel p,
+    .two-timeline p {
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--two-muted);
+    }
+
+    .type-content button {
+      background: none;
+      border: 0;
+      color: #315e49;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 750;
+      cursor: pointer;
+      padding: 0;
+      margin-top: 14px;
+    }
+
+    .two-reference-panel {
+      overflow: hidden;
+      margin-top: 24px;
+    }
+
+    .two-reference-toolbar {
+      margin: 0;
+      padding: 20px 23px;
+    }
+
+    .two-reference-toolbar h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .two-filter-group {
+      display: flex;
+      gap: 5px;
+    }
+
+    .two-table-scroll {
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+
+    .two-table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .two-table thead {
+      background: #ecf1e9;
+      color: #49634f;
+    }
+
+    .two-table th,
+    .two-table td {
+      padding: 15px 19px;
+      border-bottom: 1px solid #edf0ea;
+      vertical-align: middle;
+    }
+
+    .two-table th {
+      font-weight: 750;
+    }
+
+    .two-table td {
+      color: #465c50;
+      line-height: 1.6;
+    }
+
+    .two-table tbody tr:hover {
+      background: #f7f9f4;
+    }
+
+    .two-table small {
+      display: block;
+      font-size: 10px;
+      color: var(--two-muted);
+      margin-top: 4px;
+    }
+
+    .two-seal-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-transform: capitalize;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .two-seal-label > span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .two-seal-label.red > span {
+      background: #a74648;
+    }
+
+    .two-seal-label.green > span {
+      background: #367749;
+    }
+
+    .two-table-caption {
+      padding: 15px 23px;
+      margin: 0;
+      color: var(--two-muted);
+      font-size: 11px;
+      line-height: 1.7;
+    }
+
+    .two-timeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      margin-top: 40px;
+    }
+
+    .two-timeline article {
+      padding: 20px 0 0;
+      border-top: 2px solid #c4b07c;
+    }
+
+    .two-timeline article > span {
+      font: 44px "Newsreader Variable", Georgia, serif;
+      color: #8b7143;
+    }
+
+    .two-timeline h3 {
+      font-size: 15px;
+      margin: 9px 0;
+    }
+
+    .two-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .two-stat-card {
+      padding: 24px;
+      border: 1px solid var(--two-border);
+      background: #fff;
+      border-radius: 15px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .two-stat-card > span {
+      font-size: 10px;
+      font-weight: 750;
+      color: var(--two-muted);
+      letter-spacing: .06em;
+    }
+
+    .two-stat-card strong {
+      font: 48px "Newsreader Variable", Georgia, serif;
+      color: var(--two-emerald);
+      line-height: 1;
+    }
+
+    .two-stat-card small {
+      font-size: 11px;
+      color: var(--two-muted);
+    }
+
+    .two-record-filters {
+      display: flex;
+      gap: 10px;
+    }
+
+    .two-record-filters select {
+      min-width: 110px;
+      height: 36px;
+      font-size: 11px;
+    }
+
+    .two-source-link {
+      display: block;
+      color: #315e49;
+      font-size: 11px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      margin-bottom: 5px;
+    }
+
+    .two-reference-panel .two-notice {
+      margin: 0 20px 20px;
+    }
+
+    /* District browser */
+
+    .two-district-layout {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 23px;
+      align-items: stretch;
+    }
+
+    .two-district-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 11px;
+    }
+
+    .two-district-button {
+      border: 1px solid var(--two-border);
+      background: #fff;
+      border-radius: 13px;
+      padding: 17px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--two-ink);
+      cursor: pointer;
+      transition: border .2s, background .2s, transform .2s;
+    }
+
+    .two-district-button > strong {
+      font: 37px "Newsreader Variable", Georgia, serif;
+    }
+
+    .two-district-button > span {
+      font-size: 11px;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    .two-district-button > small {
+      font-size: 10px;
+      color: var(--two-muted);
+    }
+
+    .two-district-button:hover {
+      transform: translateY(-2px);
+      border-color: #6b8f77;
+    }
+
+    .two-district-button[aria-pressed="true"] {
+      border-color: #46765d;
+      background: #e6efe4;
+    }
+
+    .two-district-focus {
+      background: var(--two-green);
+      color: #fff;
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .two-district-focus .two-small-label {
+      color: #ccb77e;
+    }
+
+    .district-letter {
+      font: 90px "Newsreader Variable", Georgia, serif;
+      color: #ddc994;
+      line-height: 1;
+      margin-top: 17px;
+    }
+
+    .two-district-focus h3 {
+      color: #fff;
+      font-size: 22px;
+    }
+
+    .two-district-focus p {
+      color: #bccfc0;
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 11px 0;
+    }
+
+    .district-example {
+      border: 1px solid #ffffff30;
+      background: #ffffff09;
+      color: #f0e1b7;
+      border-radius: 8px;
+      font-size: 15px;
+      padding: 13px;
+      margin: 17px 0;
+      letter-spacing: .04em;
+    }
+
+    .two-district-focus .district-clarification {
+      font-size: 10px;
+      color: #aabfb0;
+    }
+
+    /* Circulation visualization */
+
+    .two-circulation-layout {
+      display: grid;
+      grid-template-columns: .85fr 1.15fr;
+      gap: 45px;
+      align-items: center;
+    }
+
+    .two-circulation-copy h2 {
+      font-size: clamp(32px, 4vw, 49px);
+    }
+
+    .two-big-number {
+      font: clamp(72px, 9vw, 110px) "Newsreader Variable", Georgia, serif;
+      color: var(--two-green);
+      letter-spacing: -.06em;
+      line-height: 1.2;
+    }
+
+    .two-big-number span {
+      color: #a58b56;
+    }
+
+    .two-circulation-copy p {
+      font-size: 13px;
+      color: var(--two-muted);
+      line-height: 1.8;
+      margin: 12px 0;
+    }
+
+    .two-chart-panel {
+      margin: 0;
+      padding: 25px;
+    }
+
+    .two-chart-panel > h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+    }
+
+    .two-chart-panel > p {
+      font-size: 11px;
+      color: var(--two-muted);
+    }
+
+    .two-chart {
+      height: 245px;
+      display: grid;
+      grid-template-columns: repeat(11, 1fr);
+      gap: 7px;
+      align-items: end;
+      margin-top: 27px;
+    }
+
+    .two-chart-column {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      justify-content: end;
+      min-width: 0;
+      text-align: center;
+    }
+
+    .chart-bar-space {
+      height: 205px;
+      display: flex;
+      align-items: end;
+    }
+
+    .two-chart-bar {
+      width: 100%;
+      height: var(--bar-height);
+      position: relative;
+      border-radius: 5px 5px 0 0;
+      background: linear-gradient(#6b9274, #315743);
+      transition: filter .2s;
+    }
+
+    .two-chart-bar:hover {
+      filter: brightness(1.14);
+    }
+
+    .two-chart-column:last-child .two-chart-bar {
+      background: linear-gradient(#d1b77e, #98783d);
+    }
+
+    .two-chart-bar > span {
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      color: #49634f;
+      font-weight: 750;
+    }
+
+    .two-chart-column > small {
+      font-size: 10px;
+      color: var(--two-muted);
+    }
+
+    .two-chart-panel .two-table-caption {
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Educational and related cards */
+
+    .two-factor-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .two-factor-card {
+      border: 1px solid var(--two-border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .two-factor-card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .two-value-callout {
+      margin-top: 25px;
+      border-radius: 18px;
+      padding: 30px;
+      background: var(--two-green);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      justify-content: space-between;
+    }
+
+    .two-value-callout h3 {
+      color: #f1dfb1;
+      font: 29px "Newsreader Variable", Georgia, serif;
+      margin: 0 0 10px;
+    }
+
+    .two-value-callout p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.8;
+      color: #c0d1c4;
+      max-width: 600px;
+    }
+
+    .two-value-callout .two-gold-button {
+      flex-shrink: 0;
+    }
+
+    .two-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 15px;
+    }
+
+    .two-tool-card {
+      display: flex;
+      flex-direction: column;
+      padding: 21px;
+      border: 1px solid var(--two-border);
+      border-radius: 15px;
+      background: #fff;
+      text-decoration: none;
+      color: var(--two-ink);
+      min-height: 215px;
+    }
+
+    .two-tool-top {
+      margin-bottom: 17px;
+    }
+
+    .two-tool-symbol {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #edf3eb;
+      color: #315e49;
+    }
+
+    .two-tool-card h3 {
+      font-size: 15px;
+      color: var(--two-ink);
+      margin-bottom: 9px;
+    }
+
+    .two-tool-card p {
+      font-size: 12px;
+      color: var(--two-muted);
+      line-height: 1.7;
+      margin-bottom: 15px;
+    }
+
+    .two-tool-link {
+      font-size: 11px;
+      color: #315e49;
+      font-weight: 750;
+      margin-top: auto;
+    }
+
+    .two-faq-layout {
+      display: grid;
+      grid-template-columns: .7fr 1.3fr;
+      gap: 40px;
+    }
+
+    .two-faq-layout > div:first-child h2 {
+      font-size: clamp(32px, 4vw, 48px);
+    }
+
+    .two-faq-layout > div:first-child p {
+      color: var(--two-muted);
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .two-source-panel {
+      padding: 25px;
+      margin-top: 0;
+    }
+
+    .two-source-panel h3 {
+      font-size: 17px;
+      margin-bottom: 17px;
+    }
+
+    .two-source-panel ul {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .two-source-panel li {
+      padding: 10px 0;
+      border-bottom: 1px solid #e7ebe3;
+    }
+
+    .two-source-panel li:last-child {
+      border: 0;
+    }
+
+    .two-source-panel a {
+      color: #315e49;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.6;
+    }
+
+    .two-source-panel p + p {
+      margin-top: 13px;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1050px) {
+
+      .two-tools-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .two-district-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .two-factor-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 850px) {
+
+      .two-hero {
+        padding-bottom: 48px;
+      }
+
+      .two-hero-grid,
+      .two-workspace,
+      .two-circulation-layout,
+      .two-district-layout,
+      .two-faq-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .two-hero-grid {
+        gap: 30px;
+      }
+
+      .two-hero-art {
+        max-width: 570px;
+      }
+
+      .two-district-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .two-timeline {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .two-analysis-panel .result-panel {
+        scroll-margin-top: 100px;
+      }
+
+      .two-value-callout {
+        align-items: start;
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 560px) {
+
+      .two-breadcrumb {
+        margin-bottom: 30px;
+      }
+
+      .two-hero h1 {
+        font-size: clamp(3rem, 11vw, 4rem);
+      }
+
+      .two-hero-actions .two-gold-button,
+      .two-hero-actions .two-ghost-button {
+        width: 100%;
+      }
+
+      .two-trust {
+        gap: 10px;
+        font-size: 10px;
+      }
+
+      .ticket-main {
+        min-height: 160px;
+      }
+
+      .ticket-footer {
+        font-size: 9px;
+      }
+
+      .two-form-grid,
+      .two-types-grid,
+      .two-sources-grid,
+      .two-factor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .two-stat-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .two-stat-card:last-child {
+        grid-column: 1 / -1;
+      }
+
+      .two-stat-card {
+        padding: 18px;
+      }
+
+      .two-reference-toolbar {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .two-district-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .two-tools-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .two-tool-card {
+        min-height: 0;
+      }
+
+      .two-chart-panel {
+        padding: 17px;
+      }
+
+      .two-chart {
+        gap: 4px;
+      }
+
+      .two-chart-bar > span {
+        font-size: 8px;
+      }
+
+      .two-chart-column > small {
+        font-size: 8px;
+      }
+
+      .two-panel {
+        padding: 19px;
+      }
+
+      .two-result-grid > div {
+        padding: 10px;
+      }
+
+      .two-preview {
+        padding: 16px;
+      }
+
+      .preview-body {
+        gap: 11px;
+      }
+
+      .preview-body > strong {
+        font-size: 63px;
+      }
+
+      .preview-seal {
+        width: 38px;
+        height: 38px;
+      }
+
+      .two-seal-option {
+        padding-top: 21px;
+      }
+    }
+
+    .two-page button:focus-visible,
+    .two-page a:focus-visible,
+    .two-page summary:focus-visible {
+      outline: 2px solid #b39459;
+      outline-offset: 4px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      .two-page *,
+      .two-page *::before,
+      .two-page *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+  </style>
+
+</body>
+</html>

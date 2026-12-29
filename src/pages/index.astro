@@ -1,0 +1,1647 @@
+---
+import "@fontsource-variable/manrope";
+import "@fontsource-variable/newsreader";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import SEOHead from "../components/SEOHead.astro";
+import { toolRegistry } from "../data/tools";
+
+
+
+/* =========================================================
+   SEO CONFIGURATION
+   ========================================================= */
+
+const siteName = "NoteFolio";
+
+const title =
+  "Banknote Serial Number Lookup & Collector Tools";
+
+const description =
+  "Explore serial-number patterns, identify banknotes, review available production records and manage a personal collection across nine currencies.";
+
+const canonical = Astro.site
+  ? new URL("/", Astro.site).href
+  : undefined;
+
+
+/* =========================================================
+   INTERNATIONAL CURRENCY DIRECTORY
+   ========================================================= */
+
+const currencies = [
+  {
+    code: "USD",
+    name: "US Dollar",
+    region: "United States",
+    symbol: "$",
+    example: "MB12345678A",
+    description:
+      "Federal Reserve districts, series prefixes, replacement star notes and production references.",
+    authority: "Bureau of Engraving and Printing",
+    source: "https://www.bep.gov/"
+  },
+  {
+    code: "GBP",
+    name: "British Pound",
+    region: "United Kingdom",
+    symbol: "£",
+    example: "AA01123456",
+    description:
+      "Bank of England serial formats, cyphers and numeric identifiers.",
+    authority: "Bank of England",
+    href: "/uk-banknote-serial-number-lookup/",
+    source: "https://www.bankofengland.co.uk/banknotes"
+  },
+  {
+    code: "EUR",
+    name: "Euro",
+    region: "Euro Area",
+    symbol: "€",
+    example: "U12345678901",
+    description:
+      "First-series country codes and Europa-series serial identification.",
+    authority: "European Central Bank",
+    source: "https://www.ecb.europa.eu/euro/banknotes/"
+  },
+  {
+    code: "CAD",
+    name: "Canadian Dollar",
+    region: "Canada",
+    symbol: "C$",
+    example: "ABC1234567",
+    description:
+      "Modern Canadian banknote serial prefixes and numeric pattern analysis.",
+    authority: "Bank of Canada",
+    source: "https://www.bankofcanada.ca/banknotes/"
+  },
+  {
+    code: "AUD",
+    name: "Australian Dollar",
+    region: "Australia",
+    symbol: "A$",
+    example: "AA230123456",
+    description:
+      "Manufacturing year identifiers and available production references.",
+    authority: "Reserve Bank of Australia",
+    href: "/australian-banknote-serial-number-lookup/",
+    source: "https://banknotes.rba.gov.au/"
+  },
+  {
+    code: "NZD",
+    name: "New Zealand Dollar",
+    region: "New Zealand",
+    symbol: "NZ$",
+    example: "AA18123456",
+    description:
+      "Series 6 and Series 7 serial formats and available production records.",
+    authority: "Reserve Bank of New Zealand",
+    source: "https://www.rbnz.govt.nz/money-and-cash"
+  },
+  {
+    code: "INR",
+    name: "Indian Rupee",
+    region: "India",
+    symbol: "₹",
+    example: "1AB*123456",
+    description:
+      "Alphanumeric prefixes, numeric serials and replacement star identification.",
+    authority: "Reserve Bank of India",
+    source: "https://www.rbi.org.in/"
+  },
+  {
+    code: "JPY",
+    name: "Japanese Yen",
+    region: "Japan",
+    symbol: "¥",
+    example: "AB123456CD",
+    description:
+      "Alphabetic identifiers, numeric serial ranges and unusual digit patterns.",
+    authority: "National Printing Bureau",
+    source: "https://www.npb.go.jp/en/"
+  },
+  {
+    code: "SGD",
+    name: "Singapore Dollar",
+    region: "Singapore",
+    symbol: "S$",
+    example: "1AB123456",
+    description:
+      "General serial extraction and supported alphanumeric format analysis.",
+    authority: "Monetary Authority of Singapore",
+    source: "https://www.mas.gov.sg/currency"
+  }
+];
+
+
+/* =========================================================
+   AVAILABLE UTILITIES
+
+   Only link to implemented pages.
+   Add additional tools here when their pages are created.
+   ========================================================= */
+
+const tools = toolRegistry.map(tool => ({
+  name: tool.title,
+  description: tool.description,
+  href: tool.href,
+  category: tool.category,
+  action: `Open ${tool.title}`,
+  icon: tool.id === "birthday" ? "calendar" : tool.id === "bulk" ? "layers" : tool.id === "fancy" ? "radar" : tool.id.includes("star") ? "star" : tool.category === "Research Tools" ? "database" : "banknote"
+}));
+
+
+/* =========================================================
+   ORIGINAL INTERFACE ICONS
+   ========================================================= */
+
+const icons: Record<string, string[]> = {
+  radar: [
+    "M12 3a9 9 0 1 0 9 9",
+    "M12 7a5 5 0 1 0 5 5",
+    "M12 12l9-9",
+    "M17 3h4v4"
+  ],
+
+  star: [
+    "M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3z"
+  ],
+
+  banknote: [
+    "M3 5h18v14H3z",
+    "M3 9c2 0 4-2 4-4",
+    "M17 5c0 2 2 4 4 4",
+    "M3 15c2 0 4 2 4 4",
+    "M17 19c0-2 2-4 4-4",
+    "M12 9a3 3 0 1 0 0 6 3 3 0 1 0 0-6"
+  ],
+
+  layers: [
+    "M3 7l9-4 9 4-9 4-9-4z",
+    "M3 12l9 4 9-4",
+    "M3 17l9 4 9-4"
+  ],
+
+  calendar: [
+    "M4 5h16v16H4z",
+    "M8 3v4",
+    "M16 3v4",
+    "M4 10h16",
+    "M8 14h2",
+    "M14 14h2",
+    "M8 17h2"
+  ],
+
+  database: [
+    "M4 7c0-2 3.6-4 8-4s8 2 8 4-3.6 4-8 4-8-2-8-4z",
+    "M4 7v5c0 2 3.6 4 8 4s8-2 8-4V7",
+    "M4 12v5c0 2 3.6 4 8 4s8-2 8-4v-5"
+  ]
+};
+
+
+/* =========================================================
+   COLLECTIBLE SERIAL PATTERNS
+   ========================================================= */
+
+const patterns = [
+  {
+    name: "Radar",
+    serial: "12344321",
+    description:
+      "A numerical sequence that reads identically in both directions."
+  },
+  {
+    name: "Solid",
+    serial: "77777777",
+    description:
+      "A serial composed entirely of the same digit."
+  },
+  {
+    name: "Ascending Ladder",
+    serial: "12345678",
+    description:
+      "Digits arranged in a consecutively increasing sequence."
+  },
+  {
+    name: "Descending Ladder",
+    serial: "87654321",
+    description:
+      "Digits arranged in a consecutively decreasing sequence."
+  },
+  {
+    name: "Repeater",
+    serial: "12341234",
+    description:
+      "An identical group of digits repeated through the serial."
+  },
+  {
+    name: "Super Repeater",
+    serial: "12121212",
+    description:
+      "A two-digit group repeated four times in an eight-digit serial."
+  },
+  {
+    name: "Low Serial",
+    serial: "00000007",
+    description:
+      "A particularly small numeric serial with leading zeros."
+  },
+  {
+    name: "Binary",
+    serial: "10011001",
+    description:
+      "A serial containing only the digits zero and one."
+  },
+  {
+    name: "Birthday",
+    serial: "01012000",
+    description:
+      "A numeric arrangement that can represent a valid calendar date."
+  }
+];
+
+
+/* =========================================================
+   FREQUENTLY ASKED QUESTIONS
+   ========================================================= */
+
+const faqs = [
+  {
+    question:
+      "How can I look up a banknote serial number?",
+    answer:
+      "Select your currency in the money serial number lookup and enter the full printed serial, including applicable prefixes, suffixes and leading zeros. NoteFolio applies supported currency-specific rules and available reference data."
+  },
+  {
+    question:
+      "Which international currencies are supported?",
+    answer:
+      "NoteFolio supports US dollars, British pounds, euros, Canadian dollars, Australian dollars, New Zealand dollars, Indian rupees, Japanese yen and Singapore dollars. Available identification features and production records vary by currency."
+  },
+  {
+    question:
+      "What makes a banknote serial number collectible?",
+    answer:
+      "Some collectors seek distinctive arrangements such as solid digits, radars, repeaters, ladders and low serial numbers. Collector interest also depends on the currency, denomination, series, condition and market demand."
+  },
+  {
+    question:
+      "What does a star on a banknote mean?",
+    answer:
+      "A star suffix on a US Federal Reserve note identifies a replacement note. Indian replacement notes can contain a star between the serial prefix and numeric portion. Different countries use different replacement conventions."
+  },
+  {
+    question:
+      "Can my serial number tell me how much my money is worth?",
+    answer:
+      "A serial number alone cannot establish a banknote's collectible value. Condition, production rarity, denomination, series, surviving population, and comparable sales all matter."
+  },
+  {
+    question:
+      "Can I check a stack of banknotes at once?",
+    answer:
+      "Yes. The bulk serial number checker analyzes multiple serial numbers together and allows users to review and export their results."
+  },
+  {
+    question:
+      "Can NoteFolio identify counterfeit banknotes?",
+    answer:
+      "No. Serial format recognition and production record matches cannot independently prove authenticity. Consult the issuing authority's security guidance or a qualified currency specialist."
+  },
+  {
+    question:
+      "Are all banknote production records included?",
+    answer:
+      "No. Official production data availability varies by country, issuing authority, series and period. Each production tool explains its available coverage."
+  },
+  {
+    question:
+      "Is NoteFolio free to use?",
+    answer:
+      "Yes. The available banknote utilities can be used without purchasing a subscription or creating an account."
+  }
+];
+
+
+/* =========================================================
+   STRUCTURED DATA
+   ========================================================= */
+
+const structuredData = {
+  "@context": "https://schema.org",
+
+  "@graph": [
+    {
+      "@type": "WebSite",
+      name: siteName,
+      description,
+      inLanguage: "en",
+
+      ...(canonical
+        ? {
+            "@id": `${canonical}#website`,
+            url: canonical
+          }
+        : {})
+    },
+
+    {
+      "@type": "CollectionPage",
+      name: title,
+      description,
+      inLanguage: "en",
+
+      ...(canonical
+        ? {
+            "@id": `${canonical}#webpage`,
+            url: canonical,
+
+            isPartOf: {
+              "@id": `${canonical}#website`
+            }
+          }
+        : {}),
+
+      mainEntity: {
+        "@type": "ItemList",
+
+        numberOfItems: tools.length,
+
+        itemListElement: tools.map(
+          (tool, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: tool.name,
+
+            ...(Astro.site
+              ? {
+                  url: new URL(
+                    tool.href,
+                    Astro.site
+                  ).href
+                }
+              : {})
+          })
+        )
+      }
+    }
+  ]
+};
+
+---
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <SEOHead title={title} description={description} lang="en" />
+    <script
+    type="application/ld+json"
+    set:html={JSON.stringify(structuredData)}
+  />
+  </head>
+
+<body>
+
+  <a
+    href="#main-content"
+    class="skip-link"
+  >
+    Skip to content
+  </a>
+
+
+  <!-- =====================================================
+       PREMIUM GLASS NAVIGATION
+       ===================================================== -->
+
+  <Header />
+
+
+  <main id="main-content">
+
+
+    <!-- ===================================================
+         EDITORIAL HERO
+
+         Currency-inspired engraved background
+         is supplied by the universal stylesheet.
+         =================================================== -->
+
+    <section
+      class="hero"
+      aria-labelledby="hero-title"
+    >
+
+      <div class="container hero-grid">
+
+        <div class="hero-content">
+
+          <span class="eyebrow">
+            International Currency Research
+          </span>
+
+          <h1 id="hero-title">
+
+            Banknote serials
+
+            <span>
+              have a story.
+            </span>
+
+          </h1>
+
+          <p class="hero-description">
+
+            Identify banknotes, discover unusual serial
+            numbers, research production records and
+            explore the world's collectible currencies.
+
+          </p>
+
+          <div class="hero-actions">
+
+            <a
+              href="#tools"
+              class="button button-primary"
+            >
+              Explore the Toolkit
+
+              <span aria-hidden="true">
+                ↘
+              </span>
+
+            </a>
+
+            <a
+              href="#currencies"
+              class="button button-outline"
+            >
+              Browse Currencies
+            </a>
+
+          </div>
+
+          <div class="hero-benefits">
+
+            <span>
+              9 international currencies
+            </span>
+
+            <span>
+              Free to use
+            </span>
+
+            <span>
+              No account required
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- Quick lookup panel -->
+
+        <div class="hero-tool-card">
+
+          <div class="hero-tool-header">
+
+            <span
+              class="tool-icon"
+              aria-hidden="true"
+            >
+
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+
+                {
+                  icons.banknote.map(path => (
+                    <path d={path} />
+                  ))
+                }
+
+              </svg>
+
+            </span>
+
+            <div>
+
+              <h2>
+                Identify your banknote
+              </h2>
+
+              <p>
+                Start with its printed serial number.
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <form
+            action="/money-serial-number-lookup/"
+            method="get"
+            class="serial-form"
+          >
+
+            <label for="hero-currency">
+              Select currency
+            </label>
+
+            <select
+              id="hero-currency"
+              name="currency"
+              required
+            >
+
+              {
+                currencies.map(currency => (
+                  <option
+                    value={currency.code}
+                    data-example={currency.example}
+                  >
+                    {currency.code} — {currency.name}
+                  </option>
+                ))
+              }
+
+            </select>
+
+
+            <label for="hero-serial">
+              Banknote serial number
+            </label>
+
+            <input
+              id="hero-serial"
+              name="serial"
+              type="text"
+              class="serial-input"
+              placeholder="MB12345678A"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              maxlength="24"
+              aria-describedby="hero-serial-hint"
+              required
+            />
+
+            <span
+              class="form-hint"
+              id="hero-serial-hint"
+            >
+              Include printed letters and leading zeros.
+            </span>
+
+            <button
+              type="submit"
+              class="button button-primary button-full"
+            >
+
+              Analyze Banknote
+
+              <span aria-hidden="true">
+                ↗
+              </span>
+
+            </button>
+
+          </form>
+
+
+          <!-- Interactive serial specimen -->
+
+          <div class="note-preview">
+
+            <div class="note-preview-top">
+
+              <span>
+                Serial pattern example
+              </span>
+
+              <span>
+                Radar
+              </span>
+
+            </div>
+
+            <div class="note-serial">
+              12344321
+            </div>
+
+            <div class="note-preview-bottom">
+
+              <a
+                href="/fancy-serial-number-checker/?serial=12344321"
+                class="text-link"
+              >
+                Explore this pattern ↗
+              </a>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         TOOL DIRECTORY
+         =================================================== -->
+
+    <section
+      class="section"
+      id="tools"
+      aria-labelledby="tools-heading"
+    >
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            The Toolkit
+          </span>
+
+          <h2 id="tools-heading">
+            Discover what your banknote holds.
+          </h2>
+
+          <p>
+
+            From checking a single serial number to
+            researching historical print runs, choose
+            the utility that matches your research.
+
+          </p>
+
+        </div>
+
+
+        <div class="tools-grid">
+
+          {
+            tools.map(tool => (
+
+              <a
+                href={tool.href}
+                class="tool-card"
+              >
+
+                <div class="tool-card-top">
+
+                  <span
+                    class="tool-icon"
+                    aria-hidden="true"
+                  >
+
+                    <svg
+                      width="23"
+                      height="23"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+
+                      {
+                        icons[tool.icon].map(path => (
+                          <path d={path} />
+                        ))
+                      }
+
+                    </svg>
+
+                  </span>
+
+                  <span class="tool-category">
+                    {tool.category}
+                  </span>
+
+                </div>
+
+                <h3>
+                  {tool.name}
+                </h3>
+
+                <p>
+                  {tool.description}
+                </p>
+
+                <span class="tool-link">
+
+                  {tool.action}
+
+                  <span aria-hidden="true">
+                    ↗
+                  </span>
+
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         INTERNATIONAL CURRENCY COLLECTION
+         =================================================== -->
+
+    <section
+      class="section section-alternate"
+      id="currencies"
+      aria-labelledby="currencies-heading"
+    >
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            Global Currency Directory
+          </span>
+
+          <h2 id="currencies-heading">
+            Explore beyond borders.
+          </h2>
+
+          <p>
+
+            Every currency has its own identification
+            conventions. Explore supported serial formats
+            and available records from nine international
+            currencies.
+
+          </p>
+
+        </div>
+
+
+        <div class="currency-grid">
+
+          {
+            currencies.map(currency => (
+
+              <a
+                href={
+                  currency.href ?? `/money-serial-number-lookup/?currency=${currency.code}`
+                }
+                class="currency-card"
+              >
+
+                <div class="tool-card-top">
+
+                  <span
+                    class="tool-icon"
+                    aria-hidden="true"
+                  >
+                    {currency.symbol}
+                  </span>
+
+                  <span class="tool-category">
+
+                    {currency.code}
+
+                    {" · "}
+
+                    {currency.region}
+
+                  </span>
+
+                </div>
+
+                <h3>
+                  {currency.name}
+                </h3>
+
+                <p>
+                  {currency.description}
+                </p>
+
+                <span
+                  class="pattern-serial"
+                  aria-label={
+                    `Example serial ${currency.example}`
+                  }
+                >
+                  {currency.example}
+                </span>
+
+                <span class="tool-link">
+
+                  Explore {currency.code}
+
+                  <span aria-hidden="true">
+                    ↗
+                  </span>
+
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+
+        <div
+          class="section-action"
+        >
+
+          <a
+            href="/money-serial-number-lookup/"
+            class="button button-outline"
+          >
+            Open International Serial Lookup
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         INTERACTIVE SERIAL PATTERN COLLECTION
+         =================================================== -->
+
+    <section
+      class="section"
+      id="patterns"
+      aria-labelledby="patterns-heading"
+    >
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <span class="eyebrow">
+            The Art of Numbers
+          </span>
+
+          <h2 id="patterns-heading">
+            Ordinary digits. Extraordinary patterns.
+          </h2>
+
+          <p>
+
+            Collectors look for distinctive numerical
+            arrangements in banknote serials. Explore
+            nine interesting examples and test them
+            directly in the checker.
+
+          </p>
+
+        </div>
+
+
+        <div class="patterns-grid">
+
+          {
+            patterns.map(pattern => (
+
+              <a
+                href={
+                  pattern.name === "Birthday"
+                    ? `/birthday-serial-number-checker/?serial=${pattern.serial}`
+                    : `/fancy-serial-number-checker/?serial=${pattern.serial}`
+                }
+                class="pattern-card"
+              >
+
+                <span class="pattern-name">
+                  {pattern.name}
+                </span>
+
+                <strong class="pattern-serial">
+                  {pattern.serial}
+                </strong>
+
+                <p>
+                  {pattern.description}
+                </p>
+
+                <span class="pattern-link">
+                  Analyze this pattern ↗
+                </span>
+
+              </a>
+
+            ))
+          }
+
+        </div>
+
+
+        <div class="section-action">
+
+          <a
+            href="/fancy-serial-number-checker/"
+            class="button button-primary"
+          >
+
+            Check Your Serial Number
+
+            <span aria-hidden="true">
+              ↗
+            </span>
+
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         HOW TO IDENTIFY A BANKNOTE
+         =================================================== -->
+
+    <section
+      class="section section-alternate"
+      aria-labelledby="identify-heading"
+    >
+
+      <div class="container">
+
+        <div class="section-heading">
+
+          <h2 id="identify-heading">
+            How to research your banknote
+          </h2>
+
+          <p>
+
+            A reliable identification begins with the
+            information printed on the note itself.
+
+          </p>
+
+        </div>
+
+
+        <div class="steps-grid">
+
+          <article class="step-card">
+
+            <span
+              class="step-number"
+              aria-hidden="true"
+            >
+              1
+            </span>
+
+            <h3>
+              Identify the currency
+            </h3>
+
+            <p>
+
+              Determine the issuing country or currency
+              area, denomination and printed series.
+              Different currencies use different
+              serial-number conventions.
+
+            </p>
+
+          </article>
+
+
+          <article class="step-card">
+
+            <span
+              class="step-number"
+              aria-hidden="true"
+            >
+              2
+            </span>
+
+            <h3>
+              Read the complete serial
+            </h3>
+
+            <p>
+
+              Record all digits, letters, prefixes,
+              suffixes and replacement symbols exactly
+              as printed. Preserve any leading zeros.
+
+            </p>
+
+          </article>
+
+
+          <article class="step-card">
+
+            <span
+              class="step-number"
+              aria-hidden="true"
+            >
+              3
+            </span>
+
+            <h3>
+              Research the findings
+            </h3>
+
+            <p>
+
+              Review supported serial patterns and
+              production references. Consider condition,
+              series and documented collector interest
+              separately.
+
+            </p>
+
+          </article>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         STAR NOTES AND REPLACEMENT BANKNOTES
+         =================================================== -->
+
+    <section class="section">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">
+            Replacement Banknotes
+          </span>
+
+          <h2>
+            That little star might tell a story.
+          </h2>
+
+          <p>
+
+            During banknote production, replacement
+            numbering systems may be used to replace
+            notes removed from the manufacturing process.
+
+            These replacement notes are particularly
+            interesting to some currency collectors.
+
+          </p>
+
+          <h3>
+            United States star notes
+          </h3>
+
+          <p>
+
+            On Federal Reserve notes, a star suffix
+            identifies a replacement note. Production
+            records can provide useful historical context
+            for certain series and serial ranges.
+
+          </p>
+
+          <h3>
+            Indian replacement banknotes
+          </h3>
+
+          <p>
+
+            Indian star-series banknotes use a star
+            symbol between the prefix and numeric
+            portion of the serial identifier.
+
+            This is different from the US convention.
+
+          </p>
+
+          <a
+            href="/star-note-lookup/"
+            class="button button-primary"
+          >
+            Open Star Note Lookup
+
+            <span aria-hidden="true">
+              ↗
+            </span>
+
+          </a>
+
+        </article>
+
+
+        <aside class="information-card">
+
+          <h3>
+            Compare replacement formats
+          </h3>
+
+          <div class="note-preview">
+
+            <div class="note-preview-top">
+
+              <span>
+                United States
+              </span>
+
+              <span>
+                USD
+              </span>
+
+            </div>
+
+            <div class="note-serial">
+              B03200001*
+            </div>
+
+            <div class="note-preview-bottom">
+              Star placed after the numeric serial.
+            </div>
+
+          </div>
+
+
+          <div class="note-preview">
+
+            <div class="note-preview-top">
+
+              <span>
+                India
+              </span>
+
+              <span>
+                INR
+              </span>
+
+            </div>
+
+            <div class="note-serial">
+              1AB*123456
+            </div>
+
+            <div class="note-preview-bottom">
+              Star placed before the numeric serial.
+            </div>
+
+          </div>
+
+          <div
+            class="notice"
+            style="margin-top: 20px;"
+          >
+
+            Example identifiers are illustrative.
+            A star symbol alone does not establish rarity
+            or collectible market value.
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         PRODUCTION HISTORY AND VALUE RESEARCH
+         =================================================== -->
+
+    <section class="section section-alternate">
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">
+            Beyond the Serial
+          </span>
+
+          <h2>
+            Is your banknote actually rare?
+          </h2>
+
+          <p>
+
+            A visually interesting serial number is
+            only one part of the collecting picture.
+            Two banknotes with similar serial patterns
+            can have very different historical and
+            collecting significance.
+
+          </p>
+
+          <h3>
+            Mathematical pattern rarity
+          </h3>
+
+          <p>
+
+            Mathematical rarity describes how often
+            a particular sequence occurs within a
+            defined set of possible digit arrangements.
+
+            It does not necessarily represent actual
+            banknote production or market availability.
+
+          </p>
+
+          <h3>
+            Production rarity
+          </h3>
+
+          <p>
+
+            Production records can provide information
+            about reported printing quantities, serial
+            ranges, facilities and historical periods,
+            depending on the issuing authority.
+
+          </p>
+
+          <h3>
+            Collectible value
+          </h3>
+
+          <p>
+
+            Collectible value depends on multiple
+            factors, including condition, denomination,
+            historical significance, production rarity,
+            surviving examples and collector demand.
+
+          </p>
+
+          <a
+            href="/banknote-print-run-lookup/"
+            class="button button-outline"
+          >
+            Research Banknote Production
+            <span aria-hidden="true">↗</span>
+          </a>
+
+        </article>
+
+
+        <aside class="information-card">
+
+          <h3>
+            Build a reliable banknote record
+          </h3>
+
+          <p>
+
+            Record these details before researching
+            rarity or comparing collectible notes:
+
+          </p>
+
+          <ul
+            class="source-links"
+          >
+
+            {
+              [
+                "Issuing country or currency area",
+                "Denomination",
+                "Printed series or year",
+                "Complete serial identifier",
+                "Replacement-note symbols",
+                "Physical condition",
+                "Available official production records",
+                "Equivalent completed sales"
+              ].map(item => (
+
+                <li
+                  style="
+                    padding-block: 12px;
+                    font-size: 14px;
+                  "
+                >
+                  {item}
+                </li>
+
+              ))
+            }
+
+          </ul>
+
+          <div class="notice">
+
+            NoteFolio does not assign automated
+            monetary valuations or authenticate
+            individual banknotes.
+
+          </div>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         OFFICIAL CURRENCY SOURCE DIRECTORY
+         =================================================== -->
+
+    <section
+      class="section"
+      id="research"
+      aria-labelledby="research-heading"
+    >
+
+      <div class="container information-grid">
+
+        <article class="information-content">
+
+          <span class="eyebrow">
+            Research and Transparency
+          </span>
+
+          <h2 id="research-heading">
+            Currency research starts with reliable sources.
+          </h2>
+
+          <p>
+
+            Banknote information should be researched
+            through issuing authorities, national central
+            banks, official production reports and other
+            documented references.
+
+          </p>
+
+          <p>
+
+            NoteFolio uses currency-specific identification
+            rules and available indexed data. Individual
+            lookup pages explain which records and
+            identification features they support.
+
+          </p>
+
+          <h3>
+            Understanding data limitations
+          </h3>
+
+          <p>
+
+            Not every issuing authority publishes detailed
+            historical serial ranges or replacement-note
+            production quantities.
+
+            A missing record should not be interpreted
+            as evidence that a banknote is counterfeit,
+            exceptionally rare or valuable.
+
+          </p>
+
+          <a
+            href="/banknote-print-run-lookup/"
+            class="text-link"
+          >
+            Explore available production records ↗
+          </a>
+
+        </article>
+
+
+        <aside class="information-card">
+
+          <h3>
+            Official currency authorities
+          </h3>
+
+          <ul class="source-links">
+
+            {
+              currencies.map(currency => (
+
+                <li>
+
+                  <a
+                    href={currency.source}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+
+                    <strong>
+                      {currency.authority}
+                    </strong>
+
+                    {" — "}
+
+                    {currency.code} ↗
+
+                  </a>
+
+                </li>
+
+              ))
+            }
+
+          </ul>
+
+          <p class="notice">
+
+            Official authority websites are external
+            research references. NoteFolio is an
+            independent platform and is not affiliated
+            with any central bank or government agency.
+
+          </p>
+
+        </aside>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         BATCH ANALYSIS CTA
+         =================================================== -->
+
+    <section class="section section-alternate">
+
+      <div class="container">
+
+        <div class="cta-banner">
+
+          <div>
+
+            <h2>
+              A whole collection to explore?
+            </h2>
+
+            <p>
+
+              Check multiple banknote serials together
+              and export your pattern analysis results.
+
+            </p>
+
+          </div>
+
+          <a
+            href="/bulk-serial-number-checker/"
+            class="button button-light"
+          >
+
+            Open Bulk Checker
+
+            <span aria-hidden="true">
+              ↗
+            </span>
+
+          </a>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- ===================================================
+         FAQ
+         =================================================== -->
+
+    <section
+      class="section"
+      aria-labelledby="faq-heading"
+    >
+
+      <div class="container faq-container">
+
+        <div class="section-heading">
+
+          <h2 id="faq-heading">
+            Frequently asked questions
+          </h2>
+
+          <p>
+
+            Learn how banknote serial analysis works
+            and what your findings can tell you.
+
+          </p>
+
+        </div>
+
+
+        <div class="faq-list">
+
+          {
+            faqs.map(faq => (
+
+              <details class="faq-item">
+
+                <summary>
+                  {faq.question}
+                </summary>
+
+                <p>
+                  {faq.answer}
+                </p>
+
+              </details>
+
+            ))
+          }
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+
+  <!-- =====================================================
+       SITE-WIDE FOOTER
+       ===================================================== -->
+
+  <Footer />
+
+
+  <!-- =====================================================
+       HOMEPAGE INTERACTION
+       ===================================================== -->
+
+  <script>
+
+    import "../animations.js";
+
+    const currencySelect =
+      document.querySelector<HTMLSelectElement>(
+        "#hero-currency"
+      );
+
+    const serialInput =
+      document.querySelector<HTMLInputElement>(
+        "#hero-serial"
+      );
+
+    if (currencySelect && serialInput) {
+
+      function updateSerialPlaceholder() {
+
+        const selectedCurrency =
+          currencySelect?.selectedOptions[0];
+
+        if (!serialInput) return;
+
+        serialInput.placeholder =
+          selectedCurrency?.dataset.example ||
+          "Enter banknote serial";
+
+      }
+
+      currencySelect.addEventListener(
+        "change",
+        updateSerialPlaceholder
+      );
+
+      updateSerialPlaceholder();
+
+    }
+
+  </script>
+
+</body>
+
+</html>
